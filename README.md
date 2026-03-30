@@ -47,7 +47,7 @@ cp config_example.py config.py
 Then edit `config.py` and fill in your values:
 
 ```python
-YOUR_EMAIL = "your_email@example.com"          # Used for OpenAlex polite pool
+YOUR_EMAIL = "email"          # Used for OpenAlex polite pool
 NODES_CSV  = "/path/to/openalex_data_uu-nodes.csv"
 EDGES_CSV  = "/path/to/openalex_data_uu-edges.csv"
 ```
