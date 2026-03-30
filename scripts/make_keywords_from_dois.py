@@ -4,110 +4,67 @@
 OpenAlex Topic Classification Pipeline (TXT abstracts)
 =====================================================
 
-This script performs end-to-end topic classification of scientific abstracts
-using the OpenAlex Topics dataset.
+Classifies scientific abstracts into standardized OpenAlex Topics using text
+embeddings and optionally a local LLM.
+
+Requires topics.jsonl and topics_embeddings.npy to already exist.
+Run create_embeddings_from_open_alex_topics.py first if they are missing.
 
 Workflow:
-  1) Download all OpenAlex Topics (if not present locally) to topics.jsonl
-  2) Build or load topic embeddings (cached .npy)
-  3) Read local .txt abstracts (one abstract per file)
-  4) Classify with three methods:
+  1) Load topic embeddings from topics_embeddings.npy (built by create_embeddings_from_open_alex_topics.py)
+  2) Load .txt abstracts from the texts/ folder
+  3) Classify each abstract with three methods:
        - Whole-abstract cosine similarity
        - Sentence-level aggregated cosine similarity
        - (Optional) LLM-generated topics, then mapped to OpenAlex via cosine similarity
-  5) Fuse method scores into final_keywords
-  6) Validate final_keywords against official OpenAlex topic names
-  7) Export:
+  4) Fuse method scores into final_keywords
+  5) Validate final_keywords against official OpenAlex topic names
+  6) Export:
+       - nodes.csv and edges.csv updated with TOPIC nodes/edges (paths from config.py)
        - doi_keyword_ricgraph.csv (doi, keyword)
        - doi_keyword_ricgraph_with_ids.csv (doi, topic_display_name, topic_id)
        - classified_abstracts_openalex.xlsx (full table)
        - classified_abstracts_openalex_extended.xlsx (multi-sheet report)
 
 Requirements:
-  pip install sentence-transformers pandas numpy scikit-learn requests
-  optional: pip install openpyxl llama-cpp-python
+  See requirements.txt
 """
 
 import os
+import sys
 import re
-import time
-import json
 import atexit
 import numpy as np
 import pandas as pd
 from collections import defaultdict
-from typing import List, Dict
-import requests
+import pyalex
 from sentence_transformers import SentenceTransformer
 from sklearn.metrics.pairwise import cosine_similarity
-import os
+project_root = os.path.abspath(os.path.join(os.path.dirname(__file__), '..'))
+if project_root not in sys.path:
+    sys.path.append(project_root)
+from config import YOUR_EMAIL, NODES_CSV, EDGES_CSV
 
 
 BASE_DIR = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 
 # ===================== Configuration =====================
-TEXTS_FOLDER     = "../texts"                      # Folder containing .txt abstracts
-TOPICS_JSONL     = "topics.jsonl"                  # Local OpenAlex topics file
-EMBEDDINGS_NPY   = "../topics_embeddings.npy"      # Cached topic embeddings
-RESULT_XLSX      = "../classified_abstracts_openalex.xlsx"
-RICGRAPH_CSV     = "results/doi_keyword_ricgraph.csv"
-RICGRAPH_CSV_WITH_IDS = "results/doi_keyword_ricgraph_with_ids.csv"
-RESULT_XLSX_EXT  = "results/classified_abstracts_openalex_extended.xlsx"
+TEXTS_FOLDER            = "./texts"                      # Folder containing .txt abstracts
+TOPICS_JSONL            = "topics.jsonl"                  # Local OpenAlex topics file
+EMBEDDINGS_NPY          = "topics_embeddings.npy"      # Cached topic embeddings
+RESULT_XLSX             = "../results/classified_abstracts_openalex.xlsx"
+RICGRAPH_CSV            = "../results/doi_keyword_ricgraph.csv"
+RICGRAPH_CSV_WITH_IDS   = "../results/doi_keyword_ricgraph_with_ids.csv"
+RESULT_XLSX_EXT         = "../results/classified_abstracts_openalex_extended.xlsx"
 
-MODEL_NAME       = "sentence-transformers/all-MiniLM-L6-v2"  # consider "sentence-transformers/all-mpnet-base-v2"
-TEXT_MODE        = "name+desc+labels"  # "name" | "name+desc" | "name+desc+labels"
+MODEL_NAME              = "sentence-transformers/all-MiniLM-L6-v2"  # consider "sentence-transformers/all-mpnet-base-v2"
+TEXT_MODE               = "name+desc+labels"  # "name" | "name+desc" | "name+desc+labels"
 
-API_URL          = "https://api.openalex.org/topics"
-pyalex.config.email = "email@uu.nl"
-PER_PAGE         = 200
-SELECT_FIELDS    = "id,display_name,description,works_count,cited_by_count,updated_date,domain,subfield,field"
-SLEEP_SEC        = 0.1
+pyalex.config.email     = YOUR_EMAIL
 
-USE_LLM          = True                              # enable if you want LLM topics
-LLM_PATH = os.path.join(BASE_DIR, "models", "llama-pro-8b-instruct.Q4_K_M.gguf")
-LLM_MAX_TOK      = 150
-
-
-# ===================== OpenAlex topics download =====================
-def download_all_topics_jsonl(out_path: str) -> int:
-    """
-    Download all OpenAlex Topics to a JSONL file using cursor paging.
-
-    Args:
-        out_path: path to topics.jsonl
-
-    Returns:
-        Number of topics downloaded.
-    """
-    cursor = "*"
-    total = 0
-    pages = 0
-    os.makedirs(os.path.dirname(out_path) or ".", exist_ok=True)
-
-    with open(out_path, "wb") as out:
-        while True:
-            params = {"per-page": PER_PAGE, "cursor": cursor, "select": SELECT_FIELDS, "mailto": MAILTO}
-            print(f"Downloading topics page {pages+1} (cursor={cursor})")
-            r = requests.get(API_URL, params=params, timeout=60)
-            if r.status_code != 200:
-                raise RuntimeError(f"OpenAlex API error HTTP {r.status_code}: {r.text[:500]}")
-            data = r.json()
-            results = data.get("results", [])
-            if not results:
-                break
-            for obj in results:
-                out.write((json.dumps(obj, ensure_ascii=False) + "\n").encode("utf-8"))
-            total += len(results)
-            pages += 1
-            next_cursor = data.get("meta", {}).get("next_cursor")
-            if not next_cursor:
-                break
-            cursor = next_cursor
-            time.sleep(SLEEP_SEC)
-
-    print(f"Downloaded {total} topics → {out_path}")
-    return total
-
+USE_LLM                 = False                           # enable if you want LLM topics
+LLM_PATH                = os.path.join(BASE_DIR, "models", "meta-llama-3-8b-instruct.Q4_K_M.gguf")
+LLM_MAX_TOK             = 150
 
 # ===================== TXT abstracts loader =====================
 _DOI_RX = re.compile(r"\b(10\.\d{4,9}/\S+)\b")
@@ -144,7 +101,7 @@ def _doi_from_filename(fname: str) -> str:
 
 def _strip_metadata_lines(lines: list[str]) -> str:
     """
-    Remove common metadata lines and return the cleaned abstract body.
+    Remove Title: and DOI: header lines and return the cleaned abstract body.
 
     Args:
         lines: list of raw lines
@@ -199,88 +156,50 @@ def load_abstracts_from_txt(folder: str, limit: int | None = None) -> list[dict]
 
 
 # ===================== Topics + embeddings =====================
-def load_or_create_embeddings_topics(topics_path: str,
-                                     model_name: str,
-                                     embeddings_npy: str,
-                                     text_mode: str = "name+desc+labels") -> tuple[pd.DataFrame, list[str], np.ndarray]:
+def load_topics_and_embeddings(topics_path: str,
+                               embeddings_npy: str,
+                               text_mode: str = "name+desc+labels") -> tuple[pd.DataFrame, list[str], np.ndarray]:
     """
-    Load OpenAlex topics and build or load embeddings.
+    Load OpenAlex topics from JSONL and embeddings from .npy cache.
+
+    Raises FileNotFoundError if either file is missing  run
+    create_embeddings_from_open_alex_topics.py first.
 
     Args:
-        topics_path: path to topics.jsonl or CSV/TSV
-        model_name: SentenceTransformer model name
-        embeddings_npy: cache path for embeddings
-        text_mode: "name", "name+desc", or "name+desc+labels"
+        topics_path: path to topics.jsonl
+        embeddings_npy: path to cached embeddings .npy
+        text_mode: unused here, kept for consistency with embedding script
 
     Returns:
         (topics_df, topic_names, topic_embeddings)
     """
-    ext = os.path.splitext(topics_path)[1].lower()
-    if ext == ".jsonl":
-        df = pd.read_json(topics_path, lines=True, dtype=False)
-    else:
-        sep = "\t" if topics_path.endswith(".tsv") else ","
-        df = pd.read_csv(topics_path, sep=sep, dtype=False)
+    if not os.path.exists(topics_path):
+        raise FileNotFoundError(
+            f"{topics_path} not found. Run create_embeddings_from_open_alex_topics.py first."
+        )
+    if not os.path.exists(embeddings_npy):
+        raise FileNotFoundError(
+            f"{embeddings_npy} not found. Run create_embeddings_from_open_alex_topics.py first."
+        )
+
+    df = pd.read_json(topics_path, lines=True, dtype=False)
 
     if "id" not in df.columns or "display_name" not in df.columns:
         raise ValueError("Expected 'id' and 'display_name' columns in topics.")
-
     if df["id"].duplicated().any():
         df = df.drop_duplicates(subset=["id"], keep="last").reset_index(drop=True)
 
-    for col in ["description", "domain", "field", "subfield"]:
-        if col not in df.columns:
-            df[col] = None
-
-    def build_text(row: pd.Series) -> str:
-        name = str(row.get("display_name", "") or "")
-        desc = str(row.get("description", "") or "")
-        dom  = str(row.get("domain", "") or "")
-        fld  = str(row.get("field", "") or "")
-        sub  = str(row.get("subfield", "") or "")
-        if text_mode == "name":
-            parts = [name]
-        elif text_mode == "name+desc":
-            parts = [name, desc]
-        else:
-            labels = " · ".join([x for x in [dom, fld, sub] if x])
-            parts = [name, desc, labels] if labels else [name, desc]
-        return " ".join(p.strip() for p in parts if p and str(p).strip())
-
-    topic_texts = df.apply(build_text, axis=1).tolist()
     topic_names = df["display_name"].astype(str).tolist()
+    X = np.load(embeddings_npy)
 
-    if os.path.exists(embeddings_npy):
-        X = np.load(embeddings_npy)
-        if X.shape[0] != len(topic_texts):
-            print("Embedding cache mismatch, regenerating...")
-            X = _encode_and_save(topic_texts, model_name, embeddings_npy)
-        else:
-            print(f"Loaded topic embeddings from {embeddings_npy}")
-    else:
-        X = _encode_and_save(topic_texts, model_name, embeddings_npy)
+    if X.shape[0] != len(topic_names):
+        raise ValueError(
+            f"Embedding count ({X.shape[0]}) does not match topic count ({len(topic_names)}). "
+            f"Re-run create_embeddings_from_open_alex_topics.py to rebuild the cache."
+        )
 
+    print(f"Loaded {len(df)} topics and embeddings {X.shape} from cache.")
     return df, topic_names, X
-
-def _encode_and_save(texts: list[str], model_name: str, embeddings_npy: str) -> np.ndarray:
-    """
-    Encode a list of texts using a SentenceTransformer and save to .npy.
-
-    Args:
-        texts: list of strings
-        model_name: model name
-        embeddings_npy: output .npy path
-
-    Returns:
-        Embedding matrix (N, D).
-    """
-    print(f"Encoding {len(texts)} topics using '{model_name}'")
-    model = SentenceTransformer(model_name)
-    X = model.encode(texts, convert_to_numpy=True, show_progress_bar=True, batch_size=64)
-    np.save(embeddings_npy, X)
-    print(f"Saved embeddings to {embeddings_npy}")
-    return X
-
 
 # ===================== Cosine-based classifiers =====================
 def classify_abstract_whole(abstract: str,
@@ -354,7 +273,8 @@ def _get_llm():
         return None
     try:
         print(f"[LLM] Loading model from: {LLM_PATH}")
-        _llm = Llama(model_path=LLM_PATH, n_ctx=2048)
+        #download nvidia cuda toolkit for gpu layers option
+        _llm = Llama(model_path=LLM_PATH, n_ctx=2048, n_gpu_layers=-1)
         print("[LLM] Model loaded.")
         return _llm
     except Exception as e:
@@ -391,7 +311,7 @@ def _parse_llm_csv(text: str) -> list[str]:
 
 def generate_llm_topics(abstract: str) -> list[str]:
     """
-    Ask the local LLM for 1–10 concise research topics.
+    Ask the local LLM for 1-10 concise research topics.
     Robust with tuned sampling, safer stops, and a retry.
 
     Returns:
@@ -565,7 +485,7 @@ def expand_final_keywords_with_ids(df: pd.DataFrame,
                                    keyword_column: str = "final_keywords",
                                    output_path: str = "doi_keyword_ricgraph_with_ids.csv") -> None:
     """
-    Export DOI–topic pairs with OpenAlex topic IDs.
+    Export DOI-topic pairs with OpenAlex topic IDs.
 
     Args:
         df: results dataframe
@@ -592,7 +512,7 @@ def export_doi_keywords_long_format(df: pd.DataFrame,
                                     keyword_column: str = "final_keywords",
                                     output_path: str = "doi_keyword_ricgraph.csv") -> None:
     """
-    Export a simple DOI–keyword CSV (one keyword per row).
+    Export a simple DOI-keyword CSV (one keyword per row).
 
     Args:
         df: results dataframe
@@ -710,6 +630,118 @@ def export_extended_excel(df_results: pd.DataFrame,
 
     print(f"Wrote extended Excel: {out_path}")
 
+def rebuild_nodes_with_dois_and_topics(df: pd.DataFrame, nodes_csv: str) -> None:
+    """
+    Rebuild the Ricgraph nodes CSV with DOI nodes and new TOPIC nodes.
+
+    Keeps all existing DOI nodes intact and replaces all other nodes with
+    TOPIC nodes derived from final_keywords.
+
+    TOPIC node convention:
+        name     = "TOPIC"
+        category = "topic"
+        value    = topic display name
+
+    Args:
+        df: results dataframe containing 'final_keywords'
+        nodes_csv: path to the Ricgraph nodes CSV (will be overwritten)
+    """
+    nodes_df = pd.read_csv(nodes_csv)
+
+    # Keep only DOI nodes
+    doi_nodes = nodes_df[nodes_df["name"] == "DOI"].copy()
+
+    topic_rows = []
+
+    for kw_str in df.get("final_keywords", []).dropna():
+        for kw in kw_str.split(";"):
+            topic = kw.strip()
+            if not topic:
+                continue
+
+            topic_rows.append({
+                "name": "TOPIC",
+                "category": "topic",
+                "value": topic,
+                "comment": "",
+                "url_main": "",
+                "url_other": "",
+                "year": "",
+                "source_event": "",
+                "history_event": "",
+                "_key": "",
+                "_source": "",
+                "_history": "",
+            })
+
+    topic_df = pd.DataFrame(topic_rows)
+
+    # Combine DOI nodes + new TOPIC nodes
+    final_nodes_df = pd.concat(
+        [doi_nodes, topic_df],
+        ignore_index=True,
+    )
+
+    final_nodes_df.to_csv(nodes_csv, index=False)
+
+    print(
+        f"Rebuilt {nodes_csv}: "
+        f"{len(doi_nodes)} DOI nodes kept, "
+        f"{len(topic_df)} TOPIC nodes added"
+    )
+
+
+
+def rebuild_edges_from_dois_to_topics(df: pd.DataFrame, edges_csv: str) -> None:
+    """
+    Fully rebuild the Ricgraph edges CSV with DOI -> TOPIC edges.
+
+    Removes all existing edges and writes one edge per (doi, topic) pair.
+
+    Edge schema:
+        name_from  = "DOI"
+        value_from = doi
+        name_to    = "TOPIC"
+        value_to   = topic display name
+
+    Args:
+        df: results dataframe containing 'doi' and 'final_keywords'
+        edges_csv: path to the Ricgraph edges CSV (will be overwritten)
+    """
+    edge_rows = []
+
+    for _, row in df.iterrows():
+        doi = str(row.get("doi", "")).strip()
+        if not doi:
+            continue
+
+        kw_str = row.get("final_keywords", "")
+        if not isinstance(kw_str, str):
+            continue
+
+        for kw in kw_str.split(";"):
+            topic = kw.strip()
+            if not topic:
+                continue
+
+            edge_rows.append({
+                "name_from": "DOI",
+                "value_from": doi,
+                "name_to": "TOPIC",
+                "value_to": topic,
+            })
+
+    edges_df = pd.DataFrame(
+        edge_rows,
+        columns=["name_from", "value_from", "name_to", "value_to"],
+    )
+
+    edges_df.to_csv(edges_csv, index=False)
+
+    print(f"Rebuilt {edges_csv}: {len(edges_df)} edges written")
+
+
+
 
 # ===================== Orchestration =====================
 def classify_all(records: list[dict],
@@ -738,7 +770,7 @@ def classify_all(records: list[dict],
         # Method 2: sentence-level aggregated similarity
         top_sent = classify_abstract_by_sentences(abstract, topic_names, topic_embeddings, model)
 
-        # Method 3: LLM topics → mapped to OpenAlex
+        # Method 3: LLM topics � mapped to OpenAlex
         short_abs = truncate_text(abstract)
         llm_topics = generate_llm_topics(short_abs)
 
@@ -772,24 +804,18 @@ def classify_all(records: list[dict],
 
 # ===================== Main =====================
 if __name__ == "__main__":
-    # Ensure topics.jsonl exists
-    if not os.path.exists(TOPICS_JSONL) or os.path.getsize(TOPICS_JSONL) < 1000:
-        print("Downloading OpenAlex topics (API)...")
-        download_all_topics_jsonl(TOPICS_JSONL)
-    else:
-        print(f"{TOPICS_JSONL} already exists, skipping download.")
-
     # Load abstracts
     print("Loading TXT abstracts...")
     abstracts = load_abstracts_from_txt(TEXTS_FOLDER)
 
     # Load topics and embeddings
     print("Loading topics and embeddings...")
-    embedder = SentenceTransformer(MODEL_NAME)
-    topics_df, topic_names, topic_embeddings = load_or_create_embeddings_topics(
-        TOPICS_JSONL, MODEL_NAME, EMBEDDINGS_NPY, text_mode=TEXT_MODE
+    # Explicitly load the model onto the GPU with arg ", device="cuda")".
+    # Note: this requires the installed PyTorch version to have CUDA support.
+    embedder = SentenceTransformer(MODEL_NAME, device="cuda")
+    topics_df, topic_names, topic_embeddings = load_topics_and_embeddings(
+        TOPICS_JSONL, EMBEDDINGS_NPY, text_mode=TEXT_MODE
     )
-    print(f"Topics loaded: {len(topics_df)} | Embeddings shape: {topic_embeddings.shape}")
 
     # Classify
     print("Classifying abstracts...")
@@ -802,6 +828,20 @@ if __name__ == "__main__":
     # Validate final keywords against official OpenAlex names
     official_names = set(n.lower() for n in topics_df["display_name"].astype(str).tolist())
     df_results = validate_final_keywords(df_results, "final_keywords", official_names)
+
+    # Rebuilds nodes file with doi and final keyword/topic rows
+    print("Rebuilding nodes...")
+    rebuild_nodes_with_dois_and_topics(
+        df=df_results,
+        nodes_csv=NODES_CSV,
+    )
+
+    # Rebuilds edges with connections between topics and dois
+    print("Rebuilding edges...")
+    rebuild_edges_from_dois_to_topics(
+        df=df_results,
+        edges_csv=EDGES_CSV,
+    )
 
     # Export doi-keyword CSV
     export_doi_keywords_long_format(df_results, output_path=RICGRAPH_CSV)
@@ -816,6 +856,7 @@ if __name__ == "__main__":
 
     # Simple Excel export (single sheet)
     try:
+        os.makedirs(os.path.dirname(RESULT_XLSX), exist_ok=True)
         df_results.to_excel(RESULT_XLSX, index=False)
         print(f"Wrote Excel: {RESULT_XLSX}")
     except Exception as e:

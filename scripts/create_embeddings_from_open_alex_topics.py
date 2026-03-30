@@ -2,15 +2,25 @@
 # -*- coding: utf-8 -*-
 
 """
-Stap-voor-stap:
-1) Download alle OpenAlex Topics -> topics.jsonl
-2) Embed teksten (naam + beschrijving + labels) -> topics_embeddings.npy
-3) Kleine demo: top-5 meest gelijkende topics voor een voorbeeldquery
+OpenAlex Topics Download and Embedding Builder
+===============================================
 
-Maak dit bestand gewoon Run in PyCharm. Geen argparse nodig.
+Downloads all OpenAlex Topics and builds sentence embeddings used by make_keywords_from_dois.py for abstract classification.
+
+Workflow:
+  1) Download all OpenAlex Topics via cursor-paged API -> topics.jsonl
+  2) Build sentence embeddings for all topics -> topics_embeddings.npy
+  3) Demo: show top-5 most similar topics for an example query
+
+Run this script once before running make_keywords_from_dois.py.
+Re-run only if you want to refresh the topic data.
+
+Requirements:
+  See requirements.txt
 """
 
 import os
+import sys
 import time
 import json
 import requests
@@ -18,28 +28,37 @@ import numpy as np
 import pandas as pd
 from sentence_transformers import SentenceTransformer
 from typing import List, Dict
+project_root = os.path.abspath(os.path.join(os.path.dirname(__file__), '..'))
+if project_root not in sys.path:
+    sys.path.append(project_root)
+from config import YOUR_EMAIL
 
 # =======================
-# Config (pas aan indien gewenst)
+# Configuration
 # =======================
 API_URL      = "https://api.openalex.org/topics"
-MAILTO       = "d.grotebeverborg@uu.nl"   # <-- jouw e-mail (aanbevolen door OpenAlex)
+MAILTO       = YOUR_EMAIL
 OUT_JSONL    = "topics.jsonl"
-EMB_PATH     = "../topics_embeddings.npy"
+EMB_PATH     = "topics_embeddings.npy"
 MODEL_NAME   = "sentence-transformers/all-MiniLM-L6-v2"
 PER_PAGE     = 200
 SELECT       = "id,display_name,description,works_count,cited_by_count,updated_date,domain,subfield,field"
 SLEEP_SEC    = 0.1
-TEXT_MODE    = "name+desc+labels"  # of: "name" / "name+desc"
+TEXT_MODE    = "name+desc+labels"  # options: "name" | "name+desc" | "name+desc+labels"
 
 
 # =======================
-# 1) Download alle Topics naar JSONL
+# 1) Download all topics to JSONL
 # =======================
 def download_all_topics_jsonl(out_path: str) -> int:
     """
-    Haalt alle topics via cursor-paging op en schrijft naar JSONL.
-    Returns: aantal ontvangen records.
+    Download all OpenAlex Topics via cursor-paged API and write to JSONL.
+
+    Args:
+        out_path: path to write topics.jsonl
+
+    Returns:
+        Total number of topics downloaded.
     """
     cursor = "*"
     total = 0
@@ -56,7 +75,7 @@ def download_all_topics_jsonl(out_path: str) -> int:
                 "select": SELECT,
                 "mailto": MAILTO
             }
-            print(f"📄 Ophalen pagina {pages+1}… (cursor={cursor})")
+            print(f"Fetching page {pages+1}… (cursor={cursor})")
             r = requests.get(API_URL, params=params, timeout=60)
             if r.status_code != 200:
                 raise RuntimeError(f"OpenAlex API error HTTP {r.status_code}: {r.text[:500]}")
@@ -78,22 +97,30 @@ def download_all_topics_jsonl(out_path: str) -> int:
             cursor = next_cursor
             time.sleep(SLEEP_SEC)
 
-    print(f"✅ Download klaar: {total} topics (in {pages} pagina's) -> {out_path}")
+    print(f"Download complete: {total} topics ({pages} pages) -> {out_path}")
     return total
 
 
 # =======================
-# 2) Embeddings maken of laden
+# 2) Build or load embeddings
 # =======================
 def load_or_create_embeddings_topics(topics_path: str,
                                      model_name: str,
                                      embeddings_npy: str,
                                      text_mode: str = "name+desc+labels"):
     """
-    Laadt topics (JSONL of CSV/TSV) en maakt/lekt embeddings.
-    Retourneert: df, topic_ids, texts, embeddings (np.ndarray)
+    Load OpenAlex topics from JSONL and build or load embeddings from cache.
+
+    Args:
+        topics_path: path to topics.jsonl or CSV/TSV
+        model_name: SentenceTransformer model name
+        embeddings_npy: path to cached embeddings .npy
+        text_mode: how to build embedding text per topic:
+                   "name" | "name+desc" | "name+desc+labels"
+
+    Returns:
+        (topics_df, topic_ids, topic_texts, embeddings)
     """
-    # --- inlezen ---
     ext = os.path.splitext(topics_path)[1].lower()
     if ext == ".jsonl":
         df = pd.read_json(topics_path, lines=True, dtype=False)
@@ -102,12 +129,11 @@ def load_or_create_embeddings_topics(topics_path: str,
         df = pd.read_csv(topics_path, sep=sep, dtype=False)
 
     if "id" not in df.columns or "display_name" not in df.columns:
-        raise ValueError("Verwacht minstens kolommen 'id' en 'display_name'.")
+        raise ValueError("Expected at least 'id' and 'display_name' columns.")
 
     if df["id"].duplicated().any():
         df = df.drop_duplicates(subset=["id"], keep="last").reset_index(drop=True)
 
-    # kolommen die we kunnen gebruiken
     for col in ["description", "domain", "field", "subfield"]:
         if col not in df.columns:
             df[col] = None
@@ -136,10 +162,10 @@ def load_or_create_embeddings_topics(topics_path: str,
     if os.path.exists(embeddings_npy):
         X = np.load(embeddings_npy)
         if X.shape[0] != len(texts):
-            print(f"⚠️ Cache mismatch: {X.shape[0]} != {len(texts)} → opnieuw encoden.")
+            print(f"Cache mismatch: {X.shape[0]} embeddings vs {len(texts)} topics — regenerating.")
             X = _encode_and_save(texts, model_name, embeddings_npy)
         else:
-            print(f"✅ Embeddings geladen uit cache: {embeddings_npy}")
+            print(f"Embeddings loaded from cache: {embeddings_npy}")
     else:
         X = _encode_and_save(texts, model_name, embeddings_npy)
 
@@ -147,20 +173,41 @@ def load_or_create_embeddings_topics(topics_path: str,
 
 
 def _encode_and_save(texts: List[str], model_name: str, embeddings_npy: str) -> np.ndarray:
-    print(f"🔄 Embeddings genereren voor {len(texts)} topics met '{model_name}'…")
+    """
+        Encode texts with a SentenceTransformer and save the result to .npy.
+
+        Args:
+            texts: list of strings to encode
+            model_name: SentenceTransformer model name
+            embeddings_npy: output path for .npy file
+
+        Returns:
+            Embedding matrix of shape (N, D).
+        """
+    print(f"Encoding {len(texts)} topics with '{model_name}'…")
     model = SentenceTransformer(model_name)
     X = model.encode(texts, convert_to_numpy=True, show_progress_bar=True, batch_size=64)
     np.save(embeddings_npy, X)
-    print(f"💾 Opgeslagen: {embeddings_npy}  (shape={X.shape})")
+    print(f"Saved: {embeddings_npy}  (shape={X.shape})")
     return X
 
 
 # =======================
-# 3) Demo: cosine top-k zoeken
+# 3) Demo: cosine similarity search
 # =======================
 def search_topics(query: str, model_name: str, texts: List[str], X: np.ndarray, top_k: int = 5):
     """
-    Encode query en toon top-k meest gelijkende topics.
+    Encode a query and return the top-k most similar topics by cosine similarity.
+
+    Args:
+        query: free-text query string
+        model_name: SentenceTransformer model name
+        texts: list of topic text representations
+        X: embedding matrix
+        top_k: number of results to return
+
+    Returns:
+        (indices, scores) arrays for the top-k matches.
     """
     model = SentenceTransformer(model_name)
     q_vec = model.encode([query], convert_to_numpy=True, show_progress_bar=False)[0]
@@ -179,31 +226,31 @@ def search_topics(query: str, model_name: str, texts: List[str], X: np.ndarray, 
 # main
 # =======================
 def main():
-    # 1) Download topics indien niet aanwezig (of leeg)
+    # Download topics if not present or empty
     need_download = (not os.path.exists(OUT_JSONL)) or (os.path.getsize(OUT_JSONL) < 1000)
     if need_download:
-        print("🌐 Topics downloaden (API)…")
+        print(" Downloading topics (API)…")
         download_all_topics_jsonl(OUT_JSONL)
     else:
-        print(f"📦 {OUT_JSONL} bestaat al — overslaan download.")
+        print(f"{OUT_JSONL} already exists — skipping download.")
 
-    # 2) Embeddings bouwen / laden
+    # Build or load embeddings
     df, topic_ids, texts, X = load_or_create_embeddings_topics(
         topics_path=OUT_JSONL,
         model_name=MODEL_NAME,
         embeddings_npy=EMB_PATH,
         text_mode=TEXT_MODE
     )
-    print(f"✅ Topics geladen: {len(df)} | Embeddings shape: {X.shape}")
+    print(f"Topics loaded: {len(df)} | Embeddings shape: {X.shape}")
 
-    # 3) Mini-demo: top-5 matches voor een voorbeeldvraag
+    # Demo: top-5 matches for an example query
     example_query = "co2 history of netherlands"
-    print(f"\n🔎 Query demo: “{example_query}”")
+    print(f"\nQuery demo: “{example_query}”")
     idx, scores = search_topics(example_query, MODEL_NAME, texts, X, top_k=5)
     for rank, (i, sc) in enumerate(zip(idx, scores), start=1):
         print(f"{rank:>2}. {df.iloc[i]['display_name']}  (score={sc:.4f})  id={df.iloc[i]['id']}")
 
-    print("\n🎉 Klaar.")
+    print("\nDone.")
 
 if __name__ == "__main__":
     main()
