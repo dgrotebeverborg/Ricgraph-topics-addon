@@ -1,5 +1,3 @@
-#!/usr/bin/env python3
-# -*- coding: utf-8 -*-
 """
 OpenAlex Topic Classification Pipeline (TXT abstracts)
 =====================================================
@@ -162,7 +160,7 @@ def load_topics_and_embeddings(topics_path: str,
     """
     Load OpenAlex topics from JSONL and embeddings from .npy cache.
 
-    Raises FileNotFoundError if either file is missing  run
+    Raises FileNotFoundError if either file is missing. run
     create_embeddings_from_open_alex_topics.py first.
 
     Args:
