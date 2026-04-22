@@ -1,0 +1,167 @@
+# Ricgraph Topics Classification (HUgrad Winter 2025–2026)
+
+This project classifies research abstracts into standardized **OpenAlex Topics**, using text embeddings and optionally a local **LLM** (Large Language Model) for topic enrichment.
+
+It was developed as part of Utrecht University's Ricgraph infrastructure and can run fully offline once data and models are downloaded.
+
+---
+
+## Overview
+
+### What it does
+1. Downloads abstracts from OpenAlex based on DOIs in a Ricgraph nodes CSV
+2. Downloads all OpenAlex Topics (`topics.jsonl`) and builds embeddings (`topics_embeddings.npy`)
+3. Reads local abstracts from the `scripts/texts/` folder
+4. Classifies each abstract using three methods:
+   - Whole-abstract cosine similarity
+   - Sentence-level cosine similarity
+   - Optional: LLM-generated topics matched to OpenAlex
+5. Combines all results into final, ranked topic keywords
+6. Exports results to CSV and Excel (`results/` folder)
+7. Rebuilds Ricgraph nodes and edges files with topic connections
+
+---
+
+## Installation
+
+```bash
+git clone git@github.com:UtrechtUniversity/ricgraph-topics-HUgrad-winter2025-2026.git
+cd ricgraph-topics-HUgrad-winter2025-2026
+python -m venv .venv
+source .venv/bin/activate          # or .venv\Scripts\activate on Windows
+pip install -r requirements.txt
+```
+
+This installs: `sentence-transformers`, `pandas`, `numpy`, `scikit-learn`, `openpyxl`, and optionally `llama-cpp-python` if you use the LLM method.
+
+---
+
+## Configuration
+
+Before running any script, set up your local configuration:
+
+```bash
+cp config_example.py config.py
+```
+
+Then edit `config.py` and fill in your values:
+
+```python
+YOUR_EMAIL = "email"          # Used for OpenAlex polite pool
+NODES_CSV  = "/path/to/openalex_data_uu-nodes.csv"
+EDGES_CSV  = "/path/to/openalex_data_uu-edges.csv"
+```
+
+> `config.py` is listed in `.gitignore` and will never be committed. Do not share it.
+
+---
+
+## Optional: Local LLM model
+
+To enable the LLM-based classification step (method 3), download a quantized GGUF model into the `models/` folder.
+
+| Model | Example file | Source |
+|---|---|---|
+| Llama 3 8B Instruct | `meta-llama-3-8b-instruct.Q4_K_M.gguf` | TheBloke / Hugging Face |
+| Mistral 7B Instruct v0.2 | `mistral-7b-instruct-v0.2.Q4_K_M.gguf` | TheBloke / Hugging Face |
+
+Place the downloaded file in `models/` and ensure `scripts/make_keywords_from_dois.py` has:
+
+```python
+USE_LLM = True
+```
+
+If `USE_LLM = False`, the pipeline runs using embeddings only.
+
+---
+
+## Full workflow
+
+This project is part of a larger Ricgraph pipeline. The steps below cover the complete end-to-end process, including steps that run outside this repository.
+
+### Step 1 — Install Ricgraph *(external, one-time)*
+Follow the Ricgraph cutting edge installation guide to set up Ricgraph and its dependencies.
+
+### Step 2 — Harvest data into Ricgraph *(external)*
+Use Ricgraph's built-in harvest scripts to pull in research output data (publications, persons, organisations) from your sources.
+
+### Step 3 — Export raw data to CSV *(external)*
+Use Ricgraph's export functionality to produce the nodes and edges CSV files. The paths to these files go into `config.py` as `NODES_CSV` and `EDGES_CSV`.
+
+### Step 4 — Build topic embeddings *(this project)*
+```bash
+python scripts/create_embeddings_from_open_alex_topics.py
+```
+Downloads all OpenAlex Topics and builds the embedding cache (`topics_embeddings.npy`). Only needs to run once, or when you want to refresh the topic data.
+
+### Step 5 — Fetch abstracts *(this project)*
+```bash
+python scripts/get_abstracts_from_openalex.py
+```
+Reads DOIs from `NODES_CSV` and downloads the corresponding abstracts from OpenAlex into `scripts/texts/`.
+
+### Step 6 — Classify abstracts *(this project)*
+```bash
+python scripts/make_keywords_from_dois.py
+```
+Classifies all abstracts and writes topic keywords back into the Ricgraph nodes and edges CSV files.
+
+### Step 7 — Reconstruct Ricgraph *(external)*
+Use Ricgraph's `construct_ricgraph_from_csv.py` to rebuild the graph database from the updated CSV files, now including the new topic connections.
+
+---
+
+## Output
+
+All results are saved in the `results/` folder:
+
+| File | Description |
+|---|---|
+| `doi_keyword_ricgraph.csv` | DOI – keyword pairs |
+| `doi_keyword_ricgraph_with_ids.csv` | DOI – topic – OpenAlex ID |
+| `classified_abstracts_openalex.xlsx` | Compact per-abstract summary |
+| `classified_abstracts_openalex_extended.xlsx` | Multi-sheet detailed report |
+
+The script also rewrites the Ricgraph nodes and edges CSV files (paths set in `config.py`) with the classified topic connections.
+
+---
+
+## Folder structure
+
+```
+ricgraph-topics-HUgrad-winter2025-2026/
+├── scripts/
+│   ├── texts/                                     # Input abstracts (.txt) — not committed
+│   ├── get_abstracts_from_openalex.py             # Step 1: fetch abstracts
+│   ├── create_embeddings_from_open_alex_topics.py # Step 2: download topics + build embeddings
+│   └── make_keywords_from_dois.py                 # Step 3: classify abstracts
+├── results/                                       # Output CSV / Excel files — not committed
+├── models/                                        # Local LLM .gguf models — not committed
+├── config.py                                      # Local config — not committed
+├── config_example.py                              # Template to copy to config.py
+├── requirements.txt
+└── README.md
+```
+
+---
+
+## Summary of methods
+
+| Method | Description | Typical use |
+|---|---|---|
+| Whole-abstract similarity | Encodes the full abstract once. | Fast baseline capturing global meaning. |
+| Sentence-level similarity | Encodes each sentence separately and aggregates similarities. | Captures multiple sub-topics within one text. |
+| LLM + matching | Uses a local LLM to generate topics, then matches them to OpenAlex. | Provides deeper semantic understanding. |
+
+---
+
+## Ricgraph Explorer integration
+
+`ricgraph_explorer_topics.py` adds a Topics page to Ricgraph Explorer. It allows users to select up to 10 topics and find all DOI research outputs and connected researchers that match **all** selected topics (AND logic).
+
+---
+
+## Credits
+
+Developed by David Grote Beverborg and Daan Romijn at Utrecht University,
+using open metadata from [OpenAlex](https://openalex.org).

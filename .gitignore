@@ -21,5 +21,6 @@ texts/
 .DS_Store
 Thumbs.db
 
-
 .idea
+
+config.py
