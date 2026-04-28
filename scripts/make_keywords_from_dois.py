@@ -18,6 +18,7 @@ Workflow:
   4) Fuse method scores into final_keywords
   5) Validate final_keywords against official OpenAlex topic names
   6) Export:
+       - classified_registry.json (tracks classified DOIs to skip on re-runs)
        - nodes.csv and edges.csv updated with TOPIC nodes/edges (paths from config.py)
        - doi_keyword_ricgraph.csv (doi, keyword)
        - doi_keyword_ricgraph_with_ids.csv (doi, topic_display_name, topic_id)
@@ -36,6 +37,8 @@ import numpy as np
 import pandas as pd
 from collections import defaultdict
 import pyalex
+import json
+from datetime import datetime, timezone
 from sentence_transformers import SentenceTransformer
 from sklearn.metrics.pairwise import cosine_similarity
 project_root = os.path.abspath(os.path.join(os.path.dirname(__file__), '..'))
@@ -54,6 +57,7 @@ RESULT_XLSX             = "../results/classified_abstracts_openalex.xlsx"
 RICGRAPH_CSV            = "../results/doi_keyword_ricgraph.csv"
 RICGRAPH_CSV_WITH_IDS   = "../results/doi_keyword_ricgraph_with_ids.csv"
 RESULT_XLSX_EXT         = "../results/classified_abstracts_openalex_extended.xlsx"
+CLASSIFIED_REGISTRY     = "../results/classified_registry.json"
 
 MODEL_NAME              = "sentence-transformers/all-MiniLM-L6-v2"  # consider "sentence-transformers/all-mpnet-base-v2"
 TEXT_MODE               = "name+desc+labels"  # "name" | "name+desc" | "name+desc+labels"
@@ -628,6 +632,33 @@ def export_extended_excel(df_results: pd.DataFrame,
 
     print(f"Wrote extended Excel: {out_path}")
 
+def load_registry(path: str) -> dict:
+    """
+        Load the classification registry from JSON.
+
+        Args:
+            path: path to the registry JSON file
+
+        Returns:
+            Dict mapping DOI strings to ISO timestamp strings, or empty dict if file missing.
+        """
+    if os.path.exists(path):
+        with open(path, "r", encoding="utf-8") as f:
+            return json.load(f)
+    return {}
+
+def save_registry(registry: dict, path: str) -> None:
+    """
+        Persist the classification registry to JSON.
+
+        Args:
+            registry: dict mapping DOI strings to ISO timestamp strings
+            path: output path for the registry JSON file
+        """
+    os.makedirs(os.path.dirname(path) or ".", exist_ok=True)
+    with open(path, "w", encoding="utf-8") as f:
+        json.dump(registry, f, indent=2)
+
 def rebuild_nodes_with_dois_and_topics(df: pd.DataFrame, nodes_csv: str) -> None:
     """
     Rebuild the Ricgraph nodes CSV with DOI nodes and new TOPIC nodes.
@@ -745,7 +776,8 @@ def rebuild_edges_from_dois_to_topics(df: pd.DataFrame, edges_csv: str) -> None:
 def classify_all(records: list[dict],
                  topic_names: list[str],
                  topic_embeddings: np.ndarray,
-                 model: SentenceTransformer) -> pd.DataFrame:
+                 model: SentenceTransformer,
+                 registry=None) -> pd.DataFrame:
     """
     Run all classification methods for a list of abstracts and return a results DataFrame.
 
@@ -754,19 +786,29 @@ def classify_all(records: list[dict],
         topic_names: official OpenAlex topic names
         topic_embeddings: embedding matrix for topics
         model: SentenceTransformer used for encoding abstracts/queries
+        registry: dict of already-classified DOIs to skip; updated in-place
 
     Returns:
-        DataFrame with per-abstract results across methods.
+        DataFrame with per-abstract results for newly classified abstracts only.
     """
+    if registry is None:
+        registry = {}
     output = []
     for record in records:
+        doi = record["doi"]
+        if doi in registry:
+            print(f"Skipping already classified DOI: {doi}")
+            continue
+
         abstract = record["abstract"]
 
         # Method 1: whole abstract similarity
         top_whole = classify_abstract_whole(abstract, topic_names, topic_embeddings, model)
+        print(f"  Whole-abstract top topic : {top_whole[0][0]} ({top_whole[0][1]:.2f})")
 
         # Method 2: sentence-level aggregated similarity
         top_sent = classify_abstract_by_sentences(abstract, topic_names, topic_embeddings, model)
+        print(f"  Sentence-aggregate top   : {top_sent[0][0]} ({top_sent[0][1]:.2f})")
 
         # Method 3: LLM topics � mapped to OpenAlex
         short_abs = truncate_text(abstract)
@@ -774,6 +816,10 @@ def classify_all(records: list[dict],
 
         # Fallback: synthesize topic strings from embedding results if LLM returns nothing
         if not llm_topics:
+            if not USE_LLM:
+                print(f"  LLM disabled — using embedding fallback for LLM column")
+            else:
+                print(f"  LLM returned no topics — using embedding fallback")
             fallback = []
             fallback += [t for t, _ in top_whole[:3]]
             fallback += [t for t, _ in top_sent[:2]]
@@ -787,6 +833,7 @@ def classify_all(records: list[dict],
             llm_topics = tmp[:5]
 
         llm_match_1, llm_match_3 = match_llm_topics_to_openalex(llm_topics, topic_names, topic_embeddings, model)
+        print(f"  Final LLM-matched top    : {llm_match_1[0][0]} ({llm_match_1[0][1]:.2f})" if llm_match_1 else "  Final LLM-matched top    : none")
 
         output.append({
             "doi": record["doi"],
@@ -797,6 +844,7 @@ def classify_all(records: list[dict],
             "top_topics_llm_matched_1a": format_topic_matches(llm_match_1),
             "top_topics_llm_matched_3b": format_topic_matches(llm_match_3),
         })
+        registry[doi] = datetime.now(timezone.utc).isoformat()
     return pd.DataFrame(output)
 
 
@@ -816,8 +864,11 @@ if __name__ == "__main__":
     )
 
     # Classify
+    registry = load_registry(CLASSIFIED_REGISTRY)
     print("Classifying abstracts...")
-    df_results = classify_all(abstracts, topic_names, topic_embeddings, embedder)
+    df_results = classify_all(abstracts, topic_names, topic_embeddings, embedder, registry=registry)
+    save_registry(registry, CLASSIFIED_REGISTRY)
+    print("Registry updated. Remember to run the construct script to sync the DB.")
 
     # Build final keywords
     print("Computing final keywords...")

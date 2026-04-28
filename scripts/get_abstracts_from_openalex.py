@@ -190,7 +190,7 @@ def main():
     for doi in tqdm(dois, desc="Fetching abstracts"):
         result = fetch_and_save_abstract(doi, text_dir)
         stats[result] += 1
-        time.sleep(0.05)  # polite rate limiting
+        time.sleep(0.1)  # polite rate limiting
 
     print("\n=== RESULTS ===")
     for k, v in stats.items():

@@ -5,3 +5,5 @@ scikit-learn
 sentence-transformers
 openpyxl
 llama-cpp-python
+pyalex
+tqdm

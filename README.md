@@ -104,7 +104,7 @@ Reads DOIs from `NODES_CSV` and downloads the corresponding abstracts from OpenA
 ```bash
 python scripts/make_keywords_from_dois.py
 ```
-Classifies all abstracts and writes topic keywords back into the Ricgraph nodes and edges CSV files.
+Classifies all abstracts and writes topic keywords back into the Ricgraph nodes and edges CSV files. Already-classified DOIs are tracked in `results/classified_registry.json` and skipped on re-runs.
 
 ### Step 7 — Reconstruct Ricgraph *(external)*
 Use Ricgraph's `construct_ricgraph_from_csv.py` to rebuild the graph database from the updated CSV files, now including the new topic connections.
@@ -117,6 +117,7 @@ All results are saved in the `results/` folder:
 
 | File | Description |
 |---|---|
+| `classified_registry.json` | Tracks classified DOIs with timestamps to skip on re-runs |
 | `doi_keyword_ricgraph.csv` | DOI – keyword pairs |
 | `doi_keyword_ricgraph_with_ids.csv` | DOI – topic – OpenAlex ID |
 | `classified_abstracts_openalex.xlsx` | Compact per-abstract summary |
@@ -146,6 +147,7 @@ ricgraph-topics-HUgrad-winter2025-2026/
 ---
 
 ## Summary of methods
+The methods used for the classification of publications
 
 | Method | Description | Typical use |
 |---|---|---|
