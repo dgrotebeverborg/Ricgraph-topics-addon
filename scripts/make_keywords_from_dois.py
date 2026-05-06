@@ -275,8 +275,8 @@ def _get_llm():
         return None
     try:
         print(f"[LLM] Loading model from: {LLM_PATH}")
-        #download nvidia cuda toolkit for gpu layers option
-        _llm = Llama(model_path=LLM_PATH, n_ctx=2048, n_gpu_layers=-1)
+        #download nvidia cuda toolkit for gpu layers option, add: , "n_gpu_layers=-1" to llama params below
+        _llm = Llama(model_path=LLM_PATH, n_ctx=2048)
         print("[LLM] Model loaded.")
         return _llm
     except Exception as e:
@@ -856,9 +856,9 @@ if __name__ == "__main__":
 
     # Load topics and embeddings
     print("Loading topics and embeddings...")
-    # Explicitly load the model onto the GPU with arg ", device="cuda")".
+    # Explicitly load the model onto the GPU with arg ", device="cuda")" below.
     # Note: this requires the installed PyTorch version to have CUDA support.
-    embedder = SentenceTransformer(MODEL_NAME, device="cuda")
+    embedder = SentenceTransformer(MODEL_NAME)
     topics_df, topic_names, topic_embeddings = load_topics_and_embeddings(
         TOPICS_JSONL, EMBEDDINGS_NPY, text_mode=TEXT_MODE
     )
