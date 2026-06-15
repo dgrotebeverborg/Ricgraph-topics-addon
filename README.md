@@ -32,7 +32,7 @@ source .venv/bin/activate          # or .venv\Scripts\activate on Windows
 pip install -r requirements.txt
 ```
 
-This installs: `sentence-transformers`, `pandas`, `numpy`, `scikit-learn`, `openpyxl`, and optionally `llama-cpp-python` if you use the LLM method.
+This installs: `sentence-transformers`, `pandas`, `numpy`, `scikit-learn`, `pyalex`, `tqdm` and optionally `llama-cpp-python` if you use the LLM method.
 
 ---
 
@@ -44,13 +44,12 @@ Before running any script, set up your local configuration:
 cp config_example.py config.py
 ```
 
-Then edit `config.py` and fill in your values:
+Then edit config.py and fill in your values. 
+It is recommended to use dynamic relative paths anchored to the project directory to ensure the scripts can be executed from any folder level:
 
-```python
-YOUR_EMAIL = "email"          # Used for OpenAlex polite pool
-NODES_CSV  = "/path/to/openalex_data_uu-nodes.csv"
-EDGES_CSV  = "/path/to/openalex_data_uu-edges.csv"
-```
+YOUR_EMAIL = "your@email.com"  # Used for the OpenAlex polite pool
+NODES_CSV  = os.path.join(PROJECT_ROOT, "import_export/nodes.csv")
+EDGES_CSV  = os.path.join(PROJECT_ROOT, "import_export/edges.csv")
 
 > `config.py` is listed in `.gitignore` and will never be committed. Do not share it.
 
@@ -60,18 +59,23 @@ EDGES_CSV  = "/path/to/openalex_data_uu-edges.csv"
 
 To enable the LLM-based classification step (method 3), download a quantized GGUF model into the `models/` folder.
 
-| Model | Example file | Source |
-|---|---|---|
-| Llama 3 8B Instruct | `meta-llama-3-8b-instruct.Q4_K_M.gguf` | TheBloke / Hugging Face |
-| Mistral 7B Instruct v0.2 | `mistral-7b-instruct-v0.2.Q4_K_M.gguf` | TheBloke / Hugging Face |
+| Model | Example file | Source | Link                                 |
+|---|---|---|--------------------------------------|
+| Llama 3 8B Instruct | `meta-llama-3-8b-instruct.Q4_K_M.gguf` | TheBloke / Hugging Face | https://huggingface.co/meta-llama/Meta-Llama-3-8B-Instruct |
+| Mistral 7B Instruct v0.2 | `mistral-7b-instruct-v0.2.Q4_K_M.gguf` | TheBloke / Hugging Face | https://huggingface.co/mistralai/Mistral-7B-Instruct-v0.2 |
 
 Place the downloaded file in `models/` and ensure `scripts/make_keywords_from_dois.py` has:
 
 ```python
 USE_LLM = True
 ```
+Also install the LLM dependency (not included in `requirements.txt` by default):
 
-If `USE_LLM = False`, the pipeline runs using embeddings only.
+```bash
+pip install llama-cpp-python
+```
+
+If `USE_LLM = False`, the pipeline runs using embeddings only and `llama-cpp-python` is not required.
 
 ---
 
@@ -102,28 +106,35 @@ Reads DOIs from `NODES_CSV` and downloads the corresponding abstracts from OpenA
 
 ### Step 6 — Classify abstracts *(this project)*
 ```bash
-python scripts/make_keywords_from_dois.py
+cd scripts
+python make_keywords_from_dois.py
 ```
 Classifies all abstracts and writes topic keywords back into the Ricgraph nodes and edges CSV files. Already-classified DOIs are tracked in `results/classified_registry.json` and skipped on re-runs.
 
 ### Step 7 — Reconstruct Ricgraph *(external)*
 Use Ricgraph's `construct_ricgraph_from_csv.py` to rebuild the graph database from the updated CSV files, now including the new topic connections.
-
+> **Note for Linux users:** Ricgraph automatically converts input paths to lowercase, which breaks on case-sensitive file systems if your folder contains uppercase letters. 
+> To avoid this, navigate into the `results/` folder first and execute the script using a relative path
 ---
 
 ## Output
 
 All results are saved in the `results/` folder:
 
-| File | Description |
-|---|---|
+| File | Description                       |
+|---|-----------------------------------|
 | `classified_registry.json` | Tracks classified DOIs with timestamps to skip on re-runs |
-| `doi_keyword_ricgraph.csv` | DOI – keyword pairs |
-| `doi_keyword_ricgraph_with_ids.csv` | DOI – topic – OpenAlex ID |
-| `classified_abstracts_openalex.xlsx` | Compact per-abstract summary |
-| `classified_abstracts_openalex_extended.xlsx` | Multi-sheet detailed report |
+| `classified_abstracts_openalex.csv` | Compact per-abstract summary table |
+| `doi_keyword_ricgraph.csv` | Simple DOI – keyword pairs (long format) |
+| `doi_keyword_ricgraph_with_ids.csv` | DOI – topic – OpenAlex ID mapping |
+| `extended_report_summary.csv` | Multi-method scoring overview per abstract |
+| `extended_report_candidates_long.csv` | All topic candidates from all classification methods with scores |
+| `extended_report_llm_raw.csv` | Raw unmapped LLM topics (only generated if `include_llm_raw` is enabled) |
+| `extended_report_topics_snapshot.csv` | Metadata snapshot of all OpenAlex topics used for classification|
+| `classified-nodes.csv` | Updated Ricgraph nodes file containing the original DOI nodes and new TOPIC nodes |
+| `classified-edges.csv` | New Ricgraph edges file establishing the connections between DOIs and TOPICs |
 
-The script also rewrites the Ricgraph nodes and edges CSV files (paths set in `config.py`) with the classified topic connections.
+The script runs incrementally; new classification results are automatically appended to these files without overwriting data from previous runs.
 
 ---
 

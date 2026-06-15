@@ -22,8 +22,8 @@ Workflow:
        - nodes.csv and edges.csv updated with TOPIC nodes/edges (paths from config.py)
        - doi_keyword_ricgraph.csv (doi, keyword)
        - doi_keyword_ricgraph_with_ids.csv (doi, topic_display_name, topic_id)
-       - classified_abstracts_openalex.xlsx (full table)
-       - classified_abstracts_openalex_extended.xlsx (multi-sheet report)
+       - classified_abstracts_openalex.csv (full table)
+       - classified_abstracts_openalex_extended.csv (multi-file report)
 
 Requirements:
   See requirements.txt
@@ -51,13 +51,15 @@ BASE_DIR = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 
 # ===================== Configuration =====================
 TEXTS_FOLDER            = "./texts"                      # Folder containing .txt abstracts
-TOPICS_JSONL            = "topics.jsonl"                  # Local OpenAlex topics file
-EMBEDDINGS_NPY          = "topics_embeddings.npy"      # Cached topic embeddings
-RESULT_XLSX             = "../results/classified_abstracts_openalex.xlsx"
+TOPICS_JSONL            = "../topics.jsonl"                  # Local OpenAlex topics file
+EMBEDDINGS_NPY          = "../topics_embeddings.npy"      # Cached topic embeddings
+RESULT_CSV             = "../results/classified_abstracts_openalex.csv"
 RICGRAPH_CSV            = "../results/doi_keyword_ricgraph.csv"
 RICGRAPH_CSV_WITH_IDS   = "../results/doi_keyword_ricgraph_with_ids.csv"
-RESULT_XLSX_EXT         = "../results/classified_abstracts_openalex_extended.xlsx"
+EXT_output_DIR         = "../results"
 CLASSIFIED_REGISTRY     = "../results/classified_registry.json"
+RESULT_NODES_CSV        = "../results/classified-nodes.csv"
+RESULT_EDGES_CSV        = "../results/classified-edges.csv"
 
 MODEL_NAME              = "sentence-transformers/all-MiniLM-L6-v2"  # consider "sentence-transformers/all-mpnet-base-v2"
 TEXT_MODE               = "name+desc+labels"  # "name" | "name+desc" | "name+desc+labels"
@@ -120,21 +122,36 @@ def _strip_metadata_lines(lines: list[str]) -> str:
     text = "\n".join(body).strip()
     return re.sub(r"\n{3,}", "\n\n", text)
 
-def load_abstracts_from_txt(folder: str, limit: int | None = None) -> list[dict]:
+def load_abstracts_from_txt(folder: str, limit: int | None = None, registry: dict | None = None) -> list[dict]:
     """
-    Load abstracts from .txt files in a folder.
+    Load abstracts from .txt files in a folder, skipping already classified DOIs.
 
     Args:
         folder: directory containing .txt files
+        registry: registry of already classified abstracts
         limit: optional max number of files to read
 
     Returns:
         List of dicts: [{"doi": str, "abstract": str}, ...]
     """
+    if registry is None:
+        registry = {}
+
+    sanitized_registry = {
+        re.sub(r'[^a-zA-Z0-9]+', '_', doi).strip('_').lower()
+        for doi in registry
+    }
+
     records = []
     for filename in os.listdir(folder):
         if not filename.lower().endswith(".txt"):
             continue
+
+        base = os.path.splitext(filename)[0].lower()
+
+        if base in sanitized_registry:
+            continue
+
         full = os.path.join(folder, filename)
         try:
             with open(full, "r", encoding="utf-8") as f:
@@ -276,7 +293,7 @@ def _get_llm():
     try:
         print(f"[LLM] Loading model from: {LLM_PATH}")
         #download nvidia cuda toolkit for gpu layers option, add: , "n_gpu_layers=-1" to llama params below
-        _llm = Llama(model_path=LLM_PATH, n_ctx=2048)
+        _llm = Llama(model_path=LLM_PATH, n_ctx=2048, n_gpu_layers=-1)
         print("[LLM] Model loaded.")
         return _llm
     except Exception as e:
@@ -507,7 +524,8 @@ def expand_final_keywords_with_ids(df: pd.DataFrame,
                 continue
             tid = name_to_id.get(nm.lower(), "")
             rows.append({"doi": doi, "topic_display_name": nm, "topic_id": tid})
-    pd.DataFrame(rows).to_csv(output_path, index=False)
+    file_exists = os.path.exists(output_path)
+    pd.DataFrame(rows).to_csv(output_path, mode='a', header=not file_exists, index=False)
     print(f"Wrote extended mapping CSV: {output_path}")
 
 def export_doi_keywords_long_format(df: pd.DataFrame,
@@ -527,7 +545,8 @@ def export_doi_keywords_long_format(df: pd.DataFrame,
         for kw in str(row.get(keyword_column, "")).split(";"):
             if kw.strip():
                 rows.append({"doi": doi, "keyword": kw.strip()})
-    pd.DataFrame(rows).to_csv(output_path, index=False)
+    file_exists = os.path.exists(output_path)
+    pd.DataFrame(rows).to_csv(output_path, mode='a', header=not file_exists, index=False)
     print(f"Wrote CSV: {output_path}")
 
 def _name_to_id_map(topics_df: pd.DataFrame) -> dict:
@@ -576,17 +595,18 @@ def _column_to_long_rows(df: pd.DataFrame,
             })
     return rows
 
-def export_extended_excel(df_results: pd.DataFrame,
+def export_extended_csvs(df_results: pd.DataFrame,
                           topics_df: pd.DataFrame,
-                          out_path: str = "classified_abstracts_openalex_extended.xlsx",
-                          include_llm_raw_sheet: bool = True) -> None:
+                          EXT_output_DIR: str = "../results",
+                          include_llm_raw: bool = True) -> None:
     """
-    Write a multi-sheet Excel report:
+    Write a multi-csv report:
       - Summary: per-abstract overview
       - Candidates_long: all candidates from all methods with topic_id and scores
       - LLM_raw: raw LLM topics (optional)
       - Topics_snapshot: subset of topics metadata
     """
+    os.makedirs(EXT_output_DIR, exist_ok=True)
     name2id = _name_to_id_map(topics_df)
 
     long_rows = []
@@ -612,25 +632,37 @@ def export_extended_excel(df_results: pd.DataFrame,
     summary_cols = [c for c in summary_cols if c in df_results.columns]
     df_summary = df_results.loc[:, summary_cols].copy()
 
-    if include_llm_raw_sheet and "top_topics_llm_raw" in df_results.columns:
-        df_llm_raw = df_results.loc[:, ["doi", "top_topics_llm_raw"]].copy()
-    else:
-        df_llm_raw = None
+    # --- EXPORT 1: Summary ---
+    summary_path = os.path.join(EXT_output_DIR, "extended_report_summary.csv")
+    file_exists = os.path.exists(summary_path)
+    df_summary.to_csv(summary_path, mode='a', header=not file_exists, index=False)
+    print(f"Wrote report: {summary_path}")
 
-    topic_cols_pref = ["id", "display_name", "domain", "field", "subfield", "works_count", "cited_by_count", "updated_date"]
+    # --- EXPORT 2: Candidates Long ---
+    if not df_long.empty:
+        df_long.sort_values(by=["doi", "method", "rank"], inplace=True)
+        candidates_path = os.path.join(EXT_output_DIR, "extended_report_candidates_long.csv")
+        file_exists = os.path.exists(candidates_path)
+        df_long.to_csv(candidates_path, mode='a', header=not file_exists, index=False)
+        print(f"Wrote report: {candidates_path}")
+
+    # --- EXPORT 3: LLM Raw ---
+    if include_llm_raw and "top_topics_llm_raw" in df_results.columns:
+        df_llm_raw = df_results.loc[:, ["doi", "top_topics_llm_raw"]].copy()
+        llm_raw_path = os.path.join(EXT_output_DIR, "extended_report_llm_raw.csv")
+        file_exists = os.path.exists(llm_raw_path)
+        df_llm_raw.to_csv(llm_raw_path, mode='a', header=not file_exists, index=False)
+        print(f"Wrote report: {llm_raw_path}")
+
+    # --- EXPORT 4: Topics Snapshot ---
+    topic_cols_pref = ["id", "display_name", "domain", "field", "subfield", "works_count", "cited_by_count",
+                       "updated_date"]
     topic_cols = [c for c in topic_cols_pref if c in topics_df.columns]
     df_topics_snap = topics_df.loc[:, topic_cols].copy()
 
-    with pd.ExcelWriter(out_path, engine="openpyxl") as xw:
-        df_summary.to_excel(xw, sheet_name="Summary", index=False)
-        if not df_long.empty:
-            df_long.sort_values(by=["doi", "method", "rank"], inplace=True)
-            df_long.to_excel(xw, sheet_name="Candidates_long", index=False)
-        if df_llm_raw is not None:
-            df_llm_raw.to_excel(xw, sheet_name="LLM_raw", index=False)
-        df_topics_snap.to_excel(xw, sheet_name="Topics_snapshot", index=False)
-
-    print(f"Wrote extended Excel: {out_path}")
+    topics_snap_path = os.path.join(EXT_output_DIR, "extended_report_topics_snapshot.csv")
+    df_topics_snap.to_csv(topics_snap_path, index=False)
+    print(f"Wrote report: {topics_snap_path}")
 
 def load_registry(path: str) -> dict:
     """
@@ -659,7 +691,7 @@ def save_registry(registry: dict, path: str) -> None:
     with open(path, "w", encoding="utf-8") as f:
         json.dump(registry, f, indent=2)
 
-def rebuild_nodes_with_dois_and_topics(df: pd.DataFrame, nodes_csv: str) -> None:
+def rebuild_nodes_with_dois_and_topics(df: pd.DataFrame, source_csv: str, output_csv: str) -> None:
     """
     Rebuild the Ricgraph nodes CSV with DOI nodes and new TOPIC nodes.
 
@@ -675,10 +707,13 @@ def rebuild_nodes_with_dois_and_topics(df: pd.DataFrame, nodes_csv: str) -> None
         df: results dataframe containing 'final_keywords'
         nodes_csv: path to the Ricgraph nodes CSV (will be overwritten)
     """
-    nodes_df = pd.read_csv(nodes_csv)
+    base_csv = output_csv if os.path.exists(output_csv) else source_csv
+    nodes_df = pd.read_csv(base_csv)
 
-    # Keep only DOI nodes
-    doi_nodes = nodes_df[nodes_df["name"] == "DOI"].copy()
+    if base_csv == source_csv:
+        doi_nodes = nodes_df[nodes_df["name"] == "DOI"].copy()
+    else:
+        doi_nodes = nodes_df.copy()
 
     topic_rows = []
 
@@ -699,27 +734,19 @@ def rebuild_nodes_with_dois_and_topics(df: pd.DataFrame, nodes_csv: str) -> None
                 "source_event": "",
                 "history_event": "",
                 "_key": "",
-                "_source": "",
-                "_history": "",
+                "_source": "Ricgraph generated topic",
+                "_history": "Import from topic generation",
             })
 
-    topic_df = pd.DataFrame(topic_rows)
+    if topic_rows:
+        topic_df = pd.DataFrame(topic_rows)
+        final_nodes_df = pd.concat([doi_nodes, topic_df], ignore_index=True)
+    else:
+        final_nodes_df = doi_nodes
 
-    # Combine DOI nodes + new TOPIC nodes
-    final_nodes_df = pd.concat(
-        [doi_nodes, topic_df],
-        ignore_index=True,
-    )
-
-    final_nodes_df.to_csv(nodes_csv, index=False)
-
-    print(
-        f"Rebuilt {nodes_csv}: "
-        f"{len(doi_nodes)} DOI nodes kept, "
-        f"{len(topic_df)} TOPIC nodes added"
-    )
-
-
+    os.makedirs(os.path.dirname(output_csv) or ".", exist_ok=True)
+    final_nodes_df.to_csv(output_csv, index=False)
+    print(f"Updated {output_csv}: {len(topic_rows)} new TOPIC nodes added.")
 
 def rebuild_edges_from_dois_to_topics(df: pd.DataFrame, edges_csv: str) -> None:
     """
@@ -765,7 +792,8 @@ def rebuild_edges_from_dois_to_topics(df: pd.DataFrame, edges_csv: str) -> None:
         columns=["name_from", "value_from", "name_to", "value_to"],
     )
 
-    edges_df.to_csv(edges_csv, index=False)
+    file_exists = os.path.exists(edges_csv)
+    edges_df.to_csv(edges_csv, mode='a', header=not file_exists, index=False)
 
     print(f"Rebuilt {edges_csv}: {len(edges_df)} edges written")
 
@@ -817,9 +845,9 @@ def classify_all(records: list[dict],
         # Fallback: synthesize topic strings from embedding results if LLM returns nothing
         if not llm_topics:
             if not USE_LLM:
-                print(f"  LLM disabled — using embedding fallback for LLM column")
+                print(f"  LLM disabled - using embedding fallback for LLM column")
             else:
-                print(f"  LLM returned no topics — using embedding fallback")
+                print(f"  LLM returned no topics - using embedding fallback")
             fallback = []
             fallback += [t for t, _ in top_whole[:3]]
             fallback += [t for t, _ in top_sent[:2]]
@@ -850,25 +878,31 @@ def classify_all(records: list[dict],
 
 # ===================== Main =====================
 if __name__ == "__main__":
+    # load registry
+    registry = load_registry(CLASSIFIED_REGISTRY)
+
     # Load abstracts
     print("Loading TXT abstracts...")
-    abstracts = load_abstracts_from_txt(TEXTS_FOLDER)
+    abstracts = load_abstracts_from_txt(TEXTS_FOLDER, registry=registry)
 
     # Load topics and embeddings
     print("Loading topics and embeddings...")
     # Explicitly load the model onto the GPU with arg ", device="cuda")" below.
     # Note: this requires the installed PyTorch version to have CUDA support.
-    embedder = SentenceTransformer(MODEL_NAME)
+    embedder = SentenceTransformer(MODEL_NAME, device="cuda")
     topics_df, topic_names, topic_embeddings = load_topics_and_embeddings(
         TOPICS_JSONL, EMBEDDINGS_NPY, text_mode=TEXT_MODE
     )
 
     # Classify
-    registry = load_registry(CLASSIFIED_REGISTRY)
     print("Classifying abstracts...")
     df_results = classify_all(abstracts, topic_names, topic_embeddings, embedder, registry=registry)
-    save_registry(registry, CLASSIFIED_REGISTRY)
-    print("Registry updated. Remember to run the construct script to sync the DB.")
+
+    if df_results.empty:
+        print("\n[INFO] No new abstracts to classify (everything was skipped by the registry).")
+        print("[INFO] Stopping script to protect existing nodes, edges, and reports from being overwritten.\n")
+        print("Done.")
+        sys.exit(0)
 
     # Build final keywords
     print("Computing final keywords...")
@@ -882,14 +916,15 @@ if __name__ == "__main__":
     print("Rebuilding nodes...")
     rebuild_nodes_with_dois_and_topics(
         df=df_results,
-        nodes_csv=NODES_CSV,
+        source_csv=NODES_CSV,
+        output_csv=RESULT_NODES_CSV
     )
 
     # Rebuilds edges with connections between topics and dois
     print("Rebuilding edges...")
     rebuild_edges_from_dois_to_topics(
         df=df_results,
-        edges_csv=EDGES_CSV,
+        edges_csv=RESULT_EDGES_CSV,
     )
 
     # Export doi-keyword CSV
@@ -903,23 +938,23 @@ if __name__ == "__main__":
         output_path=RICGRAPH_CSV_WITH_IDS
     )
 
-    # Simple Excel export (single sheet)
-    try:
-        os.makedirs(os.path.dirname(RESULT_XLSX), exist_ok=True)
-        df_results.to_excel(RESULT_XLSX, index=False)
-        print(f"Wrote Excel: {RESULT_XLSX}")
-    except Exception as e:
-        print(f"Excel export failed: {e}. You still have CSV exports.")
+    # Simple CSV export
+    os.makedirs(os.path.dirname(RESULT_CSV), exist_ok=True)
+    file_exists = os.path.exists(RESULT_CSV)
+    df_results.to_csv(RESULT_CSV, mode='a', header=not file_exists, index=False)
+    print(f"Wrote CSV: {RESULT_CSV}")
 
-    # Extended Excel export (multi-sheet)
-    try:
-        export_extended_excel(
+    # Extended csv exports
+    print("Writing extended CSV report sheets...")
+    export_extended_csvs(
             df_results,
             topics_df,
-            out_path=RESULT_XLSX_EXT,
-            include_llm_raw_sheet=True
-        )
-    except Exception as e:
-        print(f"Extended Excel export failed: {e}")
+            EXT_output_DIR,
+            include_llm_raw=True
+    )
+
+    print("All exports completed successfully. Updating registry...")
+    save_registry(registry, CLASSIFIED_REGISTRY)
+    print("Registry updated on disk. Remember to run the construct script to sync the DB.")
 
     print("Done.")
