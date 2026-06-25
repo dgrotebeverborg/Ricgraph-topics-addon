@@ -226,7 +226,7 @@ def main():
     # Download topics if not present or empty
     need_download = (not os.path.exists(OUT_JSONL)) or (os.path.getsize(OUT_JSONL) < 1000)
     if need_download:
-        print(" Downloading topics (API)…")
+        print("Downloading topics (API)…")
         download_all_topics_jsonl(OUT_JSONL)
     else:
         print(f"{OUT_JSONL} already exists — skipping download.")
