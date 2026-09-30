@@ -35,6 +35,7 @@ import re
 import atexit
 import numpy as np
 import pandas as pd
+import requests
 from collections import defaultdict
 import pyalex
 import json
@@ -44,31 +45,54 @@ from sklearn.metrics.pairwise import cosine_similarity
 project_root = os.path.abspath(os.path.join(os.path.dirname(__file__), '..'))
 if project_root not in sys.path:
     sys.path.append(project_root)
-from config import YOUR_EMAIL, NODES_CSV, EDGES_CSV
+from config import YOUR_EMAIL, NODES_CSV, EDGES_CSV, Willma_api_key
 
 
 BASE_DIR = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 
 # ===================== Configuration =====================
-TEXTS_FOLDER            = "./texts"                      # Folder containing .txt abstracts
-TOPICS_JSONL            = "../topics.jsonl"                  # Local OpenAlex topics file
-EMBEDDINGS_NPY          = "../topics_embeddings.npy"      # Cached topic embeddings
-RESULT_CSV             = "../results/classified_abstracts_openalex.csv"
-RICGRAPH_CSV            = "../results/doi_keyword_ricgraph.csv"
-RICGRAPH_CSV_WITH_IDS   = "../results/doi_keyword_ricgraph_with_ids.csv"
-EXT_output_DIR         = "../results"
-CLASSIFIED_REGISTRY     = "../results/classified_registry.json"
-RESULT_NODES_CSV        = "../results/classified-nodes.csv"
-RESULT_EDGES_CSV        = "../results/classified-edges.csv"
+TEXTS_FOLDER            = "scripts/texts"                      # Folder containing .txt abstracts
+TOPICS_JSONL            = "topics.jsonl"                  # Local OpenAlex topics file
+EMBEDDINGS_NPY          = "topics_embeddings.npy"      # Cached topic embeddings
+RESULT_CSV              = "results/classified_abstracts_openalex.csv"
+RICGRAPH_CSV            = "results/doi_keyword_ricgraph.csv"
+RICGRAPH_CSV_WITH_IDS   = "results/doi_keyword_ricgraph_with_ids.csv"
+EXT_output_DIR          = "results"
+CLASSIFIED_REGISTRY     = "results/classified_registry.json"
+RESULT_NODES_CSV        = "results/classified-nodes.csv"
+RESULT_EDGES_CSV        = "results/classified-edges.csv"
 
 MODEL_NAME              = "sentence-transformers/all-MiniLM-L6-v2"  # consider "sentence-transformers/all-mpnet-base-v2"
 TEXT_MODE               = "name+desc+labels"  # "name" | "name+desc" | "name+desc+labels"
 
 pyalex.config.email     = YOUR_EMAIL
 
-USE_LLM                 = False                           # enable if you want LLM topics
-LLM_PATH                = os.path.join(BASE_DIR, "models", "meta-llama-3-8b-instruct.Q4_K_M.gguf")
-LLM_MAX_TOK             = 150
+# ===================== LLM backend configuratie =====================
+BACKEND = "willma"   # "willma" | "llama_local" | "embedding_only"
+
+BACKEND_CONFIGS = {
+    "willma": {
+        "api_key": Willma_api_key,
+        "base_url": "https://willma.surf.nl/api/v0",
+        "model": "openai/gpt-oss-120b",
+        "max_tokens": 300,
+        "temperature": 0.1,
+        "top_p": 0.9,
+    },
+    "llama_local": {
+        "model_path": os.path.join(BASE_DIR, "models", "meta-llama-3-8b-instruct.Q4_K_M.gguf"),
+        "n_ctx": 2048,
+        "n_gpu_layers": -1,  #only use these params if ran on Nvidia gpu
+        "max_tokens": 150,
+        "temperature": 0.1,
+        "top_p": 0.9,
+        "top_k": 50,
+        "repeat_penalty": 1.1,
+    },
+    "embedding_only": {},
+}
+
+USE_LLM = BACKEND != "embedding_only"
 
 # ===================== TXT abstracts loader =====================
 _DOI_RX = re.compile(r"\b(10\.\d{4,9}/\S+)\b")
@@ -271,50 +295,47 @@ def classify_abstract_by_sentences(abstract: str,
             topic_scores[topic] = topic_scores.get(topic, 0.0) + float(sims[i])
     return sorted(topic_scores.items(), key=lambda x: x[1], reverse=True)[:top_k]
 
-
 # ===================== LLM topic extraction (optional) =====================
-_llm = None
+_llama_instance = None
 
-def _get_llm():
+def _get_llama_local(cfg: dict):
     """
-    Load a local llama.cpp model once (if USE_LLM=True). Returns a cached instance or None.
-    Prints diagnostics if loading fails.
+    Load a local llama.cpp model once. Returns a cached instance or None.
     """
-    global _llm
-    if not USE_LLM:
-        return None
-    if _llm is not None:
-        return _llm
+    global _llama_instance
+    if _llama_instance is not None:
+        return _llama_instance
     try:
         from llama_cpp import Llama
     except Exception as e:
-        print(f"[LLM] llama_cpp import failed: {e}")
+        print(f"[Llama local] llama_cpp import failed: {e}")
         return None
     try:
-        print(f"[LLM] Loading model from: {LLM_PATH}")
-        #download nvidia cuda toolkit for gpu layers option, add: , "n_gpu_layers=-1" to llama params below
-        _llm = Llama(model_path=LLM_PATH, n_ctx=2048, n_gpu_layers=-1)
-        print("[LLM] Model loaded.")
-        return _llm
+        print(f"[Llama local] Loading model from: {cfg['model_path']}")
+        _llama_instance = Llama(
+            model_path=cfg["model_path"],
+            n_ctx=cfg["n_ctx"],
+            n_gpu_layers=cfg["n_gpu_layers"],
+        )
+        print("[Llama local] Model loaded.")
+        return _llama_instance
     except Exception as e:
-        print(f"[LLM] Model load failed: {e}")
-        _llm = None
+        print(f"[Llama local] Model load failed: {e}")
+        _llama_instance = None
         return None
 
-def _close_llm():
-    """
-    Explicitly close the Llama instance to avoid destructor errors at interpreter shutdown.
-    """
-    global _llm
+def _close_llama_local():
+    global _llama_instance
     try:
-        if _llm is not None and hasattr(_llm, "close"):
-            _llm.close()
+        if _llama_instance is not None and hasattr(_llama_instance, "close"):
+            _llama_instance.close()
     except Exception:
         pass
     finally:
-        _llm = None
+        _llama_instance = None
 
-atexit.register(_close_llm)
+atexit.register(_close_llama_local)
+
 
 def _parse_llm_csv(text: str) -> list[str]:
     """
@@ -328,20 +349,9 @@ def _parse_llm_csv(text: str) -> list[str]:
     items = [t.strip().strip(",.;:") for t in text.split(",")]
     return [t for t in items if t]
 
-def generate_llm_topics(abstract: str) -> list[str]:
-    """
-    Ask the local LLM for 1-10 concise research topics.
-    Robust with tuned sampling, safer stops, and a retry.
-
-    Returns:
-        List of topic strings (possibly empty if LLM disabled/unavailable).
-    """
-    llm = _get_llm()
-    if llm is None:
-        return []
-
-    prompt = f"""You are a scientific classification assistant.
-Return ONLY a comma-separated list of 1 to 10 concise research topics (no extra words).
+def build_prompt(abstract: str) -> str:
+    return f"""You are a scientific classification assistant.
+Return ONLY a comma-separated list of 4 to 10 concise research topics (no extra words).
 Use standardized academic phrasing (e.g., Medical informatics, Data privacy, Bayesian statistics).
 Do not repeat or number items. Do not add explanations.
 
@@ -350,36 +360,81 @@ Abstract:
 
 Topics:"""
 
+def _generate_topics_willma(abstract: str, cfg: dict) -> list[str]:
+    headers = {"X-API-KEY": cfg["api_key"], "Content-Type": "application/json"}
+    payload = {
+        "model": cfg["model"],
+        "messages": [{"role": "user", "content": build_prompt(abstract)}],
+        "max_tokens": cfg["max_tokens"],
+        "temperature": cfg["temperature"],
+        "top_p": cfg["top_p"],
+    }
+    try:
+        r = requests.post(f"{cfg['base_url']}/chat/completions", headers=headers, json=payload, timeout=30)
+        r.raise_for_status()
+        text = r.json()["choices"][0]["message"]["content"].strip()
+        return _parse_llm_csv(text)
+    except Exception as e:
+        print(f"[WILLMa] Inference error: {e}")
+        return []
+
+def _generate_topics_llama_local(abstract: str, cfg: dict) -> list[str]:
+    llm = _get_llama_local(cfg)
+    if llm is None:
+        return []
+
     def _ask(stops):
         try:
             out = llm(
-                prompt,
-                max_tokens=LLM_MAX_TOK,
+                build_prompt(abstract),
+                max_tokens=cfg["max_tokens"],
                 stop=stops,
-                temperature=0.2,
-                top_p=0.9,
-                top_k=50,
-                repeat_penalty=1.1,
+                temperature=cfg["temperature"],
+                top_p=cfg["top_p"],
+                top_k=cfg["top_k"],
+                repeat_penalty=cfg["repeat_penalty"],
             )
             text = (out.get("choices", [{}])[0].get("text") or "").strip()
             return _parse_llm_csv(text)
         except Exception as e:
-            print(f"[LLM] Inference error: {e}")
+            print(f"[Llama local] Inference error: {e}")
             return []
 
     topics = _ask(stops=["\n\n", "\nAbstract:", "\nTopics:"])
     if not topics:
         topics = _ask(stops=None)
+    return topics
+
+def generate_llm_topics(abstract: str, backend: str = BACKEND) -> list[str]:
+    """
+    Generate topics using the configured backend. Returns [] for
+    "embedding_only" (the calling code falls back to embedding similarity).
+
+    Args:
+        abstract: abstract text (already truncated by caller)
+        backend: one of BACKEND_CONFIGS keys
+
+    Returns:
+        List of topic strings (possibly empty).
+    """
+    if backend == "embedding_only":
+        return []
+
+    cfg = BACKEND_CONFIGS[backend]
+    if backend == "willma":
+        topics = _generate_topics_willma(abstract, cfg)
+    elif backend == "llama_local":
+        topics = _generate_topics_llama_local(abstract, cfg)
+    else:
+        raise ValueError(f"Unknown backend: {backend}")
 
     # Deduplicate while preserving order
-    seen = set()
-    deduped = []
+    seen, deduped = set(), []
     for t in topics:
         tl = t.lower()
         if tl and tl not in seen:
             seen.add(tl)
             deduped.append(t)
-
     return deduped[:10]
 
 def match_llm_topics_to_openalex(llm_topics: list[str],
@@ -752,7 +807,7 @@ def rebuild_edges_from_dois_to_topics(df: pd.DataFrame, edges_csv: str) -> None:
     """
     Fully rebuild the Ricgraph edges CSV with DOI -> TOPIC edges.
 
-    Removes all existing edges and writes one edge per (doi, topic) pair.
+    Writes one edge per (doi, topic) pair.
 
     Edge schema:
         name_from  = "DOI"
@@ -838,7 +893,7 @@ def classify_all(records: list[dict],
         top_sent = classify_abstract_by_sentences(abstract, topic_names, topic_embeddings, model)
         print(f"  Sentence-aggregate top   : {top_sent[0][0]} ({top_sent[0][1]:.2f})")
 
-        # Method 3: LLM topics � mapped to OpenAlex
+        # Method 3: LLM topics mapped to OpenAlex
         short_abs = truncate_text(abstract)
         llm_topics = generate_llm_topics(short_abs)
 
@@ -889,7 +944,7 @@ if __name__ == "__main__":
     print("Loading topics and embeddings...")
     # Explicitly load the model onto the GPU with arg ", device="cuda")" below.
     # Note: this requires the installed PyTorch version to have CUDA support.
-    embedder = SentenceTransformer(MODEL_NAME, device="cuda")
+    embedder = SentenceTransformer(MODEL_NAME)
     topics_df, topic_names, topic_embeddings = load_topics_and_embeddings(
         TOPICS_JSONL, EMBEDDINGS_NPY, text_mode=TEXT_MODE
     )
@@ -955,6 +1010,6 @@ if __name__ == "__main__":
 
     print("All exports completed successfully. Updating registry...")
     save_registry(registry, CLASSIFIED_REGISTRY)
-    print("Registry updated on disk. Remember to run the construct script to sync the DB.")
+    print("Registry updated on disk. Remember to run the construct script (construct_ricgraph_from_csv.py) to bring the DB up to date.")
 
     print("Done.")

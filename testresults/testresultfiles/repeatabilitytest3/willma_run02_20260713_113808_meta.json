@@ -1,0 +1,39 @@
+{
+  "backend": "willma",
+  "model": "openai/gpt-oss-120b",
+  "run_number": 2,
+  "n_abstracts": 924,
+  "duration_seconds": 4101.57,
+  "timestamp_utc": "20260713_113808",
+  "backend_config": {
+    "api_key": "77696c6c6d61-36e89e2d-305c-4914-94b1-2d7ea8538dbf",
+    "base_url": "https://willma.surf.nl/api/v0",
+    "model": "openai/gpt-oss-120b",
+    "max_tokens": 300,
+    "temperature": 0.1,
+    "top_p": 0.9
+  },
+  "embedding_model": "sentence-transformers/all-MiniLM-L6-v2",
+  "texts_folder": "scripts/texts",
+  "token_usage": {
+    "prompt_tokens": 393759,
+    "completion_tokens": 168525,
+    "total_tokens": 562284,
+    "llm_calls": 918,
+    "api_errors": 6,
+    "avg_total_per_abstract": 608.5
+  },
+  "hardware": {
+    "cpu_count_physical": 11,
+    "cpu_count_logical": 11,
+    "ram_total_gb": 92.8,
+    "gpu_available": true,
+    "gpu_count": 1,
+    "gpu_names": [
+      "NVIDIA A10"
+    ],
+    "gpu_memory_gb": [
+      23.7
+    ]
+  }
+}

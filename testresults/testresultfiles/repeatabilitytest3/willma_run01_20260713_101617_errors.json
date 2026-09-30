@@ -1,0 +1,170 @@
+[
+  {
+    "error_type": "null_content",
+    "doi": "10.1007/s11023-024-09665-1",
+    "attempt": 1,
+    "prompt": "You are a scientific classification assistant.\nReturn ONLY a comma-separated list of 4 to 10 concise research topics (no extra words).\nUse standardized academic phrasing (e.g., Medical informatics, Data privacy, Bayesian statistics).\nDo not repeat or number items. Do not add explanations.\n\nAbstract:\nAbstract Autonomy is a core value that is deeply entrenched in the moral, legal, and political practices of many societies. The development and deployment of artificial intelligence (AI) have raised new questions about AI\u2019s impacts on human autonomy. However, systematic assessments of these impacts are still rare and often held on a case-by-case basis. In this article, I provide a conceptual framework that both ties together seemingly disjoint issues about human autonomy, as well as highlights differences between them. In the first part, I distinguish between distinct concerns that are currently addressed under the umbrella term \u2018human autonomy\u2019. In particular, I show how differentiating between autonomy-as-authenticity and autonomy-as-agency helps us to pinpoint separate challenges from AI deployment. Some of these challenges are already well-known (e.g. online manipulation or limitation of freedom), whereas others have received much less attention (e.g. adaptive preference formation). In the second part, I address the different roles AI systems can assume in the context of autonomy. In particular, I differentiate between AI systems taking on agential roles and AI systems being used as tools. I conclude that while there is no \u2018silver bullet\u2019 to address concerns about human autonomy, considering its various dimensions can help us to systematically address the associated risks.\n\nTopics:",
+    "raw_response": {
+      "trace_id": "trace_2c840d7e-c1dd-41cc-ad3e-b5226945369d",
+      "errors": [],
+      "surf": {
+        "gpu_power": 0.0,
+        "compute_time_s": 2.27678
+      },
+      "error": "{\"error\":{\"message\":\"Unexpected token 200002 while expecting start token 200006\",\"type\":\"InternalServerError\",\"param\":null,\"code\":500}}"
+    },
+    "backend_config": {
+      "base_url": "https://willma.surf.nl/api/v0",
+      "model": "openai/gpt-oss-120b",
+      "max_tokens": 300,
+      "temperature": 0.1,
+      "top_p": 0.9
+    },
+    "timestamp_utc": "2026-07-13T10:53:53.018891+00:00"
+  },
+  {
+    "error_type": "null_content",
+    "doi": "10.1016/j.worlddev.2023.106527",
+    "attempt": 1,
+    "prompt": "You are a scientific classification assistant.\nReturn ONLY a comma-separated list of 4 to 10 concise research topics (no extra words).\nUse standardized academic phrasing (e.g., Medical informatics, Data privacy, Bayesian statistics).\nDo not repeat or number items. Do not add explanations.\n\nAbstract:\nWe exploit the new country-by-country reporting data of multinational corporations , with unparallelled country coverage, to reveal the distributional consequences of profit shifting. We estimate that multinational corporations worldwide shifted over $850 billion in profits in 2017, primarily to countries with effective tax rates below 10%. Countries with lower incomes lose a larger share of their total tax revenue due to profit shifting. We further show that a logarithmic function is better suited for capturing the non-linear relationship between profits and tax rates than linear or quadratic functions. Our findings highlight effective tax rates\u2019 importance for profit shifting and tax reforms.\n\nTopics:",
+    "raw_response": {
+      "trace_id": "trace_b5848de8-4f72-4570-8ab2-017eaf0d98ec",
+      "errors": [],
+      "surf": {
+        "gpu_power": 0.0,
+        "compute_time_s": 2.697388
+      },
+      "error": "{\"error\":{\"message\":\"Unexpected token 200002 while expecting start token 200006\",\"type\":\"InternalServerError\",\"param\":null,\"code\":500}}"
+    },
+    "backend_config": {
+      "base_url": "https://willma.surf.nl/api/v0",
+      "model": "openai/gpt-oss-120b",
+      "max_tokens": 300,
+      "temperature": 0.1,
+      "top_p": 0.9
+    },
+    "timestamp_utc": "2026-07-13T10:55:18.141717+00:00"
+  },
+  {
+    "error_type": "null_content",
+    "doi": "10.1016/j.gie.2024.04.013",
+    "attempt": 1,
+    "prompt": "You are a scientific classification assistant.\nReturn ONLY a comma-separated list of 4 to 10 concise research topics (no extra words).\nUse standardized academic phrasing (e.g., Medical informatics, Data privacy, Bayesian statistics).\nDo not repeat or number items. Do not add explanations.\n\nAbstract:\nBACKGROUND AND AIMS: Characterization of visible abnormalities in patients with Barrett's esophagus (BE) can be challenging, especially for inexperienced endoscopists. This results in suboptimal diagnostic accuracy and poor interobserver agreement. Computer-aided diagnosis (CADx) systems may assist endoscopists. We aimed to develop, validate, and benchmark a CADx system for BE neoplasia. METHODS: The CADx system received pretraining with ImageNet and then consecutive domain-specific pretraining with GastroNet, which includes 5 million endoscopic images. It was subsequently trained and internally validated using 1758 narrow-band imaging (NBI) images of early BE neoplasia (352 patients) and 1838 NBI images of nondysplastic BE (173 patients) from 8 international centers. CADx was tested prospectively on corresponding image and video test sets with 30 cases (20 patients) of BE neoplasia and 60 cases (31 patients) of nondysplastic BE. The test set was benchmarked by 44 general endoscopists in 2 phases (phase 1, no CADx assistance; phase 2, with CADx assistance). Ten international BE experts provided additional benchmark performance. RESULTS: Stand-alone sensitivity and specificity of the CADx system were 100% and 98% for images and 93% and 96% for videos, respectively. CADx outperformed general endoscopists without CADx assistance in terms of sensitivity (P = .04). Sensitivity and specificity of general endoscopists increased from 84% to 96% and 90% to 98% with CAD assistance (P < .001). CADx assistance increased endoscopists' confidence in characterization (P < .001). CADx performance was similar to that of the BE experts. CONCLUSIONS: CADx assistance significantly increased characterization performance of BE neoplasia by general endoscopists to the level of expert endoscopists. The use of this CADx system may thereby improve daily Barrett surveillance.\n\nTopics:",
+    "raw_response": {
+      "trace_id": "trace_d8e6d8c7-55a6-4449-80f5-d10c359b3ebf",
+      "errors": [],
+      "surf": {
+        "gpu_power": 0.0,
+        "compute_time_s": 1.957
+      },
+      "error": "{\"error\":{\"message\":\"Unexpected token 200002 while expecting start token 200006\",\"type\":\"InternalServerError\",\"param\":null,\"code\":500}}"
+    },
+    "backend_config": {
+      "base_url": "https://willma.surf.nl/api/v0",
+      "model": "openai/gpt-oss-120b",
+      "max_tokens": 300,
+      "temperature": 0.1,
+      "top_p": 0.9
+    },
+    "timestamp_utc": "2026-07-13T11:02:16.800742+00:00"
+  },
+  {
+    "error_type": "null_content",
+    "doi": "10.1186/s12933-024-02202-5",
+    "attempt": 1,
+    "prompt": "You are a scientific classification assistant.\nReturn ONLY a comma-separated list of 4 to 10 concise research topics (no extra words).\nUse standardized academic phrasing (e.g., Medical informatics, Data privacy, Bayesian statistics).\nDo not repeat or number items. Do not add explanations.\n\nAbstract:\nBACKGROUND: In this study, we evaluated the lipidome alterations caused by type 1 diabetes (T1D) and type 2 diabetes (T2D), by determining lipids significantly associated with diabetes overall and in both sexes, and lipids associated with the glycaemic state. METHODS: An untargeted lipidomic analysis was performed to measure the lipid profiles of 360 subjects (91 T1D, 91 T2D, 74 with prediabetes and 104 controls (CT)) without cardiovascular and/or chronic kidney disease. Ultra-high performance liquid chromatography-electrospray ionization mass spectrometry (UHPLC-ESI-MS) was conducted in two ion modes (positive and negative). We used multiple linear regression models to (1) assess the association between each lipid feature and each condition, (2) determine sex-specific differences related to diabetes, and (3) identify lipids associated with the glycaemic state by considering the prediabetes stage. The models were adjusted by sex, age, hypertension, dyslipidaemia, body mass index, glucose, smoking, systolic blood pressure, triglycerides, HDL cholesterol, LDL cholesterol, alternate Mediterranean diet score (aMED) and estimated glomerular filtration rate (eGFR); diabetes duration and glycated haemoglobin (HbA1c) were also included in the comparison between T1D and T2D. RESULTS: A total of 54 unique lipid subspecies from 15 unique lipid classes were annotated. Lysophosphatidylcholines (LPC) and ceramides (Cer) showed opposite effects in subjects with T1D and subjects with T2D, LPCs being mainly up-regulated in T1D and down-regulated in T2D, and Cer being up-regulated in T2D and down-regulated in T1D. Also, Phosphatidylcholines were clearly down-regulated in subjects with T1D. Regarding sex-specific differences, ceramides and phosphatidylcholines exhibited important diabetes-associated differences due to sex. Concerning the glycaemic state, we found a gradual increase of a panel of 1-deoxyceramides from normoglycemia to prediabetes to T2D. CONCLUSIONS: Our findings revealed an extensive disruption of lipid metabolism in both T1D and T2D. Additionally, we found sex-specific lipidome changes associated with diabetes, and lipids associated with the glycaemic state\n\nTopics:",
+    "raw_response": {
+      "trace_id": "trace_13d598a9-2582-4892-b5a5-402bc5452de5",
+      "errors": [],
+      "surf": {
+        "gpu_power": 0.0,
+        "compute_time_s": 6.939121
+      },
+      "error": "{\"error\":{\"message\":\"Unexpected token 200002 while expecting start token 200006\",\"type\":\"InternalServerError\",\"param\":null,\"code\":500}}"
+    },
+    "backend_config": {
+      "base_url": "https://willma.surf.nl/api/v0",
+      "model": "openai/gpt-oss-120b",
+      "max_tokens": 300,
+      "temperature": 0.1,
+      "top_p": 0.9
+    },
+    "timestamp_utc": "2026-07-13T11:05:47.273904+00:00"
+  },
+  {
+    "error_type": "null_content",
+    "doi": "10.1145/3644815.3644967",
+    "attempt": 1,
+    "prompt": "You are a scientific classification assistant.\nReturn ONLY a comma-separated list of 4 to 10 concise research topics (no extra words).\nUse standardized academic phrasing (e.g., Medical informatics, Data privacy, Bayesian statistics).\nDo not repeat or number items. Do not add explanations.\n\nAbstract:\nDeep Learning (DL) frameworks such as PyTorch and TensorFlow include runtime infrastructures responsible for executing trained models on target hardware, managing memory, data transfers, and multi-accelerator execution, if applicable. Additionally, it is a common practice to deploy pre-trained models on environments distinct from their native development settings. This led to the introduction of interchange formats such as ONNX, which includes its runtime infrastructure, and ONNX Runtime, which work as standard formats that can be used across diverse DL frameworks and languages. Even though these runtime infrastructures have a great impact on inference performance, no previous paper has investigated their energy efficiency. In this study, we monitor the energy consumption and inference time in the runtime infrastructures of three well-known DL frameworks as well as ONNX, using three various DL models. To have nuance in our investigation, we also examine the impact of using different execution providers. We find out that the performance and energy efficiency of DL are difficult to predict. One framework, MXNet, outperforms both PyTorch and TensorFlow for the computer vision models using batch size 1, due to efficient GPU usage and thus low CPU usage. However, batch size 64 makes PyTorch and MXNet practically indistinguishable, while TensorFlow is outperformed consistently. For BERT, PyTorch exhibits the best performance. Converting the models to ONNX yields significant performance improvements in the majority of cases. Finally, in our preliminary investigation of execution providers, we observe that TensorRT always outperforms CUDA.\n\nTopics:",
+    "raw_response": {
+      "trace_id": "trace_335b7387-f084-4eb9-99c9-e82d3168af0c",
+      "errors": [],
+      "surf": {
+        "gpu_power": 0.0,
+        "compute_time_s": 5.68164
+      },
+      "error": "{\"error\":{\"message\":\"Unexpected token 200002 while expecting start token 200006\",\"type\":\"InternalServerError\",\"param\":null,\"code\":500}}"
+    },
+    "backend_config": {
+      "base_url": "https://willma.surf.nl/api/v0",
+      "model": "openai/gpt-oss-120b",
+      "max_tokens": 300,
+      "temperature": 0.1,
+      "top_p": 0.9
+    },
+    "timestamp_utc": "2026-07-13T11:08:31.063648+00:00"
+  },
+  {
+    "error_type": "null_content",
+    "doi": "10.1017/mem.2024.3",
+    "attempt": 1,
+    "prompt": "You are a scientific classification assistant.\nReturn ONLY a comma-separated list of 4 to 10 concise research topics (no extra words).\nUse standardized academic phrasing (e.g., Medical informatics, Data privacy, Bayesian statistics).\nDo not repeat or number items. Do not add explanations.\n\nAbstract:\nAn abstract is not available for this content. As you have access to this content, full HTML content is provided on this page. A PDF of this content is also available in through the \u2018Save PDF\u2019 action button.\n\nTopics:",
+    "raw_response": {
+      "trace_id": "trace_1f210dc3-89d3-494a-807a-4a0524d5029a",
+      "errors": [],
+      "surf": {
+        "gpu_power": 0.0,
+        "compute_time_s": 5.016826
+      },
+      "id": "chatcmpl-trace_1f210dc3-89d3-494a-807a-4a0524d5029a",
+      "object": "chat.completion",
+      "created": 1783941139,
+      "model": "openai/gpt-oss-120b",
+      "choices": [
+        {
+          "index": 0,
+          "message": {
+            "role": "assistant",
+            "content": null,
+            "refusal": null,
+            "annotations": null,
+            "audio": null,
+            "function_call": null,
+            "tool_calls": [],
+            "reasoning": null
+          },
+          "logprobs": null,
+          "finish_reason": "length",
+          "stop_reason": null,
+          "token_ids": null,
+          "routed_experts": null
+        }
+      ],
+      "system_fingerprint": "vllm-0.23.0-41a5cd9f",
+      "usage": {
+        "prompt_tokens": 180,
+        "total_tokens": 480,
+        "completion_tokens": 300,
+        "prompt_tokens_details": null
+      }
+    },
+    "backend_config": {
+      "base_url": "https://willma.surf.nl/api/v0",
+      "model": "openai/gpt-oss-120b",
+      "max_tokens": 300,
+      "temperature": 0.1,
+      "top_p": 0.9
+    },
+    "timestamp_utc": "2026-07-13T11:12:24.981538+00:00"
+  }
+]

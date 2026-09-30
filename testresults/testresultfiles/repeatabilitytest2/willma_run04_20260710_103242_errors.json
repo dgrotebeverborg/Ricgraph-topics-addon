@@ -1,0 +1,78 @@
+[
+  {
+    "error_type": "null_content",
+    "doi": "10.1080/09692290.2023.2297360",
+    "attempt": 1,
+    "prompt": "You are a scientific classification assistant.\nReturn ONLY a comma-separated list of 4 to 10 concise research topics (no extra words).\nUse standardized academic phrasing (e.g., Medical informatics, Data privacy, Bayesian statistics).\nDo not repeat or number items. Do not add explanations.\n\nAbstract:\nFinancial globalization has enabled multinational corporations to shift profits between jurisdictions to lower their tax rate, undermining public finances and concerning policy makers. While policy efforts have focused on the jurisdictions that enable lower taxes, scholars increasingly recognize the importance of micro-level actors. We geographically map corporate tax advisors, influential micro-level actors in tax avoidance, using a novel empirical approach based on LinkedIn. We show that tax advisors are generally located in large cities in the EU and OECD, rather than in places targeted as \u2018tax havens\u2019. Using multiple regression analysis, we find that the location of tax advisors is not correlated with the location of corporate profits, financial secrecy, or economic activity. Rather, it correlates with managerial and financial activity. We find that tax advisors are disproportionately placed in the countries writing the blacklists rather than the countries blacklisted. We argue that effective regulation of tax avoidance needs to focus on tax advisors, not only on the destination of financial flows.\n\nTopics:",
+    "raw_response": {
+      "trace_id": "trace_34579570-830a-47b3-8710-478fdb7c385e",
+      "errors": [],
+      "surf": {
+        "gpu_power": 0.0,
+        "compute_time_s": 0.891093
+      },
+      "error": "{\"error\":{\"message\":\"Unexpected token 200002 while expecting start token 200006\",\"type\":\"InternalServerError\",\"param\":null,\"code\":500}}"
+    },
+    "backend_config": {
+      "base_url": "https://willma.surf.nl/api/v0",
+      "model": "openai/gpt-oss-120b",
+      "max_tokens": 300,
+      "temperature": 0.1,
+      "top_p": 0.9
+    },
+    "timestamp_utc": "2026-07-10T10:59:59.854534+00:00"
+  },
+  {
+    "error_type": "null_content",
+    "doi": "10.1093/ndt/gfae265",
+    "attempt": 1,
+    "prompt": "You are a scientific classification assistant.\nReturn ONLY a comma-separated list of 4 to 10 concise research topics (no extra words).\nUse standardized academic phrasing (e.g., Medical informatics, Data privacy, Bayesian statistics).\nDo not repeat or number items. Do not add explanations.\n\nAbstract:\nGlomerular nephropathy resulting from the genetic defects in COL4A3/4/5 genes including the classical Alport syndrome is the second most common hereditary kidney disease characterized by persistent haematuria progressing to the need for kidney replacement therapy, frequently associated with sensorineural deafness, and occasionally with ocular anomalies. Diagnosis and management of COL4A3/4/5 glomerulopathy is a great challenge due to its phenotypic heterogeneity, multiple modes of inheritance, variable expressivity, and disease penetrance of individual variants as well as imperfect prognostic and progression factors and scarce and limited clinical trials, especially in children. As a joint initiative of the European Rare Kidney disease reference Network (ERKNet), European Renal Association (ERA Genes&Kidney), and European Society for Paediatric Nephrology (ESPN) Inherited renal disorders working group, a team of experts including adult and paediatric nephrologists, kidney geneticists, audiologists, ophthalmologists, and a kidney pathologist were selected to perform a systematic literature review on 21 clinically relevant PICO (Patient or Population covered, Intervention, Comparator, Outcome) questions. The experts formulated recommendations and formally graded them at a consensus meeting with input from patient representatives and a voting panel of nephrologists representing all regions of the world. Genetic diagnostics comprising joint analysis of COL4A3/4/5 genes is already the key diagnostic test during the initial evaluation of an individual presenting with persistent haematuria, proteinuria, kidney failure of unknown origin, focal segmental sclerosis of unknown origin, and possibly cystic kidney disease. Early renin-angiotensin system blockade is the standard of care therapy; sodium-glucose cotransporter-2 inhibitors may be added in adults with proteinuria and chronic kidney disease. Relatives with heterozygous COL4A3/4/5 variants should only be considered as the last possible resource for living kidney donation. This guideline provides guidance for the diagnosis and management of individuals with pathogenic variants in COL4A3/4/5 genes.\n\nTopics:",
+    "raw_response": {
+      "trace_id": "trace_3f74e478-6641-431d-a383-1ab326f75caf",
+      "errors": [],
+      "surf": {
+        "gpu_power": 0.0,
+        "compute_time_s": 3.7550920000000003
+      },
+      "id": "chatcmpl-trace_3f74e478-6641-431d-a383-1ab326f75caf",
+      "object": "chat.completion",
+      "created": 1783681462,
+      "model": "openai/gpt-oss-120b",
+      "choices": [
+        {
+          "index": 0,
+          "message": {
+            "role": "assistant",
+            "content": null,
+            "refusal": null,
+            "annotations": null,
+            "audio": null,
+            "function_call": null,
+            "tool_calls": [],
+            "reasoning": null
+          },
+          "logprobs": null,
+          "finish_reason": "length",
+          "stop_reason": null,
+          "token_ids": null,
+          "routed_experts": null
+        }
+      ],
+      "system_fingerprint": "vllm-0.23.0-41a5cd9f",
+      "usage": {
+        "prompt_tokens": 548,
+        "total_tokens": 848,
+        "completion_tokens": 300,
+        "prompt_tokens_details": null
+      }
+    },
+    "backend_config": {
+      "base_url": "https://willma.surf.nl/api/v0",
+      "model": "openai/gpt-oss-120b",
+      "max_tokens": 300,
+      "temperature": 0.1,
+      "top_p": 0.9
+    },
+    "timestamp_utc": "2026-07-10T11:04:26.138204+00:00"
+  }
+]

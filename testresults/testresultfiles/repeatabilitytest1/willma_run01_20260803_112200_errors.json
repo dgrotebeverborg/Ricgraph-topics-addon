@@ -1,0 +1,181 @@
+[
+  {
+    "error_type": "null_content",
+    "doi": "10.1039/d3lc00859b",
+    "attempt": 1,
+    "prompt": "You are a scientific classification assistant.\nReturn ONLY a comma-separated list of 4 to 10 concise research topics (no extra words).\nUse standardized academic phrasing (e.g., Medical informatics, Data privacy, Bayesian statistics).\nDo not repeat or number items. Do not add explanations.\n\nAbstract:\nA new microfluidic platform \u2013 the AMF-SporeChip \u2013 enables immobilisation of arbuscular mycorrhizal fungal spores and confrontation of asymbiotic hyphae with physical obstacles, allowing the identification of various exploration strategies.\n\nTopics:",
+    "raw_response": {
+      "trace_id": "trace_8e8b3971-044b-4c39-8279-702174612dac",
+      "errors": [],
+      "surf": {
+        "gpu_power": 18.527754628175128,
+        "compute_time_s": 5.69807
+      },
+      "error": "{\"error\":{\"message\":\"Unexpected token 200002 while expecting start token 200006\",\"type\":\"InternalServerError\",\"param\":null,\"code\":500}}"
+    },
+    "backend_config": {
+      "base_url": "https://willma.surf.nl/api/v0",
+      "model": "openai/gpt-oss-120b",
+      "max_tokens": 300,
+      "temperature": 0.2,
+      "top_p": 0.9
+    },
+    "timestamp_utc": "2026-08-03T11:36:08.339251+00:00"
+  },
+  {
+    "error_type": "request_exception",
+    "doi": "10.1002/adhm.202400426",
+    "attempt": 1,
+    "prompt": "You are a scientific classification assistant.\nReturn ONLY a comma-separated list of 4 to 10 concise research topics (no extra words).\nUse standardized academic phrasing (e.g., Medical informatics, Data privacy, Bayesian statistics).\nDo not repeat or number items. Do not add explanations.\n\nAbstract:\nMelt Electrowriting (MEW) is a continuously growing manufacturing platform. Its advantage is the consistent production of micro- to nanometer fibers, that stack intricately, forming complex geometrical shapes. MEW allows tuning of the mechanical properties of constructs via the geometry of deposited fibers. Due to this, MEW can create complex mechanics only seen in multi-material compounds and serve as guiding structures for cellular alignment. The advantage of MEW is also shown in combination with other biotechnological manufacturing methods to create multilayered constructs that increase mechanical approximation to native tissues, biocompatibility, and cellular response. These features make MEW constructs a perfect candidate for small-diameter vascular graft structures. Recently, studies have presented fascinating results in this regard, but is this truly the direction that tubular MEW will follow or are there also other options on the horizon? This perspective will explore the origins and developments of tubular MEW and present its growing importance in the field of artificial small-diameter vascular grafts with mechanical modulation and improved biomimicry and the impact of it in convergence with other manufacturing methods and how future technologies like AI may influence its progress.\n\nTopics:",
+    "error_message": "502 Server Error: Bad Gateway for url: https://willma.surf.nl/api/v0/chat/completions",
+    "backend_config": {
+      "base_url": "https://willma.surf.nl/api/v0",
+      "model": "openai/gpt-oss-120b",
+      "max_tokens": 300,
+      "temperature": 0.2,
+      "top_p": 0.9
+    },
+    "timestamp_utc": "2026-08-03T11:57:03.678974+00:00"
+  },
+  {
+    "error_type": "request_exception",
+    "doi": "10.1002/adhm.202400426",
+    "attempt": 2,
+    "prompt": "You are a scientific classification assistant.\nReturn ONLY a comma-separated list of 4 to 10 concise research topics (no extra words).\nUse standardized academic phrasing (e.g., Medical informatics, Data privacy, Bayesian statistics).\nDo not repeat or number items. Do not add explanations.\n\nAbstract:\nMelt Electrowriting (MEW) is a continuously growing manufacturing platform. Its advantage is the consistent production of micro- to nanometer fibers, that stack intricately, forming complex geometrical shapes. MEW allows tuning of the mechanical properties of constructs via the geometry of deposited fibers. Due to this, MEW can create complex mechanics only seen in multi-material compounds and serve as guiding structures for cellular alignment. The advantage of MEW is also shown in combination with other biotechnological manufacturing methods to create multilayered constructs that increase mechanical approximation to native tissues, biocompatibility, and cellular response. These features make MEW constructs a perfect candidate for small-diameter vascular graft structures. Recently, studies have presented fascinating results in this regard, but is this truly the direction that tubular MEW will follow or are there also other options on the horizon? This perspective will explore the origins and developments of tubular MEW and present its growing importance in the field of artificial small-diameter vascular grafts with mechanical modulation and improved biomimicry and the impact of it in convergence with other manufacturing methods and how future technologies like AI may influence its progress.\n\nTopics:",
+    "error_message": "502 Server Error: Bad Gateway for url: https://willma.surf.nl/api/v0/chat/completions",
+    "backend_config": {
+      "base_url": "https://willma.surf.nl/api/v0",
+      "model": "openai/gpt-oss-120b",
+      "max_tokens": 300,
+      "temperature": 0.2,
+      "top_p": 0.9
+    },
+    "timestamp_utc": "2026-08-03T11:57:13.731296+00:00"
+  },
+  {
+    "error_type": "request_exception",
+    "doi": "10.1002/adhm.202400426",
+    "attempt": 3,
+    "prompt": "You are a scientific classification assistant.\nReturn ONLY a comma-separated list of 4 to 10 concise research topics (no extra words).\nUse standardized academic phrasing (e.g., Medical informatics, Data privacy, Bayesian statistics).\nDo not repeat or number items. Do not add explanations.\n\nAbstract:\nMelt Electrowriting (MEW) is a continuously growing manufacturing platform. Its advantage is the consistent production of micro- to nanometer fibers, that stack intricately, forming complex geometrical shapes. MEW allows tuning of the mechanical properties of constructs via the geometry of deposited fibers. Due to this, MEW can create complex mechanics only seen in multi-material compounds and serve as guiding structures for cellular alignment. The advantage of MEW is also shown in combination with other biotechnological manufacturing methods to create multilayered constructs that increase mechanical approximation to native tissues, biocompatibility, and cellular response. These features make MEW constructs a perfect candidate for small-diameter vascular graft structures. Recently, studies have presented fascinating results in this regard, but is this truly the direction that tubular MEW will follow or are there also other options on the horizon? This perspective will explore the origins and developments of tubular MEW and present its growing importance in the field of artificial small-diameter vascular grafts with mechanical modulation and improved biomimicry and the impact of it in convergence with other manufacturing methods and how future technologies like AI may influence its progress.\n\nTopics:",
+    "error_message": "502 Server Error: Bad Gateway for url: https://willma.surf.nl/api/v0/chat/completions",
+    "backend_config": {
+      "base_url": "https://willma.surf.nl/api/v0",
+      "model": "openai/gpt-oss-120b",
+      "max_tokens": 300,
+      "temperature": 0.2,
+      "top_p": 0.9
+    },
+    "timestamp_utc": "2026-08-03T11:57:23.777592+00:00"
+  },
+  {
+    "error_type": "max_attempts_exceeded",
+    "doi": "10.1002/adhm.202400426",
+    "attempts": 3,
+    "prompt": "You are a scientific classification assistant.\nReturn ONLY a comma-separated list of 4 to 10 concise research topics (no extra words).\nUse standardized academic phrasing (e.g., Medical informatics, Data privacy, Bayesian statistics).\nDo not repeat or number items. Do not add explanations.\n\nAbstract:\nMelt Electrowriting (MEW) is a continuously growing manufacturing platform. Its advantage is the consistent production of micro- to nanometer fibers, that stack intricately, forming complex geometrical shapes. MEW allows tuning of the mechanical properties of constructs via the geometry of deposited fibers. Due to this, MEW can create complex mechanics only seen in multi-material compounds and serve as guiding structures for cellular alignment. The advantage of MEW is also shown in combination with other biotechnological manufacturing methods to create multilayered constructs that increase mechanical approximation to native tissues, biocompatibility, and cellular response. These features make MEW constructs a perfect candidate for small-diameter vascular graft structures. Recently, studies have presented fascinating results in this regard, but is this truly the direction that tubular MEW will follow or are there also other options on the horizon? This perspective will explore the origins and developments of tubular MEW and present its growing importance in the field of artificial small-diameter vascular grafts with mechanical modulation and improved biomimicry and the impact of it in convergence with other manufacturing methods and how future technologies like AI may influence its progress.\n\nTopics:",
+    "backend_config": {
+      "base_url": "https://willma.surf.nl/api/v0",
+      "model": "openai/gpt-oss-120b",
+      "max_tokens": 300,
+      "temperature": 0.2,
+      "top_p": 0.9
+    },
+    "timestamp_utc": "2026-08-03T11:57:33.777675+00:00"
+  },
+  {
+    "error_type": "request_exception",
+    "doi": "10.1016/j.tibtech.2023.11.014",
+    "attempt": 1,
+    "prompt": "You are a scientific classification assistant.\nReturn ONLY a comma-separated list of 4 to 10 concise research topics (no extra words).\nUse standardized academic phrasing (e.g., Medical informatics, Data privacy, Bayesian statistics).\nDo not repeat or number items. Do not add explanations.\n\nAbstract:\nOrgans-on-chips (OoCs) hold promise to engineer progressively more human-relevant in vitro models for pharmaceutical purposes. Recent developments have delivered increasingly sophisticated designs, yet OoCs still lack in reproducing the inner tissue physiology required to fully resemble the native human body. This review emphasizes the need to include microarchitectural and microstructural features, and discusses promising avenues to incorporate well-defined microarchitectures down to the single-cell level. We highlight how their integration will significantly contribute to the advancement of the field towards highly organized structural and hierarchical tissues-on-chip. We discuss the combination of state-of-the-art micropatterning technologies to achieve OoCs resembling human-intrinsic complexity. It is anticipated that these innovations will yield significant advances in realization of the next generation of OoC models.\n\nTopics:",
+    "error_message": "502 Server Error: Bad Gateway for url: https://willma.surf.nl/api/v0/chat/completions",
+    "backend_config": {
+      "base_url": "https://willma.surf.nl/api/v0",
+      "model": "openai/gpt-oss-120b",
+      "max_tokens": 300,
+      "temperature": 0.2,
+      "top_p": 0.9
+    },
+    "timestamp_utc": "2026-08-03T11:57:33.924815+00:00"
+  },
+  {
+    "error_type": "request_exception",
+    "doi": "10.1016/j.tibtech.2023.11.014",
+    "attempt": 2,
+    "prompt": "You are a scientific classification assistant.\nReturn ONLY a comma-separated list of 4 to 10 concise research topics (no extra words).\nUse standardized academic phrasing (e.g., Medical informatics, Data privacy, Bayesian statistics).\nDo not repeat or number items. Do not add explanations.\n\nAbstract:\nOrgans-on-chips (OoCs) hold promise to engineer progressively more human-relevant in vitro models for pharmaceutical purposes. Recent developments have delivered increasingly sophisticated designs, yet OoCs still lack in reproducing the inner tissue physiology required to fully resemble the native human body. This review emphasizes the need to include microarchitectural and microstructural features, and discusses promising avenues to incorporate well-defined microarchitectures down to the single-cell level. We highlight how their integration will significantly contribute to the advancement of the field towards highly organized structural and hierarchical tissues-on-chip. We discuss the combination of state-of-the-art micropatterning technologies to achieve OoCs resembling human-intrinsic complexity. It is anticipated that these innovations will yield significant advances in realization of the next generation of OoC models.\n\nTopics:",
+    "error_message": "HTTPSConnectionPool(host='willma.surf.nl', port=443): Read timed out. (read timeout=90)",
+    "backend_config": {
+      "base_url": "https://willma.surf.nl/api/v0",
+      "model": "openai/gpt-oss-120b",
+      "max_tokens": 300,
+      "temperature": 0.2,
+      "top_p": 0.9
+    },
+    "timestamp_utc": "2026-08-03T11:59:13.980237+00:00"
+  },
+  {
+    "error_type": "request_exception",
+    "doi": "10.1016/j.tibtech.2023.11.014",
+    "attempt": 3,
+    "prompt": "You are a scientific classification assistant.\nReturn ONLY a comma-separated list of 4 to 10 concise research topics (no extra words).\nUse standardized academic phrasing (e.g., Medical informatics, Data privacy, Bayesian statistics).\nDo not repeat or number items. Do not add explanations.\n\nAbstract:\nOrgans-on-chips (OoCs) hold promise to engineer progressively more human-relevant in vitro models for pharmaceutical purposes. Recent developments have delivered increasingly sophisticated designs, yet OoCs still lack in reproducing the inner tissue physiology required to fully resemble the native human body. This review emphasizes the need to include microarchitectural and microstructural features, and discusses promising avenues to incorporate well-defined microarchitectures down to the single-cell level. We highlight how their integration will significantly contribute to the advancement of the field towards highly organized structural and hierarchical tissues-on-chip. We discuss the combination of state-of-the-art micropatterning technologies to achieve OoCs resembling human-intrinsic complexity. It is anticipated that these innovations will yield significant advances in realization of the next generation of OoC models.\n\nTopics:",
+    "error_message": "HTTPSConnectionPool(host='willma.surf.nl', port=443): Read timed out. (read timeout=90)",
+    "backend_config": {
+      "base_url": "https://willma.surf.nl/api/v0",
+      "model": "openai/gpt-oss-120b",
+      "max_tokens": 300,
+      "temperature": 0.2,
+      "top_p": 0.9
+    },
+    "timestamp_utc": "2026-08-03T12:00:54.107249+00:00"
+  },
+  {
+    "error_type": "max_attempts_exceeded",
+    "doi": "10.1016/j.tibtech.2023.11.014",
+    "attempts": 3,
+    "prompt": "You are a scientific classification assistant.\nReturn ONLY a comma-separated list of 4 to 10 concise research topics (no extra words).\nUse standardized academic phrasing (e.g., Medical informatics, Data privacy, Bayesian statistics).\nDo not repeat or number items. Do not add explanations.\n\nAbstract:\nOrgans-on-chips (OoCs) hold promise to engineer progressively more human-relevant in vitro models for pharmaceutical purposes. Recent developments have delivered increasingly sophisticated designs, yet OoCs still lack in reproducing the inner tissue physiology required to fully resemble the native human body. This review emphasizes the need to include microarchitectural and microstructural features, and discusses promising avenues to incorporate well-defined microarchitectures down to the single-cell level. We highlight how their integration will significantly contribute to the advancement of the field towards highly organized structural and hierarchical tissues-on-chip. We discuss the combination of state-of-the-art micropatterning technologies to achieve OoCs resembling human-intrinsic complexity. It is anticipated that these innovations will yield significant advances in realization of the next generation of OoC models.\n\nTopics:",
+    "backend_config": {
+      "base_url": "https://willma.surf.nl/api/v0",
+      "model": "openai/gpt-oss-120b",
+      "max_tokens": 300,
+      "temperature": 0.2,
+      "top_p": 0.9
+    },
+    "timestamp_utc": "2026-08-03T12:01:04.111779+00:00"
+  },
+  {
+    "error_type": "request_exception",
+    "doi": "10.1016/j.micres.2024.127776",
+    "attempt": 1,
+    "prompt": "You are a scientific classification assistant.\nReturn ONLY a comma-separated list of 4 to 10 concise research topics (no extra words).\nUse standardized academic phrasing (e.g., Medical informatics, Data privacy, Bayesian statistics).\nDo not repeat or number items. Do not add explanations.\n\nAbstract:\nApplying beneficial microorganisms (BM) as bioinoculants presents a promising soil-amendment strategy while impacting the native microbiome, which jointly alters soil-plant performance. Leveraging the untapped potential of native microbiomes alongside bioinoculants may enable farmers to sustainably regulate soil-plant systems via natural bioresources. This review synthesizes literature on native microbiome responses to BMs and their interactive effects on soil and plant performance. We highlight that native microbiomes harbor both microbial \"helpers\" that can improve soil fertility and plant productivity, as well as \"inhibitors\" that hinder these benefits. To harness the full potential of resident microbiome, it is crucial to elucidate their intricate synergistic and antagonistic interplays with introduced BMs and clarify the conditions that facilitate durable BM-microbiome synergies. Hence, we indicate current challenges in predicting these complex microbial interactions and propose corresponding strategies for microbiome breeding via BM bioinoculant. Overall, fully realizing the potential of BMs requires clarifying their interactions with native soil microbiomes and judiciously engineering microbiome to harness helpful microbes already present within agroecosystems.\n\nTopics:",
+    "error_message": "HTTPSConnectionPool(host='willma.surf.nl', port=443): Read timed out. (read timeout=90)",
+    "backend_config": {
+      "base_url": "https://willma.surf.nl/api/v0",
+      "model": "openai/gpt-oss-120b",
+      "max_tokens": 300,
+      "temperature": 0.2,
+      "top_p": 0.9
+    },
+    "timestamp_utc": "2026-08-03T12:02:34.293326+00:00"
+  },
+  {
+    "error_type": "null_content",
+    "doi": "10.1080/09692290.2023.2297360",
+    "attempt": 1,
+    "prompt": "You are a scientific classification assistant.\nReturn ONLY a comma-separated list of 4 to 10 concise research topics (no extra words).\nUse standardized academic phrasing (e.g., Medical informatics, Data privacy, Bayesian statistics).\nDo not repeat or number items. Do not add explanations.\n\nAbstract:\nFinancial globalization has enabled multinational corporations to shift profits between jurisdictions to lower their tax rate, undermining public finances and concerning policy makers. While policy efforts have focused on the jurisdictions that enable lower taxes, scholars increasingly recognize the importance of micro-level actors. We geographically map corporate tax advisors, influential micro-level actors in tax avoidance, using a novel empirical approach based on LinkedIn. We show that tax advisors are generally located in large cities in the EU and OECD, rather than in places targeted as \u2018tax havens\u2019. Using multiple regression analysis, we find that the location of tax advisors is not correlated with the location of corporate profits, financial secrecy, or economic activity. Rather, it correlates with managerial and financial activity. We find that tax advisors are disproportionately placed in the countries writing the blacklists rather than the countries blacklisted. We argue that effective regulation of tax avoidance needs to focus on tax advisors, not only on the destination of financial flows.\n\nTopics:",
+    "raw_response": {
+      "trace_id": "trace_48214cbd-4e7f-47f1-bda9-1b0b35418f4b",
+      "errors": [],
+      "surf": {
+        "gpu_power": 16.11283631986355,
+        "compute_time_s": 4.323692
+      },
+      "error": "{\"error\":{\"message\":\"Unexpected token 200002 while expecting start token 200006\",\"type\":\"InternalServerError\",\"param\":null,\"code\":500}}"
+    },
+    "backend_config": {
+      "base_url": "https://willma.surf.nl/api/v0",
+      "model": "openai/gpt-oss-120b",
+      "max_tokens": 300,
+      "temperature": 0.2,
+      "top_p": 0.9
+    },
+    "timestamp_utc": "2026-08-03T12:42:02.064943+00:00"
+  }
+]

@@ -1,0 +1,78 @@
+[
+  {
+    "error_type": "null_content",
+    "doi": "10.1016/j.ijrobp.2024.07.2141",
+    "attempt": 1,
+    "prompt": "You are a scientific classification assistant.\nReturn ONLY a comma-separated list of 4 to 10 concise research topics (no extra words).\nUse standardized academic phrasing (e.g., Medical informatics, Data privacy, Bayesian statistics).\nDo not repeat or number items. Do not add explanations.\n\nAbstract:\nRadiation therapy (RT) initiates a local and systemic immune response which can induce antitumor immunity and improve immunotherapy efficacy. Neutrophils are among the first immune cells that infiltrate tumors after RT and are suggested to be essential for the initial antitumor immune response. However, neutrophils in tumors are associated with poor outcomes and RT-induced neutrophil infiltration could also change the composition of the tumor microenvironment (TME) in favor of tumor progression. To improve RT efficacy for patients with cancer it is important to understand the interplay between RT and neutrophils. Here, we review the literature on how RT affects the infiltration and function of neutrophils in the TME of solid tumors, using both patients studies and preclinical murine in vivo models. In general, it was found that neutrophil levels increase and reach maximal levels in the first days after RT and can remain elevated up to 3 weeks. Most studies report an immunosuppressive role of neutrophils in the TME after RT, caused by upregulated expression of neutrophil indoleamine 2,3-dioxygenase 1 and arginase 1, as well as neutrophil extracellular trap formation. RT was also associated with increased reactive oxygen species production by neutrophils, which can both improve and inhibit antitumor immunity. In addition, multiple murine models showed improved RT efficacy when depleting neutrophils, suggesting that neutrophils have a protumor phenotype after RT. We conclude that the role of neutrophils should not be overlooked when developing RT strategies and requires further investigation in specific tumor types. In addition, neutrophils can possibly be exploited to enhance RT efficacy by combining RT with neutrophil-targeting therapies.\n\nTopics:",
+    "raw_response": {
+      "trace_id": "trace_91307fea-3aad-449b-960b-e85efc145107",
+      "errors": [],
+      "surf": {
+        "gpu_power": 0.0,
+        "compute_time_s": 3.862236
+      },
+      "id": "chatcmpl-trace_91307fea-3aad-449b-960b-e85efc145107",
+      "object": "chat.completion",
+      "created": 1783674814,
+      "model": "openai/gpt-oss-120b",
+      "choices": [
+        {
+          "index": 0,
+          "message": {
+            "role": "assistant",
+            "content": null,
+            "refusal": null,
+            "annotations": null,
+            "audio": null,
+            "function_call": null,
+            "tool_calls": [],
+            "reasoning": null
+          },
+          "logprobs": null,
+          "finish_reason": "length",
+          "stop_reason": null,
+          "token_ids": null,
+          "routed_experts": null
+        }
+      ],
+      "system_fingerprint": "vllm-0.23.0-41a5cd9f",
+      "usage": {
+        "prompt_tokens": 488,
+        "total_tokens": 788,
+        "completion_tokens": 300,
+        "prompt_tokens_details": null
+      }
+    },
+    "backend_config": {
+      "base_url": "https://willma.surf.nl/api/v0",
+      "model": "openai/gpt-oss-120b",
+      "max_tokens": 300,
+      "temperature": 0.1,
+      "top_p": 0.9
+    },
+    "timestamp_utc": "2026-07-10T09:13:38.745524+00:00"
+  },
+  {
+    "error_type": "null_content",
+    "doi": "10.1080/09692290.2023.2297360",
+    "attempt": 1,
+    "prompt": "You are a scientific classification assistant.\nReturn ONLY a comma-separated list of 4 to 10 concise research topics (no extra words).\nUse standardized academic phrasing (e.g., Medical informatics, Data privacy, Bayesian statistics).\nDo not repeat or number items. Do not add explanations.\n\nAbstract:\nFinancial globalization has enabled multinational corporations to shift profits between jurisdictions to lower their tax rate, undermining public finances and concerning policy makers. While policy efforts have focused on the jurisdictions that enable lower taxes, scholars increasingly recognize the importance of micro-level actors. We geographically map corporate tax advisors, influential micro-level actors in tax avoidance, using a novel empirical approach based on LinkedIn. We show that tax advisors are generally located in large cities in the EU and OECD, rather than in places targeted as \u2018tax havens\u2019. Using multiple regression analysis, we find that the location of tax advisors is not correlated with the location of corporate profits, financial secrecy, or economic activity. Rather, it correlates with managerial and financial activity. We find that tax advisors are disproportionately placed in the countries writing the blacklists rather than the countries blacklisted. We argue that effective regulation of tax avoidance needs to focus on tax advisors, not only on the destination of financial flows.\n\nTopics:",
+    "raw_response": {
+      "trace_id": "trace_9a51c39c-0077-4af5-917d-4491c9d9d013",
+      "errors": [],
+      "surf": {
+        "gpu_power": 0.0,
+        "compute_time_s": 1.935103
+      },
+      "error": "{\"error\":{\"message\":\"Unexpected token 200002 while expecting start token 200006\",\"type\":\"InternalServerError\",\"param\":null,\"code\":500}}"
+    },
+    "backend_config": {
+      "base_url": "https://willma.surf.nl/api/v0",
+      "model": "openai/gpt-oss-120b",
+      "max_tokens": 300,
+      "temperature": 0.1,
+      "top_p": 0.9
+    },
+    "timestamp_utc": "2026-07-10T09:34:03.357686+00:00"
+  }
+]

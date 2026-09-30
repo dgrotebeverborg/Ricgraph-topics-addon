@@ -1,0 +1,96 @@
+[
+  {
+    "backend": "embedding_only",
+    "model": "sentence-transformer",
+    "n_runs": 5,
+    "n_abstracts": 924,
+    "avg_jaccard": 1.0,
+    "total_duration_seconds": 640.38,
+    "avg_duration_seconds": 128.08,
+    "avg_total_tokens_per_run": "n/a",
+    "total_tokens_all_runs": "n/a",
+    "total_api_errors": 0,
+    "backend_config": {},
+    "hardware": {
+      "cpu_count_physical": 11,
+      "cpu_count_logical": 11,
+      "ram_total_gb": 92.8,
+      "gpu_available": true,
+      "gpu_count": 1,
+      "gpu_names": [
+        "NVIDIA A10"
+      ],
+      "gpu_memory_gb": [
+        23.7
+      ]
+    }
+  },
+  {
+    "backend": "willma",
+    "model": "openai/gpt-oss-120b",
+    "n_runs": 5,
+    "n_abstracts": 924,
+    "avg_jaccard": 0.7873,
+    "total_duration_seconds": 16634.38,
+    "avg_duration_seconds": 3326.88,
+    "avg_total_tokens_per_run": 568783.8,
+    "total_tokens_all_runs": 2843919,
+    "total_api_errors": 10,
+    "backend_config": {
+      "api_key": "77696c6c6d61-36e89e2d-305c-4914-94b1-2d7ea8538dbf",
+      "base_url": "https://willma.surf.nl/api/v0",
+      "model": "openai/gpt-oss-120b",
+      "max_tokens": 300,
+      "temperature": 0.1,
+      "top_p": 0.9
+    },
+    "hardware": {
+      "cpu_count_physical": 11,
+      "cpu_count_logical": 11,
+      "ram_total_gb": 92.8,
+      "gpu_available": true,
+      "gpu_count": 1,
+      "gpu_names": [
+        "NVIDIA A10"
+      ],
+      "gpu_memory_gb": [
+        23.7
+      ]
+    }
+  },
+  {
+    "backend": "llama_local",
+    "model": "sentence-transformer",
+    "n_runs": 5,
+    "n_abstracts": 924,
+    "avg_jaccard": 0.7296,
+    "total_duration_seconds": 6740.06,
+    "avg_duration_seconds": 1348.01,
+    "avg_total_tokens_per_run": 434850.8,
+    "total_tokens_all_runs": 2174254,
+    "total_api_errors": 0,
+    "backend_config": {
+      "model_path": "/home/dromijn/ricgraph_venv/ricgraph-topics-HUgrad-winter2025-2026/models/meta-llama-3-8b-instruct.Q4_K_M.gguf",
+      "n_ctx": 2048,
+      "n_gpu_layers": -1,
+      "max_tokens": 150,
+      "temperature": 0.1,
+      "top_p": 0.9,
+      "top_k": 50,
+      "repeat_penalty": 1.1
+    },
+    "hardware": {
+      "cpu_count_physical": 11,
+      "cpu_count_logical": 11,
+      "ram_total_gb": 92.8,
+      "gpu_available": true,
+      "gpu_count": 1,
+      "gpu_names": [
+        "NVIDIA A10"
+      ],
+      "gpu_memory_gb": [
+        23.7
+      ]
+    }
+  }
+]

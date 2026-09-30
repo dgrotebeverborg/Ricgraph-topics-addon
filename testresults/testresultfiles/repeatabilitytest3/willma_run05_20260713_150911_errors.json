@@ -1,0 +1,239 @@
+[
+  {
+    "error_type": "null_content",
+    "doi": "10.3389/fclim.2024.1380054",
+    "attempt": 1,
+    "prompt": "You are a scientific classification assistant.\nReturn ONLY a comma-separated list of 4 to 10 concise research topics (no extra words).\nUse standardized academic phrasing (e.g., Medical informatics, Data privacy, Bayesian statistics).\nDo not repeat or number items. Do not add explanations.\n\nAbstract:\nThe Intergovernmental Panel on Climate Change (IPCC) exists to provide policy-relevant assessments of the science related to climate change. As such, the IPCC has long grappled with characterizing and communicating uncertainty in its assessments. Decision Making under Deep Uncertainty (DMDU) is a set of concepts, methods, and tools to inform decisions when there exist substantial and significant limitations on what is and can be known about policy-relevant questions. Over the last twenty-five years, the IPCC has drawn increasingly on DMDU concepts to more effectively include policy-relevant, but lower-confidence scientific information in its assessments. This paper traces the history of the IPCC\u2019s use of DMDU and explains the intersection with key IPCC concepts such as risk, scenarios, treatment of uncertainty, storylines and high-impact, low-likelihood outcomes, and both adaptation and climate resilient development pathways. The paper suggests how the IPCC might benefit from enhanced use of DMDU in its current (7th) assessment cycle.\n\nTopics:",
+    "raw_response": {
+      "trace_id": "trace_2c8fb107-b8d4-43d2-8464-72b06457619e",
+      "errors": [],
+      "surf": {
+        "gpu_power": 0.0,
+        "compute_time_s": 2.299195
+      },
+      "error": "{\"error\":{\"message\":\"Unexpected token 200002 while expecting start token 200006\",\"type\":\"InternalServerError\",\"param\":null,\"code\":500}}"
+    },
+    "backend_config": {
+      "base_url": "https://willma.surf.nl/api/v0",
+      "model": "openai/gpt-oss-120b",
+      "max_tokens": 300,
+      "temperature": 0.1,
+      "top_p": 0.9
+    },
+    "timestamp_utc": "2026-07-13T15:12:49.232151+00:00"
+  },
+  {
+    "error_type": "null_content",
+    "doi": "10.1016/j.gloenvcha.2024.102946",
+    "attempt": 1,
+    "prompt": "You are a scientific classification assistant.\nReturn ONLY a comma-separated list of 4 to 10 concise research topics (no extra words).\nUse standardized academic phrasing (e.g., Medical informatics, Data privacy, Bayesian statistics).\nDo not repeat or number items. Do not add explanations.\n\nAbstract:\n\u2022 Climate change and transition policies are increasingly packaged as \u2018green deals\u2019 \u2022 These deals pursue continued green growth while making ambitious ethical claims. \u2022 European Green Deal discourse silence negative impacts of its need for raw material. \u2022 This justifies green growth paradigms by presenting EU as leading a just transition. \u2022 Addressing tensions between green growth and justice is key for transition policies. Climate change mitigation policies around the world are increasingly formulated as \u2018green deals\u2019 characterized by comprehensive packages of (\u2018green\u2019) economic and societal reforms intended to bring about a just and inclusive transition to a low-carbon economy. This paper takes as its starting point what we see as a fundamental tension underlying the logic of these policies: despite making ambitious claims about the ethical merits of the transition they aim to bring about, their implementation depends on the extraction of massive amounts of raw materials. Most of these materials will be sourced from the Global South, where the negative ecological and social impacts will be felt. Empirically we explore how this tension is reflected in the European Green Deal, the most comprehensive of the green deal initiatives to date. Analyzing 195 policy documents from the European Union, we find that the role played by the European Green Deal in driving negative impacts beyond its borders is effectively silenced in official discourse. This enables the propagation of a narrative that justifies the dominant paradigm of green growth by portraying the European Green Deal as undertaking a globally \u2018just transition\u2019 that \u2018do no harm\u2019 and \u2018leaves no one behind\u2019. However, it also results in discursive contradictions and inconsistencies that undermine the logic and legitimacy of the European Green Deal. These contradictions and inconsistencies, we argue, provide a possible entry point for efforts to improve the just and inclusive\n\nTopics:",
+    "raw_response": {
+      "trace_id": "trace_d0f6e5af-7f23-4223-a598-369a2eb65525",
+      "errors": [],
+      "surf": {
+        "gpu_power": 0.0,
+        "compute_time_s": 2.093057
+      },
+      "error": "{\"error\":{\"message\":\"Unexpected token 200002 while expecting start token 200006\",\"type\":\"InternalServerError\",\"param\":null,\"code\":500}}"
+    },
+    "backend_config": {
+      "base_url": "https://willma.surf.nl/api/v0",
+      "model": "openai/gpt-oss-120b",
+      "max_tokens": 300,
+      "temperature": 0.1,
+      "top_p": 0.9
+    },
+    "timestamp_utc": "2026-07-13T15:39:09.475645+00:00"
+  },
+  {
+    "error_type": "null_content",
+    "doi": "10.1093/qje/qjae008",
+    "attempt": 1,
+    "prompt": "You are a scientific classification assistant.\nReturn ONLY a comma-separated list of 4 to 10 concise research topics (no extra words).\nUse standardized academic phrasing (e.g., Medical informatics, Data privacy, Bayesian statistics).\nDo not repeat or number items. Do not add explanations.\n\nAbstract:\nAbstract We answer three core questions about the hypothesized role of newly emerging job categories (\u201cnew work\u201d) in counterbalancing the erosive effect of task-displacing automation on labor demand: what is the substantive content of new work, where does it come from, and what effect does it have on labor demand? We construct a novel database spanning eight decades of new job titles linked to U.S. Census microdata and to patent-based measures of occupations\u2019 exposure to labor-augmenting and labor-automating innovations. The majority of current employment is in new job specialties introduced since 1940, but the locus of new-work creation has shifted from middle-paid production and clerical occupations over 1940\u20131980 to high-paid professional occupations and secondarily to low-paid services since 1980. New work emerges in response to technological innovations that complement the outputs of occupations and demand shocks that raise occupational demand. Innovations that automate tasks or reduce occupational demand slow new-work emergence. Although the flow of augmentation and automation innovations is positively correlated across occupations, the former boosts occupational labor demand while the latter depresses it. The demand-eroding effects of automation innovations have intensified in the past four decades while the demand-increasing effects of augmentation innovations have not.\n\nTopics:",
+    "raw_response": {
+      "trace_id": "trace_bc8c4ad4-9383-473f-a6cd-21129d2f0088",
+      "errors": [],
+      "surf": {
+        "gpu_power": 0.0,
+        "compute_time_s": 2.462693
+      },
+      "error": "{\"error\":{\"message\":\"Unexpected token 200002 while expecting start token 200006\",\"type\":\"InternalServerError\",\"param\":null,\"code\":500}}"
+    },
+    "backend_config": {
+      "base_url": "https://willma.surf.nl/api/v0",
+      "model": "openai/gpt-oss-120b",
+      "max_tokens": 300,
+      "temperature": 0.1,
+      "top_p": 0.9
+    },
+    "timestamp_utc": "2026-07-13T15:42:02.539286+00:00"
+  },
+  {
+    "error_type": "null_content",
+    "doi": "10.1038/s42003-024-05966-4",
+    "attempt": 1,
+    "prompt": "You are a scientific classification assistant.\nReturn ONLY a comma-separated list of 4 to 10 concise research topics (no extra words).\nUse standardized academic phrasing (e.g., Medical informatics, Data privacy, Bayesian statistics).\nDo not repeat or number items. Do not add explanations.\n\nAbstract:\nEpithelial ion and fluid transport studies in patient-derived organoids (PDOs) are increasingly being used for preclinical studies, drug development and precision medicine applications. Epithelial fluid transport properties in PDOs can be measured through visual changes in organoid (lumen) size. Such organoid phenotypes have been highly instrumental for the studying of diseases, including cystic fibrosis (CF), which is characterized by genetic mutations of the CF transmembrane conductance regulator (CFTR) ion channel. Here we present OrgaSegment, a MASK-RCNN based deep-learning segmentation model allowing for the segmentation of individual intestinal PDO structures from bright-field images. OrgaSegment recognizes spherical structures in addition to the oddly-shaped organoids that are a hallmark of CF organoids and can be used in organoid swelling assays, including the new drug-induced swelling assay that we show here. OrgaSegment enabled easy quantification of organoid swelling and could discriminate between organoids with different CFTR mutations, as well as measure responses to CFTR modulating drugs. The easy-to-apply label-free segmentation tool can help to study CFTR-based fluid secretion and possibly other epithelial ion transport mechanisms in organoids.\n\nTopics:",
+    "raw_response": {
+      "trace_id": "trace_1e1d4815-a387-4b09-9fc6-3bb0cc6c0473",
+      "errors": [],
+      "surf": {
+        "gpu_power": 0.0,
+        "compute_time_s": 2.047908
+      },
+      "error": "{\"error\":{\"message\":\"Unexpected token 200002 while expecting start token 200006\",\"type\":\"InternalServerError\",\"param\":null,\"code\":500}}"
+    },
+    "backend_config": {
+      "base_url": "https://willma.surf.nl/api/v0",
+      "model": "openai/gpt-oss-120b",
+      "max_tokens": 300,
+      "temperature": 0.1,
+      "top_p": 0.9
+    },
+    "timestamp_utc": "2026-07-13T15:48:24.449127+00:00"
+  },
+  {
+    "error_type": "null_content",
+    "doi": "10.1017/s0033291724000370",
+    "attempt": 1,
+    "prompt": "You are a scientific classification assistant.\nReturn ONLY a comma-separated list of 4 to 10 concise research topics (no extra words).\nUse standardized academic phrasing (e.g., Medical informatics, Data privacy, Bayesian statistics).\nDo not repeat or number items. Do not add explanations.\n\nAbstract:\nPrecision psychiatry is an emerging field that aims to provide individualized approaches to mental health care. An important strategy to achieve this precision is to reduce uncertainty about prognosis and treatment response. Multivariate analysis and machine learning are used to create outcome prediction models based on clinical data such as demographics, symptom assessments, genetic information, and brain imaging. While much emphasis has been placed on technical innovation, the complex and varied nature of mental health presents significant challenges to the successful implementation of these models. From this perspective, I review ten challenges in the field of precision psychiatry, including the need for studies on real-world populations and realistic clinical outcome definitions, and consideration of treatment-related factors such as placebo effects and non-adherence to prescriptions. Fairness, prospective validation in comparison to current practice and implementation studies of prediction models are other key issues that are currently understudied. A shift is proposed from retrospective studies based on linear and static concepts of disease towards prospective research that considers the importance of contextual factors and the dynamic and complex nature of mental health.\n\nTopics:",
+    "raw_response": {
+      "trace_id": "trace_9a7f3c75-d521-4d1f-96e9-43f1d1490bc6",
+      "errors": [],
+      "surf": {
+        "gpu_power": 0.0,
+        "compute_time_s": 2.331094
+      },
+      "error": "{\"error\":{\"message\":\"Unexpected token 200002 while expecting start token 200006\",\"type\":\"InternalServerError\",\"param\":null,\"code\":500}}"
+    },
+    "backend_config": {
+      "base_url": "https://willma.surf.nl/api/v0",
+      "model": "openai/gpt-oss-120b",
+      "max_tokens": 300,
+      "temperature": 0.1,
+      "top_p": 0.9
+    },
+    "timestamp_utc": "2026-07-13T15:49:20.340540+00:00"
+  },
+  {
+    "error_type": "null_content",
+    "doi": "10.1111/nph.19911",
+    "attempt": 1,
+    "prompt": "You are a scientific classification assistant.\nReturn ONLY a comma-separated list of 4 to 10 concise research topics (no extra words).\nUse standardized academic phrasing (e.g., Medical informatics, Data privacy, Bayesian statistics).\nDo not repeat or number items. Do not add explanations.\n\nAbstract:\nEcologists are being challenged to predict how ecosystems will respond to climate changes. According to the Multi-Colored World (MCW) hypothesis, climate impacts may not manifest because consumers such as fire and herbivory can override the influence of climate on ecosystem state. One MCW interpretation is that climate determinism fails because alternative ecosystem states (AES) are possible at some locations in climate space. We evaluated theoretical and empirical evidence for the proposition that forest and savanna are AES in Africa. We found that maps which infer where AES zones are located were contradictory. Moreover, data from longitudinal and experimental studies provide inconclusive evidence for AES. That is, although the forest-savanna AES proposition is theoretically sound, the existing evidence is not yet convincing. We conclude by making the case that the AES proposition has such fundamental consequences for designing management actions to mitigate and adapt to climate change in the savanna-forest domain that it needs a more robust evidence base before it is used to prescribe management actions.\n\nTopics:",
+    "raw_response": {
+      "trace_id": "trace_4e51cd27-a6a6-4a77-9b71-b19b7db6be03",
+      "errors": [],
+      "surf": {
+        "gpu_power": 0.0,
+        "compute_time_s": 2.229469
+      },
+      "error": "{\"error\":{\"message\":\"Unexpected token 200002 while expecting start token 200006\",\"type\":\"InternalServerError\",\"param\":null,\"code\":500}}"
+    },
+    "backend_config": {
+      "base_url": "https://willma.surf.nl/api/v0",
+      "model": "openai/gpt-oss-120b",
+      "max_tokens": 300,
+      "temperature": 0.1,
+      "top_p": 0.9
+    },
+    "timestamp_utc": "2026-07-13T15:53:38.139761+00:00"
+  },
+  {
+    "error_type": "null_content",
+    "doi": "10.1080/09692290.2023.2297360",
+    "attempt": 1,
+    "prompt": "You are a scientific classification assistant.\nReturn ONLY a comma-separated list of 4 to 10 concise research topics (no extra words).\nUse standardized academic phrasing (e.g., Medical informatics, Data privacy, Bayesian statistics).\nDo not repeat or number items. Do not add explanations.\n\nAbstract:\nFinancial globalization has enabled multinational corporations to shift profits between jurisdictions to lower their tax rate, undermining public finances and concerning policy makers. While policy efforts have focused on the jurisdictions that enable lower taxes, scholars increasingly recognize the importance of micro-level actors. We geographically map corporate tax advisors, influential micro-level actors in tax avoidance, using a novel empirical approach based on LinkedIn. We show that tax advisors are generally located in large cities in the EU and OECD, rather than in places targeted as \u2018tax havens\u2019. Using multiple regression analysis, we find that the location of tax advisors is not correlated with the location of corporate profits, financial secrecy, or economic activity. Rather, it correlates with managerial and financial activity. We find that tax advisors are disproportionately placed in the countries writing the blacklists rather than the countries blacklisted. We argue that effective regulation of tax avoidance needs to focus on tax advisors, not only on the destination of financial flows.\n\nTopics:",
+    "raw_response": {
+      "trace_id": "trace_a71553f7-2efc-4cf9-88de-3b1365f186a4",
+      "errors": [],
+      "surf": {
+        "gpu_power": 0.0,
+        "compute_time_s": 2.085444
+      },
+      "error": "{\"error\":{\"message\":\"Unexpected token 200002 while expecting start token 200006\",\"type\":\"InternalServerError\",\"param\":null,\"code\":500}}"
+    },
+    "backend_config": {
+      "base_url": "https://willma.surf.nl/api/v0",
+      "model": "openai/gpt-oss-120b",
+      "max_tokens": 300,
+      "temperature": 0.1,
+      "top_p": 0.9
+    },
+    "timestamp_utc": "2026-07-13T15:56:09.842348+00:00"
+  },
+  {
+    "error_type": "null_content",
+    "doi": "10.5194/tc-18-4065-2024",
+    "attempt": 1,
+    "prompt": "You are a scientific classification assistant.\nReturn ONLY a comma-separated list of 4 to 10 concise research topics (no extra words).\nUse standardized academic phrasing (e.g., Medical informatics, Data privacy, Bayesian statistics).\nDo not repeat or number items. Do not add explanations.\n\nAbstract:\nAbstract. The next version of the polar Regional Atmospheric Climate Model (referred to as RACMO2.4p1) is presented in this study. The principal update includes embedding of the package of physical parameterizations of the Integrated Forecast System (IFS) cycle 47r1. This constitutes changes in the precipitation, convection, turbulence, aerosol and surface schemes and includes a new cloud scheme with more prognostic variables and a dedicated lake model. Furthermore, the standalone IFS radiation physics module ecRad is incorporated into RACMO, and a multilayer snow module for non-glaciated regions is introduced. Other updates involve the introduction of a fractional land\u2013ice mask, new and updated climatological data sets (such as aerosol concentrations and leaf area index), and the revision of several parameterizations specific to glaciated regions. As a proof of concept, we show first results for Greenland, Antarctica and a region encompassing the Arctic. By comparing the results with observations and the output from the previous model version (RACMO2.3p3), we show that the model performs well regarding the surface mass balance, surface energy balance, temperature, wind speed, cloud content and snow depth. The advection of snow hydrometeors strongly impacts the ice sheet's local surface mass balance, particularly in high-accumulation regions such as southeast Greenland and the Antarctic Peninsula. We critically assess the model output and identify some processes that would benefit from further model development.\n\nTopics:",
+    "raw_response": {
+      "trace_id": "trace_84f83738-320a-4c85-8692-1faa1631b280",
+      "errors": [],
+      "surf": {
+        "gpu_power": 0.0,
+        "compute_time_s": 3.795203
+      },
+      "id": "chatcmpl-trace_84f83738-320a-4c85-8692-1faa1631b280",
+      "object": "chat.completion",
+      "created": 1783958230,
+      "model": "openai/gpt-oss-120b",
+      "choices": [
+        {
+          "index": 0,
+          "message": {
+            "role": "assistant",
+            "content": null,
+            "refusal": null,
+            "annotations": null,
+            "audio": null,
+            "function_call": null,
+            "tool_calls": [],
+            "reasoning": null
+          },
+          "logprobs": null,
+          "finish_reason": "length",
+          "stop_reason": null,
+          "token_ids": null,
+          "routed_experts": null
+        }
+      ],
+      "system_fingerprint": "vllm-0.23.0-41a5cd9f",
+      "usage": {
+        "prompt_tokens": 429,
+        "total_tokens": 729,
+        "completion_tokens": 300,
+        "prompt_tokens_details": null
+      }
+    },
+    "backend_config": {
+      "base_url": "https://willma.surf.nl/api/v0",
+      "model": "openai/gpt-oss-120b",
+      "max_tokens": 300,
+      "temperature": 0.1,
+      "top_p": 0.9
+    },
+    "timestamp_utc": "2026-07-13T15:57:14.517472+00:00"
+  },
+  {
+    "error_type": "null_content",
+    "doi": "10.1038/s41467-024-47155-1",
+    "attempt": 1,
+    "prompt": "You are a scientific classification assistant.\nReturn ONLY a comma-separated list of 4 to 10 concise research topics (no extra words).\nUse standardized academic phrasing (e.g., Medical informatics, Data privacy, Bayesian statistics).\nDo not repeat or number items. Do not add explanations.\n\nAbstract:\nMetagenomic analysis typically includes read-based taxonomic profiling, assembly, and binning of metagenome-assembled genomes (MAGs). Here we integrate these steps in Read Annotation Tool (RAT), which uses robust taxonomic signals from MAGs and contigs to enhance read annotation. RAT reconstructs taxonomic profiles with high precision and sensitivity, outperforming other state-of-the-art tools. In high-diversity groundwater samples, RAT annotates a large fraction of the metagenomic reads, calling novel taxa at the appropriate, sometimes high taxonomic ranks. Thus, RAT integrative profiling provides an accurate and comprehensive view of the microbiome from shotgun metagenomics data. The package of Contig Annotation Tool (CAT), Bin Annotation Tool (BAT), and RAT is available at https://github.com/MGXlab/CAT_pack (from CAT pack v6.0). The CAT pack now also supports Genome Taxonomy Database (GTDB) annotations.\n\nTopics:",
+    "raw_response": {
+      "trace_id": "trace_30871316-c53e-4be0-8b98-b8cfdac0c62f",
+      "errors": [],
+      "surf": {
+        "gpu_power": 0.0,
+        "compute_time_s": 2.31846
+      },
+      "error": "{\"error\":{\"message\":\"Unexpected token 200002 while expecting start token 200006\",\"type\":\"InternalServerError\",\"param\":null,\"code\":500}}"
+    },
+    "backend_config": {
+      "base_url": "https://willma.surf.nl/api/v0",
+      "model": "openai/gpt-oss-120b",
+      "max_tokens": 300,
+      "temperature": 0.1,
+      "top_p": 0.9
+    },
+    "timestamp_utc": "2026-07-13T16:03:02.042928+00:00"
+  }
+]

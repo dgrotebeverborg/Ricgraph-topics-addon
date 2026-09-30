@@ -1,0 +1,117 @@
+[
+  {
+    "error_type": "null_content",
+    "doi": "10.1186/s13046-024-02980-6",
+    "attempt": 1,
+    "prompt": "You are a scientific classification assistant.\nReturn ONLY a comma-separated list of 4 to 10 concise research topics (no extra words).\nUse standardized academic phrasing (e.g., Medical informatics, Data privacy, Bayesian statistics).\nDo not repeat or number items. Do not add explanations.\n\nAbstract:\nBACKGROUND: The inability to predict treatment response of colorectal cancer patients results in unnecessary toxicity, decreased efficacy and survival. Response testing on patient-derived organoids (PDOs) is a promising biomarker for treatment efficacy. The aim of this study is to optimize PDO drug screening methods for correlation with patient response and explore the potential to predict responses to standard chemotherapies. METHODS: We optimized drug screen methods on 5-11 PDOs per condition of the complete set of 23 PDOs from patients treated for metastatic colorectal cancer (mCRC). PDOs were exposed to 5-fluorouracil (5-FU), irinotecan- and oxaliplatin-based chemotherapy. We compared medium with and without N-acetylcysteine (NAC), different readouts and different combination treatment set-ups to capture the strongest association with patient response. We expanded the screens using the optimized methods for all PDOs. Organoid sensitivity was correlated to the patient's response, determined by % change in the size of target lesions. We assessed organoid sensitivity in relation to prior exposure to chemotherapy, mutational status and sidedness. RESULTS: Drug screen optimization involved excluding N-acetylcysteine from the medium and biphasic curve fitting for 5-FU & oxaliplatin combination screens. CellTiter-Glo measurements were comparable with CyQUANT and did not affect the correlation with patient response. Furthermore, the correlation improved with application of growth rate metrics, when 5-FU & oxaliplatin was screened in a ratio, and 5-FU & SN-38 using a fixed dose of SN-38. Area under the curve was the most robust drug response curve metric. After optimization, organoid and patient response showed a correlation coefficient of 0.58 for 5-FU (n = 6, 95% CI -0.44,0.95), 0.61 for irinotecan- (n = 10, 95% CI -0.03,0.90) and 0.60 for oxaliplatin-based chemotherapy (n = 11, 95% CI -0.01,0.88). Median progression-free survival of patients with resistant PDOs to oxaliplatin-based chemotherapy was significantly shorter than sensitive PDOs (3.3 vs 10.9 months, p\n\nTopics:",
+    "raw_response": {
+      "trace_id": "trace_7b5915ba-3153-4a4b-a353-1d66fc67707e",
+      "errors": [],
+      "surf": {
+        "gpu_power": 0.0,
+        "compute_time_s": 2.035767
+      },
+      "error": "{\"error\":{\"message\":\"Unexpected token 200002 while expecting start token 200006\",\"type\":\"InternalServerError\",\"param\":null,\"code\":500}}"
+    },
+    "backend_config": {
+      "base_url": "https://willma.surf.nl/api/v0",
+      "model": "openai/gpt-oss-120b",
+      "max_tokens": 300,
+      "temperature": 0.1,
+      "top_p": 0.9
+    },
+    "timestamp_utc": "2026-07-13T13:17:42.439110+00:00"
+  },
+  {
+    "error_type": "null_content",
+    "doi": "10.1145/3702245",
+    "attempt": 1,
+    "prompt": "You are a scientific classification assistant.\nReturn ONLY a comma-separated list of 4 to 10 concise research topics (no extra words).\nUse standardized academic phrasing (e.g., Medical informatics, Data privacy, Bayesian statistics).\nDo not repeat or number items. Do not add explanations.\n\nAbstract:\nAs robots gain autonomy, human-robot task delegation can become more goal-oriented; specifying what to do rather than how. This can lead to unexpected robot behaviour. We investigated the effect of transparency and outcome on the perceived trustworthiness of a robot that deviates from the expected manner to reach a delegated goal. Participants ( N \\(=\\) 82) engaged in a virtual military mission as a Human-Robot Team using a 2 \\(\\times\\) 2 between-subjects design (low vs. high transparency, positive vs. negative outcome). Participants received training on the expected manner to reach the mission\u2019s goal. In the actual mission, the robot deviated from the planned path. We manipulated whether the robot explained its deviation and whether the outcome was better or worse than the original plan. Results showed that transparency contributed to higher and more stable levels of trust, without increasing subjective workload. While the robot\u2019s deviation led to a violation of trust in the low transparency condition, trust remained stable in the high transparency condition, indicating a buffering effect of transparency on trust in case of unexpected behaviour. The impact of outcome on trust was consistent across transparency conditions. Our findings underscore the role of transparency as a tool for fostering human-robot trust.\n\nTopics:",
+    "raw_response": {
+      "trace_id": "trace_b2f52f92-2d4b-4ee3-8c70-cdeb5071c889",
+      "errors": [],
+      "surf": {
+        "gpu_power": 0.0,
+        "compute_time_s": 1.867666
+      },
+      "error": "{\"error\":{\"message\":\"Unexpected token 200002 while expecting start token 200006\",\"type\":\"InternalServerError\",\"param\":null,\"code\":500}}"
+    },
+    "backend_config": {
+      "base_url": "https://willma.surf.nl/api/v0",
+      "model": "openai/gpt-oss-120b",
+      "max_tokens": 300,
+      "temperature": 0.1,
+      "top_p": 0.9
+    },
+    "timestamp_utc": "2026-07-13T13:23:11.141998+00:00"
+  },
+  {
+    "error_type": "null_content",
+    "doi": "10.1016/j.molcel.2024.10.009",
+    "attempt": 1,
+    "prompt": "You are a scientific classification assistant.\nReturn ONLY a comma-separated list of 4 to 10 concise research topics (no extra words).\nUse standardized academic phrasing (e.g., Medical informatics, Data privacy, Bayesian statistics).\nDo not repeat or number items. Do not add explanations.\n\nAbstract:\nTo stimulate cell growth, the protein kinase complex mTORC1 requires intracellular amino acids for activation. Amino-acid sufficiency is relayed to mTORC1 by Rag GTPases on lysosomes, where growth factor signaling enhances mTORC1 activity via the GTPase Rheb. In the absence of amino acids, GATOR1 inactivates the Rags, resulting in lysosomal detachment and inactivation of mTORC1. We demonstrate that in human cells, the release of mTORC1 from lysosomes depends on its kinase activity. In accordance with a negative feedback mechanism, activated mTOR mutants display low lysosome occupancy, causing hypo-phosphorylation and nuclear localization of the lysosomal substrate TFE3. Surprisingly, mTORC1 activated by Rheb does not increase the cytoplasmic/lysosomal ratio of mTORC1, indicating the existence of mTORC1 pools with distinct substrate specificity. Dysregulation of either pool results in aberrant TFE3 activity and may explain nuclear accumulation of TFE3 in epileptogenic malformations in focal cortical dysplasia type II (FCD II) and tuberous sclerosis (TSC).\n\nTopics:",
+    "raw_response": {
+      "trace_id": "trace_cc8e1a6d-3074-4f59-9eb5-409e2927f050",
+      "errors": [],
+      "surf": {
+        "gpu_power": 0.0,
+        "compute_time_s": 2.835118
+      },
+      "error": "{\"error\":{\"message\":\"Unexpected token 200002 while expecting start token 200006\",\"type\":\"InternalServerError\",\"param\":null,\"code\":500}}"
+    },
+    "backend_config": {
+      "base_url": "https://willma.surf.nl/api/v0",
+      "model": "openai/gpt-oss-120b",
+      "max_tokens": 300,
+      "temperature": 0.1,
+      "top_p": 0.9
+    },
+    "timestamp_utc": "2026-07-13T13:42:54.003605+00:00"
+  },
+  {
+    "error_type": "null_content",
+    "doi": "10.1126/science.adl5081",
+    "attempt": 1,
+    "prompt": "You are a scientific classification assistant.\nReturn ONLY a comma-separated list of 4 to 10 concise research topics (no extra words).\nUse standardized academic phrasing (e.g., Medical informatics, Data privacy, Bayesian statistics).\nDo not repeat or number items. Do not add explanations.\n\nAbstract:\nTargets can distort competition in favor of incumbent firms.\n\nTopics:",
+    "raw_response": {
+      "trace_id": "trace_adeeae67-9ea1-488d-b0d3-729937a3b0e6",
+      "errors": [],
+      "surf": {
+        "gpu_power": 0.0,
+        "compute_time_s": 2.401129
+      },
+      "error": "{\"error\":{\"message\":\"Unexpected token 200002 while expecting start token 200006\",\"type\":\"InternalServerError\",\"param\":null,\"code\":500}}"
+    },
+    "backend_config": {
+      "base_url": "https://willma.surf.nl/api/v0",
+      "model": "openai/gpt-oss-120b",
+      "max_tokens": 300,
+      "temperature": 0.1,
+      "top_p": 0.9
+    },
+    "timestamp_utc": "2026-07-13T13:50:06.385566+00:00"
+  },
+  {
+    "error_type": "null_content",
+    "doi": "10.1016/j.isci.2024.108890",
+    "attempt": 1,
+    "prompt": "You are a scientific classification assistant.\nReturn ONLY a comma-separated list of 4 to 10 concise research topics (no extra words).\nUse standardized academic phrasing (e.g., Medical informatics, Data privacy, Bayesian statistics).\nDo not repeat or number items. Do not add explanations.\n\nAbstract:\nAnimals experience stressful situations, from predation to social conflicts, but mostly deal with them successfully. This adaptive mechanism, coping, reduces the adverse effects of stressors, and its failure may result in reduced fitness. Substantial inter-individual variation in coping is observed, yet little is known about how behavioral, physiological and genetic drivers regulate coping holistically and contribute to such variations. We assessed behavioral coping styles (n =30 ), emotional arousal (n =12 ), and personalities (n =32 ) of long-tailed macaques ( Macaca fascicularis ) and also investigated the association of coping with a valine/methionine polymorphism encoded by a critical human stress regulatory gene, catechol- O -methyltransferase (COMT) (n =26 ). Personality and the human equivalent COMT Val/Met polymorphism were associated with \"nonaggression-based\" and \"aggression-based\" coping styles. Compared to nonaggression-based, aggression-based copers maintained higher average facial temperatures, indicating potentially lower emotional arousal, as measured using infrared thermography. These findings demonstrate a complex interplay of various proximate mechanisms governing coping in a non-human primate.\n\nTopics:",
+    "raw_response": {
+      "trace_id": "trace_15a00003-4744-4628-9274-d84d22220bba",
+      "errors": [],
+      "surf": {
+        "gpu_power": 0.0,
+        "compute_time_s": 2.051711
+      },
+      "error": "{\"error\":{\"message\":\"Unexpected token 200002 while expecting start token 200006\",\"type\":\"InternalServerError\",\"param\":null,\"code\":500}}"
+    },
+    "backend_config": {
+      "base_url": "https://willma.surf.nl/api/v0",
+      "model": "openai/gpt-oss-120b",
+      "max_tokens": 300,
+      "temperature": 0.1,
+      "top_p": 0.9
+    },
+    "timestamp_utc": "2026-07-13T13:50:45.674578+00:00"
+  }
+]
