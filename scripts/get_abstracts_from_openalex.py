@@ -148,6 +148,8 @@ def fetch_and_save_abstract(doi: str, text_dir: Path) -> str:
     try:
         work = Works()[f"doi:{doi}"]
 
+        time.sleep(0.1) # polite rate limiting
+
         inv = work.get("abstract_inverted_index")
         abstract = inverted_index_to_text(inv)
 
@@ -165,7 +167,7 @@ def fetch_and_save_abstract(doi: str, text_dir: Path) -> str:
         return "not_found"
 
     except Exception as e:
-        logger.error(f"❌ Error fetching DOI {doi}: {e}")
+        logger.error(f"Error fetching DOI {doi}: {e}")
         return "error"
 
 
@@ -190,7 +192,6 @@ def main():
     for doi in tqdm(dois, desc="Fetching abstracts"):
         result = fetch_and_save_abstract(doi, text_dir)
         stats[result] += 1
-        time.sleep(0.1)  # polite rate limiting
 
     print("\n=== RESULTS ===")
     for k, v in stats.items():

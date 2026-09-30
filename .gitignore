@@ -10,6 +10,7 @@ venv/
 # Data / models / results
 topics.jsonl
 topics_embeddings.npy
+APItest.py
 results/
 models/
 texts/

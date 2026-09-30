@@ -17,7 +17,7 @@ It was developed as part of Utrecht University's Ricgraph infrastructure and can
    - Sentence-level cosine similarity
    - Optional: LLM-generated topics matched to OpenAlex
 5. Combines all results into final, ranked topic keywords
-6. Exports results to CSV and Excel (`results/` folder)
+6. Exports results to CSV (`results/` folder)
 7. Rebuilds Ricgraph nodes and edges files with topic connections
 
 ---
@@ -55,28 +55,47 @@ EDGES_CSV  = os.path.join(PROJECT_ROOT, "import_export/edges.csv")
 
 ---
 
-## Optional: Local LLM model
+## LLM backend
 
-To enable the LLM-based classification step (method 3), download a quantized GGUF model into the `models/` folder.
+Method 3 (LLM-generated topics) is controlled by the `BACKEND` setting in `scripts/make_keywords_from_dois.py`. The default is `willma`.
 
-| Model | Example file | Source | Link                                 |
-|---|---|---|--------------------------------------|
-| Llama 3 8B Instruct | `meta-llama-3-8b-instruct.Q4_K_M.gguf` | TheBloke / Hugging Face | https://huggingface.co/meta-llama/Meta-Llama-3-8B-Instruct |
-| Mistral 7B Instruct v0.2 | `mistral-7b-instruct-v0.2.Q4_K_M.gguf` | TheBloke / Hugging Face | https://huggingface.co/mistralai/Mistral-7B-Instruct-v0.2 |
+| `BACKEND` | Description | Requirements | Link | 
+|---|---|---|---|
+| `willma` (default) | Remote model via the SURF Willma API (`openai/gpt-oss-120b`). | `Willma_api_key` in `config.py` |
+| `llama_local` | Local quantized GGUF model. | GGUF file in `models/` and `llama-cpp-python` | https://huggingface.co/meta-llama/Meta-Llama-3-8B-Instruct |
+| `embedding_only` | No LLM. The "LLM" column is filled with a fallback based on the whole-abstract and sentence-level results. | None |
 
-Place the downloaded file in `models/` and ensure `scripts/make_keywords_from_dois.py` has:
+If the LLM returns no topics for an abstract (for example because of an API error), the pipeline falls back to the embedding-based topics for that abstract and prints a message.
+
+### Remote model (`willma`)
+
+Add your key to `config.py`:
 
 ```python
-USE_LLM = True
+Willma_api_key = "your-key"
 ```
+
+### Local model (`llama_local`)
+
+Download a quantized GGUF model into the `models/` folder.
+
+Place the downloaded file in `models/`. The default `model_path` in `BACKEND_CONFIGS["llama_local"]` points to `meta-llama-3-8b-instruct.Q4_K_M.gguf`; change it if you use a different file. Then set:
+
+```python
+BACKEND = "llama_local"
+```
+
 Also install the LLM dependency (not included in `requirements.txt` by default):
 
 ```bash
 pip install llama-cpp-python
 ```
 
-If `USE_LLM = False`, the pipeline runs using embeddings only and `llama-cpp-python` is not required.
+### Running without an LLM
 
+Set `BACKEND = "embedding_only"`. Neither `llama-cpp-python` nor a Willma key is used in that case.
+
+`USE_LLM` is derived from `BACKEND` and does not need to be set manually.
 ---
 
 ## Full workflow
