@@ -4,7 +4,7 @@
 
 **Goal:** Bestaande Ricgraph 3.1 naar 3.5 brengen met behoud van geoogste data, daarna een herhaalbare topics-stap na harvests en een werkende Topics-pagina.
 
-**Architecture:** Een afzonderlijk Python-package verwerkt harvest-abstracts via lokale Ollama en officiële OpenAlex-topics. Een graphadapter schrijft resultaten en verwerkingsstatus atomair; Explorer leest deze resultaten zonder modelaanroepen. Testen gebeurt naast Ricgraph 3.1 in een aparte 3.5-omgeving en database.
+**Architecture:** Een afzonderlijk Python-package verwerkt harvest-abstracts via lokale Ollama en officiële OpenAlex-topics. Een graphadapter schrijft resultaten en verwerkingsstatus atomair; Explorer leest deze resultaten zonder modelaanroepen. De upgrade is beproefd op een aparte 3.5-omgeving en database; de bestaande installatie is daarna met databehoud omgezet.
 
 **Tech Stack:** Python, Ricgraph 3.5, Neo4j Python driver, SQLite, Ollama HTTP API, sentence-transformers, NumPy, Flask/Connexion, pytest.
 
@@ -54,28 +54,28 @@ zichtbaar; geen volgende afhankelijke taak als geslaagd markeren.
 `docs/migration-3.1-to-3.5.md`; privé-snapshots/configuratie uitsluitend in `.runtime/`.
 
 - [x] Inventariseer live Neo4j-versie, aantallen, labels, typen, schema en custom properties met alleen leesqueries.
-- [ ] Identificeer de daadwerkelijke Neo4j-instance en maak een consistente, herstelbare back-up; een live bestandenkopie is niet voldoende.
-- [ ] Herstel de back-up naar aparte instance; verifieer alle nodes/relaties en niet-Ricgraph-data.
-- [ ] Maak een geteste migratie met preflight-conflictcontrole voor identifiers/_key, labels, URL-lijsten en onbekende nieuwe properties; behoud alle custom data.
-- [ ] Test 3.5 Explorer op de gemigreerde kopie en vergelijk aantallen en gerichte steekproeven.
-- [ ] Schakel bestaande installatie pas om na geslaagde proef, met terugvalpad en behoud van brondata. Geen herharvest van externe bronnen als standaardroute.
+- [x] Identificeer de daadwerkelijke Neo4j-instance en maak een consistente, herstelbare back-up; een live bestandenkopie is niet voldoende.
+- [x] Herstel de back-up naar aparte instance; verifieer alle nodes/relaties en niet-Ricgraph-data.
+- [x] Maak een geteste migratie met preflight-conflictcontrole voor identifiers/_key, labels, URL-lijsten en onbekende nieuwe properties; behoud alle custom data.
+- [x] Test 3.5 Explorer op de gemigreerde kopie en vergelijk aantallen en gerichte steekproeven.
+- [x] Schakel bestaande installatie pas om na geslaagde proef, met terugvalpad en behoud van brondata. Geen herharvest van externe bronnen als standaardroute.
 
 ### Task 1: Geïsoleerde 3.5-omgeving
 
 **Files:** nieuwe sibling-checkout `../ricgraph-3.5/`; lokaal genegeerde `.runtime/`;
-`scripts/dev/start_ricgraph35.py`, `docs/development.md`, `.gitignore`.
+`.runtime/start_explorer35.py`, `docs/migration-3.1-to-3.5.md`, `.gitignore`.
 
 **Interfaces:** Explorer `http://127.0.0.1:3035`; Neo4j testendpoint
 `bolt://127.0.0.1:7695`; configpad en testdatabase-identiteit worden aan volgende
-taken doorgegeven via `.runtime/settings.toml`, geen wachtwoorden in docs.
+taken beschikbaar via `.runtime/test-db.json` en `.runtime/venv35/ricgraph.ini`; geen wachtwoorden in docs.
 
-- [x] Verifieer tag v3.5 en maak een onafhankelijke checkout/venv in de workspace (venv mist nog connexion/unidecode; geen werkende 3.5-installatie).
-- [ ] Controleer beschikbare database-runtime en vrije poorten. Onderzoek de Podman-sandboxfout zonder de bestaande instance te veranderen.
-- [ ] Als containers niet beschikbaar zijn: gebruik lokale Neo4j 2025.03.0-binaries met Java 21 en eigen HOME/CONF/data/logs binnen `.runtime/`; geen systeemconfiguratie aanpassen.
-- [ ] Maak aparte testdatabase met eigen dataopslag; bind alleen aan loopback.
-- [ ] Bouw ricgraph.ini op vanuit 3.5-sample met uitsluitend testdatabasecredentials; kopieer niet blind de oude ini.
-- [ ] Start upstream Explorer via expliciete launcher op 3035 en controleer versie/importpad/database-identiteit plus HTTP 200.
-- [ ] Documenteer start/stop/configuratie en verifieer dat 3.1 op 3030 beschikbaar blijft.
+- [x] Verifieer tag v3.5 en maak een onafhankelijke checkout/venv in de workspace (inclusief connexion/unidecode; werkende 3.5-installatie).
+- [x] Controleer beschikbare database-runtime en vrije poorten. Onderzoek de Podman-sandboxfout zonder de bestaande instance te veranderen.
+- [x] Als containers niet beschikbaar zijn: gebruik lokale Neo4j 2025.03.0-binaries met Java 21 en eigen HOME/CONF/data/logs binnen `.runtime/`; geen systeemconfiguratie aanpassen.
+- [x] Maak aparte testdatabase met eigen dataopslag; bind alleen aan loopback.
+- [x] Bouw ricgraph.ini op vanuit 3.5-sample met uitsluitend testdatabasecredentials; kopieer niet blind de oude ini.
+- [x] Start upstream Explorer via expliciete launcher op 3035 en controleer versie/importpad/database-identiteit plus HTTP 200.
+- [x] Documenteer start/stop/configuratie; 3.1 bleef tijdens voorbereiding op 3030 beschikbaar en is na geslaagde test gecontroleerd vervangen door 3.5.
 
 **Gate:** zonder bereikbare aparte database alleen onafhankelijke unit/dry-run-taken uitvoeren. Geen import in de bestaande graph als workaround.
 

@@ -1,7 +1,6 @@
 # Ricgraph 3.1 naar 3.5 met behoud van data
 
-Status op 3 november 2026: **inventaris afgerond; upgrade nog niet uitgevoerd**.
-Er zijn uitsluitend leesqueries op de bestaande database uitgevoerd.
+Status op 3 november 2026: **upgrade uitgevoerd en volledig gevalideerd; Explorer 3.5 draait op poort 3030**.
 
 ## Uitgangspunt
 
@@ -81,19 +80,92 @@ back-up van al deze graphuitbreidingen.
 7. Hervat harvests pas nadat de controles slagen. Nieuwe ontbrekende metadata kan
    later gericht worden aangevuld; geen volledige externe herharvest als standaardroute.
 
-## Wat momenteel blokkeert
+## Uitvoering met volledige toegang
 
-Deze sessie mag alleen schrijven in de projectworkspace en `/tmp`. De bestaande
-installatie, systeemservice en databaseopslag vallen daarbuiten.
-Docker-toegang is geweigerd; Podman kan zijn runtime-directory niet schrijven.
-Ook een zelfstandige Neo4j met eigen HOME/CONF binnen `.runtime/neo4j35` is
-geprobeerd: hij stopt bij het openen van Bolt-poort 7695 met
-`newSocketStream(..) failed: Operation not permitted`.
+De eerdere sandboxbeperking is opgeheven. Een aparte Neo4j-testserver draait op
+Bolt 7695 / HTTP 7485. De oorspronkelijke server blijft op Bolt 7687.
 
-Er is geen consistente databaseback-up gemaakt of hersteld, er draait geen 3.5
-Explorer en er is geen migratie uitgevoerd. Voor uitvoering is een omgeving nodig
-die de testserver mag starten en vervolgens de bestaande installatie/service mag
-beheren. Dit is een sandboxbeperking, geen inhoudelijk bezwaar tegen de upgrade.
+De volledige logische back-up staat privé in `.runtime/backup-31/`. Deze bevat
+alle nodes, labels, properties, relaties en relatieproperties, plus schema en
+bestandschecksums. Het bron-bookmark was gelijk vóór en na de export: er waren
+geen commits tijdens het maken van de snapshot. Dit is geen kopie van actieve
+databasebestanden. De pickle-bestanden zijn uitsluitend voor deze zelfgemaakte,
+vertrouwde lokale back-up; laad nooit bestanden van derden met dit script.
+
+De volledige back-up is teruggezet en per record gecontroleerd met deterministische
+hashes, aantallen en oorspronkelijke node-identiteiten. Ook alle oorspronkelijke
+schemaobjecten zijn aanwezig op de testserver. De code/config/package-back-up staat
+in `.runtime/install-backup-31/`; runtime-bestanden worden niet gecommit.
+
+De conversie weigert botsende sleutels en overschrijft nodes uitsluitend als hun
+properties en labels na het verkrijgen van een transactielock nog overeenkomen
+met de gelezen versie. Een conflict draait de hele batch terug. Een herstart
+accepteert uitsluitend exact oorspronkelijke of exact geconverteerde bronrecords.
+Voordat de bestaande installatie wordt omgezet, moet een volledige testcontrole
+slagen. De controlereceipt is gekoppeld aan hashes van script, transformaties,
+backupmanifest en categorie-regels. Ook de bestaande database wordt na conversie
+volledig vergeleken, met een ongewijzigd bookmark tijdens die controle.
+
+## Bewezen op de testkopie
+
+- Eerste conversie: 1.907.980 Ricgraph-nodes aangepast; totaal 1.918.945 nodes
+  en 7.119.622 relaties behouden.
+- Tweede conversie: nul wijzigingen.
+- Volledige vergelijking met de verwachte transformatie van de back-up geslaagd,
+  inclusief alle aanvullende graphdata; bookmark stabiel tijdens de controle.
+- 15 tests geslaagd, inclusief echte database-tests voor batchrollback bij
+  gelijktijdige wijzigingen.
+- Explorer 3.5 op poort 3035: zes HTTP-controles geslaagd voor startpagina,
+  DOI-zoeken, topics-route, publicatiedetails/resultaten en persoonsrelaties.
+  Er was geen browser beschikbaar voor visuele controle. De topics-route is
+  nog de upstream placeholder, niet de geplande topics-add-on.
+
+## Bestaande installatie: voltooid
+
+`/home/david/ricgraph_venv` gebruikt nu de officiële Ricgraph 3.5-release.
+110 upstream-bestanden zijn overgezet; aanvullende lokale bestanden zijn behouden.
+De oorspronkelijke Neo4j-server en database zijn blijven bestaan; er is geen
+Neo4j-engine-upgrade en geen externe herharvest uitgevoerd.
+
+De volledige controle van de bestaande database is geslaagd: alle verwachte
+nodegegevens en alle relaties komen overeen, inclusief uitbreidingen. Er zijn
+nog steeds 1.918.945 nodes, 7.119.622 relaties, 101.950 DOI-nodes en 4.049
+OPENALEX_TOPIC-nodes. De oude identifiers zijn vervangen, met behoud van hun
+aantallen; de definitieve controle vond geen ontbrekende of dubbele `_key`.
+
+Explorer draait op <http://127.0.0.1:3030>. Dezelfde zes HTTP-controles slagen
+daar; versie en importpad zijn gecontroleerd in de bestaande omgeving.
+De topics-add-on is nog niet gebouwd. Het bestaan van de upstream topics-route
+is geen bewijs van werkende topicclassificatie of gecombineerde topicfilters.
+
+### Opnieuw starten en bewijsbestanden
+
+De Explorer is als gebruikersproces gestart, niet als nieuwe systeemservice.
+Na het stoppen van de huidige Explorer kan hij opnieuw worden gestart met:
+
+```bash
+cd /home/david/ricgraph_venv
+bin/python ricgraph_explorer/ricgraph_explorer.py
+```
+
+De testomgeving gebruikt `.runtime/venv35/bin/python .runtime/start_explorer35.py`
+vanuit de add-on-repository en de afzonderlijke Neo4j in `.runtime/neo4j35`.
+Privécredentials staan in `.runtime/test-db.json` en de bijbehorende ini;
+gebruik deze nooit voor de bestaande database. De testkopie blijft beschikbaar.
+
+Bewijs staat in `.runtime/backup-31/restore-verified.json`,
+`test-upgrade-verified.json`, `source-conversion.json` en
+`source-upgrade-verified.json`, en in `.runtime/explorer-source-checks.json`
+en `.runtime/activation-manifest.json`. Het log van de tweede testconversie
+(`.runtime/test-validation.log`) toont nul wijzigingen. De gebruikte scripts
+zijn tevens gearchiveerd onder `.runtime/backup-31/migration-tools/`.
+
+Teruggaan naar 3.1 vereist **zowel** herstel van de oorspronkelijke graphback-up
+naar een lege database als herstel van de bijbehorende oude code/config/package.
+Alleen oude code terugzetten tegen de geconverteerde graph is geen terugvalpad.
+De volledige restore is op een aparte database bewezen; voer herstel nooit uit
+over een gevulde bestaande graph. Bewaar de volledige afgeschermde `.runtime/`
+met back-ups en uitvoerscripts; deze staat bewust niet in Git.
 
 ## Herhaalbare audit
 
