@@ -25,3 +25,8 @@ Thumbs.db
 .idea
 
 config.py
+
+# Local development, migration snapshots and secrets
+.runtime/
+.pytest_cache/
+.superpowers/
