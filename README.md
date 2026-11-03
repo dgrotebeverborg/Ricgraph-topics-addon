@@ -1,17 +1,27 @@
 # Ricgraph Topics Classification (HUgrad Winter 2025–2026)
 
-## Nieuwe add-on in ontwikkeling
+## Zelfstandige add-on met Explorer-integratie
 
-De nieuwe package `ricgraph-topics` heeft een invoercontrole met `run --dry-run`
-en een lokale classifier met een afzonderlijke evaluatieopdracht. Graphkoppeling
-en Explorer-integratie volgen nog. Per wijziging zijn bestanden, gedrag en tests vastgelegd:
+De nieuwe package `ricgraph-topics` verwerkt OpenAlex-abstracts na een harvest,
+bewaart topics bij bestaande DOI's en slaat ongewijzigde publicaties over.
+De Explorer-pagina biedt topiczoeken, AND-selectie en topics per publicatie.
+De functionele keten is getest op Ricgraph 3.5; inhoudelijke beoordeling en
+productieve topicsuitrol staan nog open.
 
-- [Aanpassing 1: invoercontrole](docs/changes/001-abstract-input.md).
-- [Aanpassing 2: lokale classificatie](docs/changes/002-local-classification.md),
-  inclusief de eerdere Qwen/Nemotron-proef.
-- [Aanpassing 3: oorspronkelijke classificatie herstellen](docs/changes/003-original-classification.md).
-  Dit is nu de standaard: abstract + zinnen + LLM-termen, met gewogen samenvoeging.
-  Menselijke kwaliteitsbeoordeling staat nog open.
+Installatie, configuratie, harvest-wrapper en hervatten: [operations.md](docs/operations.md).
+Test-Explorer in deze workspace: <http://127.0.0.1:3035/topicspage/>.
+
+Per aanpassing zijn gedrag, bestanden en verificatie beschreven:
+
+- [1: Invoercontrole](docs/changes/001-abstract-input.md).
+- [2: Lokale classificatie](docs/changes/002-local-classification.md).
+- [3: Oorspronkelijke classificatie herstellen](docs/changes/003-original-classification.md).
+- [4: Veilige opslag in Ricgraph](docs/changes/004-graph-storage.md).
+- [5: Hervatbare verwerking na een harvest](docs/changes/005-resumable-harvest.md).
+- [6: Explorer-integratie](docs/changes/006-explorer-integration.md).
+
+De standaard gebruikt abstract + zinnen + LLM-termen met gewogen samenvoeging.
+Zie [evaluatie](docs/evaluation.md) voor wat technisch en inhoudelijk is beoordeeld.
 
 De beschrijving hieronder betreft de oorspronkelijke prototypes.
 

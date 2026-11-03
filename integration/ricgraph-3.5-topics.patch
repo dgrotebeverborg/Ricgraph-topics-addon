@@ -1,0 +1,18 @@
+--- a/ricgraph_explorer/ricgraph_explorer.py
++++ b/ricgraph_explorer/ricgraph_explorer.py
+@@ -111,6 +111,15 @@
+                                    _osdashboardresultpage_bp)
+ from ricgraph_explorer_collabs import _collabspage_bp, _collabsresultpage_bp
+ from ricgraph_explorer_topics import _topicspage_bp
++# BEGIN optional ricgraph-topics add-on
++try:
++    from ricgraph_topics.explorer.integration import build_explorer_blueprint
++except ModuleNotFoundError as exc:
++    if exc.name != 'ricgraph_topics':
++        raise
++else:
++    _topicspage_bp = build_explorer_blueprint()
++# END optional ricgraph-topics add-on
+ # In PyCharm, the import below generates an "Unused import statement", but it is
+ # required. PyCharm doesn't seem to understand the line _ricgraph_explorer.add_api() below.
+ from ricgraph_explorer_restapi import (_restapidocpage_bp,

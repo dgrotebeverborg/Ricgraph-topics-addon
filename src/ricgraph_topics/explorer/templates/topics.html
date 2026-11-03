@@ -1,0 +1,27 @@
+{{ header|safe }}
+<main style="max-width:1100px;margin:2rem auto;padding:1rem;font-family:system-ui,sans-serif">
+<h1>Topics</h1>
+<p>Zoek topics en selecteer er maximaal tien. Publicaties moeten aan <strong>alle geselecteerde topics</strong> voldoen.</p>
+<form method="get" action="/topicspage/">
+<label for="q">Topic zoeken</label>
+<input id="q" name="q" value="{{ q }}" maxlength="200">
+<button type="submit">Zoeken / selectie toepassen</button>
+<p><a href="/topicspage/">Selectie wissen</a> · <a href="/">Ricgraph Explorer</a></p>
+<fieldset><legend>Beschikbare topics (maximaal 50 zoekresultaten)</legend>
+{% for topic in choices %}
+<label style="display:block;padding:.2rem"><input type="checkbox" name="topic" value="{{ topic.id }}" {% if topic.id in selected %}checked{% endif %}> {{ topic.name }}</label>
+{% else %}<p>Geen topics gevonden.</p>{% endfor %}
+</fieldset>
+<button type="submit">Toon publicaties</button>
+</form>
+{% if detail %}<h2>Topics bij deze publicatie</h2>{% elif selected %}<h2>Publicaties met alle geselecteerde topics</h2>{% else %}<p>Selecteer een of meer topics om publicaties te bekijken.</p>{% endif %}
+{% for row in rows %}
+<article style="border-top:1px solid #ccc;margin-top:1.5rem;padding-top:1rem">
+<h3>{{ row.title if row.title and row.title != 'unknown' else row.doi }}</h3>
+<p><a href="{{ row.doi_url }}">{{ row.doi }}</a> · <a href="{{ row.explorer_url }}">Details in Ricgraph</a> · <a href="{{ row.detail_url }}">Alle toegekende topics</a></p>
+<ul>{% for topic in row.topics %}<li><a href="{{ topic.select_url }}">{{ topic.name }}</a></li>{% else %}<li>Geen topics toegekend door deze add-on.</li>{% endfor %}</ul>
+</article>
+{% else %}{% if selected and not detail %}<p>Geen publicaties gevonden voor deze combinatie.</p>{% endif %}{% endfor %}
+{% if next_url %}<p><a href="{{ next_url }}">Volgende pagina →</a></p>{% endif %}
+</main>
+{{ footer|safe }}

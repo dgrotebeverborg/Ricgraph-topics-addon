@@ -1,0 +1,105 @@
+"""Flask views; no classification or model imports on the browsing path."""
+
+import base64
+import json
+from urllib.parse import urlencode, quote
+from flask import Blueprint, request, render_template, abort
+from ..identity import topic_value
+
+
+def encode_cursor(after, topics):
+    return base64.urlsafe_b64encode(
+        json.dumps({"after": after, "topics": sorted(topics)}).encode()
+    ).decode()
+
+
+def decode_cursor(value, topics):
+    try:
+        if len(value) > 4096:
+            raise ValueError()
+        data = json.loads(
+            base64.b64decode(value.encode(), altchars=b"-_", validate=True)
+        )
+        if (
+            not isinstance(data, dict)
+            or set(data) != {"after", "topics"}
+            or data["topics"] != sorted(topics)
+        ):
+            raise ValueError()
+        after = data["after"]
+        if not isinstance(after, str) or len(after) > 512 or not after.endswith("|doi"):
+            raise ValueError()
+        return after
+    except (ValueError, UnicodeError, TypeError):
+        abort(400, description="Ongeldige paginacursor")
+
+
+def create_topics_blueprint(provider, chrome=None):
+    bp = Blueprint("topicspage", __name__, template_folder="templates")
+
+    @bp.get("/topicspage/")
+    def topicspage():
+        q = request.args.get("q", "").strip()
+        selected = list(dict.fromkeys(request.args.getlist("topic")))
+        if len(q) > 200 or len(selected) > 10:
+            abort(400, description="Te veel topics of een te lange zoekterm")
+        try:
+            for ident in selected:
+                topic_value(ident)
+        except ValueError:
+            abort(400, description="Ongeldig topic-ID")
+        cursor = request.args.get("cursor", "")
+        after = decode_cursor(cursor, selected) if cursor else ""
+        queries = provider()
+        doi = request.args.get("doi", "").strip()
+        if len(doi) > 512:
+            abort(400, description="Ongeldige DOI")
+        detail = queries.publication(doi) if doi else None
+        if doi and detail is None:
+            abort(404, description="Publicatie niet gevonden")
+        rows, next_key = (
+            queries.publications(selected, after)
+            if selected and not doi
+            else ([], None)
+        )
+        if detail:
+            rows = [detail]
+        next_url = None
+        if next_key:
+            next_url = "?" + urlencode(
+                [("topic", t) for t in selected]
+                + [("q", q), ("cursor", encode_cursor(next_key, selected))]
+            )
+        for row in rows:
+            row["explorer_url"] = "/optionspage/?" + urlencode(
+                {"key": row["key"], "discoverer_mode": "details_view"}
+            )
+            row["doi_url"] = "https://doi.org/" + quote(row["doi"], safe="/")
+            row["detail_url"] = "?" + urlencode({"doi": row["doi"]})
+            for topic in row["topics"]:
+                topic["select_url"] = "?" + urlencode({"topic": topic["id"]})
+        choices = queries.search_topics(q)
+        chosen = queries.topic_names(selected)
+        selected_ids = set(selected)
+        choices = chosen + [t for t in choices if t["id"] not in selected_ids]
+        header, footer = (
+            chrome()
+            if chrome
+            else (
+                '<!doctype html><html lang="nl"><head><meta charset="utf-8"><title>Topics</title></head><body>',
+                "</body></html>",
+            )
+        )
+        return render_template(
+            "topics.html",
+            header=header,
+            footer=footer,
+            q=q,
+            choices=choices,
+            selected=selected_ids,
+            rows=rows,
+            next_url=next_url,
+            detail=detail,
+        )
+
+    return bp

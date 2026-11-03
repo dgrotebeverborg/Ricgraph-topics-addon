@@ -153,11 +153,11 @@ Zie [aanpassing 3](../../changes/003-original-classification.md).
 `GraphStore.replace_topics(record: AbstractRecord, result: Classification, expected_fingerprint: str | None) -> None`;
 `ProcessingState(fingerprint: str, topic_ids: tuple[str, ...])`.
 
-- [ ] Onderzoek in 3.5 de `_key`-opbouw, labels, relatieconventies, bronregistratie en caching. Leg de gekozen mapping voor stabiele topic-ID's en relatie-eigenaarschap vast in `docs/development.md` vóór implementatie.
-- [ ] Schrijf falende tests voor bestaande DOI vereist, herhaling zonder dubbelen, topicnaamwijziging met behoud van identiteit, relaties van andere bronnen behouden, eigen oude relaties vervangen, lege selectie en rollback bij fout.
-- [ ] Implementeer adapter met parameters in Cypher, vaste eigen source-ID en één transactie voor relatievervanging plus verwerkingsstatus; gebruik de Ricgraph-driver/configuratie en sleutelconventies.
-- [ ] Geef databaseconstraints/indexen een eigen naam en initialiseer idempotent. Test dat concurrerende/stale commits geen nieuwere classificatie overschrijven.
-- [ ] Run unit-tests; daarna `python -m pytest tests/integration/test_graph_transactions.py -q` uitsluitend met expliciete testdatabaseconfiguratie. Controleer endpoint-identiteit vooraf.
+- [x] Onderzoek in 3.5 de `_key`-opbouw, labels, relatieconventies, bronregistratie en caching. Leg de gekozen mapping voor stabiele topic-ID's en relatie-eigenaarschap vast in `docs/development.md` vóór implementatie.
+- [x] Schrijf falende tests voor bestaande DOI vereist, herhaling zonder dubbelen, topicnaamwijziging met behoud van identiteit, relaties van andere bronnen behouden, eigen oude relaties vervangen, lege selectie en rollback bij fout.
+- [x] Implementeer adapter met parameters in Cypher, vaste eigen source-ID en één transactie voor relatievervanging plus verwerkingsstatus; gebruik de Ricgraph-driver/configuratie en sleutelconventies.
+- [x] Geef databaseconstraints/indexen een eigen naam en initialiseer idempotent. Test dat concurrerende/stale commits geen nieuwere classificatie overschrijven.
+- [x] Run unit-tests; daarna `python -m pytest tests/integration/test_graph_transactions.py -q` uitsluitend met expliciete testdatabaseconfiguratie. Controleer endpoint-identiteit vooraf.
 
 ### Task 5: Incrementele runner en harvest-koppeling
 
@@ -171,14 +171,14 @@ Zie [aanpassing 3](../../changes/003-original-classification.md).
 cache-entry is geen succesvolle graphcommit. Het rapport onderscheidt `cache_hits`
 en `model_calls` van daadwerkelijke graph-updates.
 
-- [ ] Schrijf falende tests: eerste run verwerkt alles; tweede run roept LLM nul keer aan; één abstract/modeldigest/cataloguswijziging triggert herverwerking; nieuwe DOI verwerkt; mislukte DOI kan worden hervat; fout vóór/na commit; twee writers.
-- [ ] Voeg tests toe: graph volledig heropgebouwd maar cache intact geeft nul LLM-aanroepen en herstelde topicrelaties; cache ontbreekt geeft normale classificatie; lege huidige harvest gebruikt nooit vorige CSV.
-- [ ] Implementeer fingerprint over genormaliseerd abstract en alle relevante classifierinstellingen; graphstatus is bron van waarheid voor voltooide verwerking.
-- [ ] Implementeer writer-lock, foutstatus per publicatie en rapportage. Een mislukte batch verwijdert geen oude resultaten. Dry-run schrijft niet naar graph of successtatus.
-- [ ] Implementeer SQLite-cache met unieke `(doi, fingerprint)`-sleutel, atomair bewaren van gevalideerde classificaties en expliciete cache-bypass bij `--reprocess`. Bij ontbrekende graphstatus eerst cache raadplegen, daarna opnieuw materialiseren.
-- [ ] Implementeer harvest-wrapper met argumentlijsten, zonder shellinterpolatie: topics alleen na exitcode 0; topics apart hervatbaar; partiële fouten geven niet-nul exitcode.
-- [ ] Gebruik een eigen uitvoermap per harvest en schrijf een manifest met uitsluitend die run's abstractbestanden; lege manifest is geldige lege batch. Pas upstream-bestandspaden expliciet aan via wrapperconfiguratie, nooit stilzwijgend oude exports zoeken.
-- [ ] Run `python -m pytest tests/test_pipeline.py tests/test_harvest_runner.py -q` en een echte tweemaal-herhaalde kleine batch tegen testdatabase.
+- [x] Schrijf falende tests: eerste run verwerkt alles; tweede run roept LLM nul keer aan; één abstract/modeldigest/cataloguswijziging triggert herverwerking; nieuwe DOI verwerkt; mislukte DOI kan worden hervat; fout vóór/na commit; twee writers.
+- [x] Voeg tests toe: graph volledig heropgebouwd maar cache intact geeft nul LLM-aanroepen en herstelde topicrelaties; cache ontbreekt geeft normale classificatie; lege huidige harvest gebruikt nooit vorige CSV.
+- [x] Implementeer fingerprint over genormaliseerd abstract en alle relevante classifierinstellingen; graphstatus is bron van waarheid voor voltooide verwerking.
+- [x] Implementeer writer-lock, foutstatus per publicatie en rapportage. Een mislukte batch verwijdert geen oude resultaten. Dry-run schrijft niet naar graph of successtatus.
+- [x] Implementeer SQLite-cache met unieke `(doi, fingerprint)`-sleutel, atomair bewaren van gevalideerde classificaties en expliciete cache-bypass bij `--reprocess`. Bij ontbrekende graphstatus eerst cache raadplegen, daarna opnieuw materialiseren.
+- [x] Implementeer harvest-wrapper met argumentlijsten, zonder shellinterpolatie: topics alleen na exitcode 0; topics apart hervatbaar; partiële fouten geven niet-nul exitcode.
+- [x] Gebruik een eigen uitvoermap per harvest en schrijf een manifest met uitsluitend die run's abstractbestanden; lege manifest is geldige lege batch. Pas upstream-bestandspaden expliciet aan via wrapperconfiguratie, nooit stilzwijgend oude exports zoeken.
+- [x] Run `python -m pytest tests/test_pipeline.py tests/test_harvest_runner.py -q` en een echte tweemaal-herhaalde kleine batch tegen testdatabase.
 
 ### Task 6: Explorer-add-on
 
@@ -190,41 +190,45 @@ en `model_calls` van daadwerkelijke graph-updates.
 de bestaande blueprintnaam `topicspage` en route `/topicspage/` blijven behouden;
 queryparameters `topic` (herhaald), `q` en paginacursor; DOI-detailquery voor topiclijst.
 
-- [ ] Schrijf falende HTTP-tests voor lege selectie, topiczoeken, AND-doorsnede, maximaal 10 selecties, geen resultaten, ongeldige cursor, paginering, HTML-escaping en nul modelaanroepen.
-- [ ] Implementeer begrensde queries met stabiele sortering en `DISTINCT` voor meerdere verbindingen; toon topics per DOI en links via upstream-conventies.
-- [ ] Maak kleine versiegebonden installatiepatch die het upstream-placeholder-blueprint vervangt als de add-on geïnstalleerd is, met nette fallback. Geen dubbele routenamen of vervanging van de volledige Explorer.
-- [ ] Gebruik 3.5 HTML-/tabelhulpfuncties waar passend; test actieve topiccategorie/homepage-knop en zichtbaarheid na vervolgrun.
-- [ ] Run `python -m pytest tests/test_explorer.py -q`; controleer echte pagina, links, selectie en paginaovergang in browser op 3035.
+- [x] Schrijf falende HTTP-tests voor lege selectie, topiczoeken, AND-doorsnede, maximaal 10 selecties, geen resultaten, ongeldige cursor, paginering, HTML-escaping en nul modelaanroepen.
+- [x] Implementeer begrensde queries met stabiele sortering en `DISTINCT` voor meerdere verbindingen; toon topics per DOI en links via upstream-conventies.
+- [x] Maak kleine versiegebonden installatiepatch die het upstream-placeholder-blueprint vervangt als de add-on geïnstalleerd is, met nette fallback. Geen dubbele routenamen of vervanging van de volledige Explorer.
+- [x] Gebruik 3.5 HTML-/tabelhulpfuncties waar passend; test actieve topiccategorie/homepage-knop en zichtbaarheid na vervolgrun.
+- [x] HTTP-, Flask- en echte Neo4j-controles voor pagina, links, selectie en paginering.
+- [ ] Visuele browseracceptatie: browsertool gaf geen beschikbare browser.
 
 ### Task 7: Acceptatie en overdracht
 
 **Files:** `tests/integration/test_harvest_to_explorer.py`, `README.md`,
 `docs/operations.md`, `docs/evaluation.md`.
 
-- [ ] Doorloop eerste harvest-shaped batch → topics → Explorer, identieke herhaling, gewijzigd abstract, nieuwe DOI, volledige graphheropbouw met intacte cache, lege harvest, fout/herstel en behoud van niet-eigen relaties.
-- [ ] Controleer dat 3.1 en bestaande database niet gewijzigd zijn door testintegratie.
-- [ ] Run volledige testsuite; onderscheid unit-, live- en overgeslagen tests expliciet.
-- [ ] Documenteer installatie/versiematrix, lokale secrets, start/stop, harvest-aanroep, hervatten, geforceerde herclassificatie, cache-invalidatie en verwijderen van uitsluitend eigen resultaten.
-- [ ] Rapporteer kwaliteitsproef eerlijk: welke abstracts beoordeeld, door wie, welke twijfelgevallen, model en topiccatalogusversie.
-- [ ] Lever een herhaalbaar startcommando en de Explorer-link. Definitieve omschakeling/live harvest pas na beoordeling van deze acceptatieresultaten.
+- [x] Doorloop eerste harvest-shaped batch → topics → Explorer, identieke herhaling, gewijzigd abstract, nieuwe DOI, volledige graphheropbouw met intacte cache, lege harvest, fout/herstel en behoud van niet-eigen relaties.
+- [x] Controleer dat de inmiddels naar 3.5 bijgewerkte productieomgeving geen topicsuitrol heeft gekregen.
+- [x] Run volledige testsuite; onderscheid unit-, live- en overgeslagen tests expliciet.
+- [x] Documenteer installatie/versiematrix, lokale secrets, start/stop, harvest-aanroep, hervatten, geforceerde herclassificatie, cache-invalidatie en verwijderen van uitsluitend eigen resultaten.
+- [x] Rapporteer kwaliteitsproef eerlijk: welke abstracts beoordeeld, door wie, welke twijfelgevallen, model en topiccatalogusversie.
+- [x] Lever een herhaalbaar startcommando en de Explorer-link. Definitieve omschakeling/live harvest pas na beoordeling van deze acceptatieresultaten.
 
-## Voortgang
+## Voortgang — 3 november 2026
 
-- [x] Bestaande 3.1 geverifieerd en Explorer gestart op 3030.
-- [x] Officiële 3.5 broncode en releasewijzigingen onderzocht.
-- [x] Eerste Explorer-scope bevestigd door gebruiker.
-- [x] Oude classificatie met drie abstracts getest; kwaliteits- en exportproblemen vastgesteld.
-- [x] Ontwerp/plan technisch gereviewd; releasecommit gecorrigeerd, externe classificatiecache, runmanifest en vaste abstractbron toegevoegd.
-- [ ] Taak 1 afgerond.
-- [ ] Taak 2 afgerond.
-- [ ] Taak 3 afgerond.
-- [ ] Taak 4 afgerond.
-- [ ] Taak 5 afgerond.
-- [ ] Taak 6 afgerond.
-- [ ] Taak 7 afgerond.
+- [x] Taak 0–1: backup/herstel, migratie en upgrade naar Ricgraph 3.5 uitgevoerd; geen reharvest nodig.
+- [x] Taak 2: expliciet harvestmanifest en betrouwbare invoercontrole.
+- [x] Taak 3 technisch: lokale classificatie, oorspronkelijke fusie als standaard.
+- [ ] Taak 3 inhoudelijk: beoordeling door gebruiker expliciet uitgesteld.
+- [x] Taak 4: transactionele opslag van uitsluitend eigen topicrelaties.
+- [x] Taak 5: hervatten, classificatiecache en afzonderlijke harvest-wrapper.
+- [x] Taak 6 technisch: Explorer op 3035 met topiczoeken, AND-filter en DOI-details.
+- [x] Taak 7 technisch: volledige suite 134 geslaagd; drie echte classificaties, herhaalrun zonder LLM, cacheherstel en echte HTTP-controles.
+- [ ] Visuele browseracceptatie en productieve topicsuitrol nog niet uitgevoerd.
 
-## Uitvoeringsblokkade, 3 november 2026
+De vroegere sandboxblokkade is opgelost; die is niet meer actueel. Productie draait
+Ricgraph 3.5 op 3030/7687. De topicsketen is uitsluitend in de aparte testomgeving
+getest. Volledige heropbouw is met geïsoleerde testfixtures getest, niet door alle
+geharveste testdata opnieuw te verwijderen. De harvest-wrapper is met lokale
+harvestvormige commands getest, nog niet met een volledige externe harvest.
 
-Taak 0: inventaris en geteste audittool gereed; backup/herstel/migratie niet uitgevoerd.
-Taak 1: upstream-checkout en lokale runtimeconfig gereed; aparte Neo4j-start faalt
-op sandbox-socketrechten. Geen 3.5 Explorer gestart. Zie `docs/migration-3.1-to-3.5.md`.
+Implementatiecontracten: `run_pipeline` ontvangt expliciet een classificatiecache;
+`GraphStore.replace_topics` ontvangt de volledige verwachte `ProcessingState`
+(fingerprint plus revisie). De blueprint krijgt een queryprovider zodat de
+bestaande Ricgraph-verbinding pas bij een request wordt gebruikt.
+Zie aanpassingen 4–6 en `docs/operations.md` voor details en beperkingen.
