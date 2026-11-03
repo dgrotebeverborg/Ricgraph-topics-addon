@@ -1,0 +1,5 @@
+# Paths resolve relative to this configuration file, regardless of working directory.
+# Dry-run validates these settings but does not open the ini or create a cache.
+[paths]
+cache_path = "../.runtime/topics-cache/classifications.sqlite3"
+ricgraph_ini = "../.runtime/venv35/ricgraph.ini"

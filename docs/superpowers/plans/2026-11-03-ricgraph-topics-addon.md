@@ -85,15 +85,21 @@ taken beschikbaar via `.runtime/test-db.json` en `.runtime/venv35/ricgraph.ini`;
 `tests/test_inputs.py`, `tests/test_config.py`, `tests/fixtures/abstracts.csv`.
 
 **Interfaces:** `AbstractRecord(doi: str, category: str, abstract: str)`;
-`read_abstract_csv(path: Path) -> list[AbstractRecord]`;
-`load_settings(path: Path) -> Settings`; CLI `ricgraph-topics run --config PATH --input PATH [--dry-run] [--reprocess]`.
+`read_abstract_csv(path: Path) -> InputBatch` (records, issues en aantallen);
+`load_settings(path: Path) -> Settings`; CLI `ricgraph-topics run --config PATH --input MANIFEST --dry-run` in deze fase.
+`--input` is een manifest met `source` en expliciete CSV-paden.
+Volledige verwerking en `--reprocess` volgen bij taak 5.
 
-- [ ] Schrijf falende tests: DOI-URL normaliseren; UTF-8/quoted multiline CSV; lege abstract/DOI; identieke dubbelen samenvoegen; conflicterende dubbelen rapporteren; ontbrekende kolommen afwijzen.
-- [ ] Test manifest `source=openalex`; wijs andere bronwaarden vóór model- of graphaanroepen af.
-- [ ] Run `python -m pytest tests/test_inputs.py tests/test_config.py -q`; verwacht falende contracttests vóór implementatie.
-- [ ] Implementeer types, CSV-reader en TOML-configuratie met paden relatief aan configuratiebestand, expliciete validatiefouten en zonder import-time netwerkverkeer.
-- [ ] Voeg package-entrypoint toe; `--help` werkt zonder Ricgraph-database/model.
-- [ ] Herhaal tests; test CLI vanuit een andere werkmap.
+- [x] Schrijf falende tests: DOI-URL normaliseren; UTF-8/quoted multiline CSV; lege abstract/DOI; identieke dubbelen samenvoegen; conflicterende dubbelen rapporteren; ontbrekende kolommen afwijzen.
+- [x] Test manifest `source=openalex`; wijs andere bronwaarden vóór model- of graphaanroepen af.
+- [x] Run `python -m pytest tests/test_inputs.py tests/test_config.py -q`; verwacht falende contracttests vóór implementatie.
+- [x] Implementeer types, CSV-reader en TOML-configuratie met paden relatief aan configuratiebestand, expliciete validatiefouten en zonder import-time netwerkverkeer.
+- [x] Voeg package-entrypoint toe; `--help` werkt zonder Ricgraph-database/model.
+- [x] Herhaal tests; test CLI vanuit een andere werkmap.
+
+Uitgevoerd als **aanpassing 1**, beschreven in
+[`docs/changes/001-abstract-input.md`](../../changes/001-abstract-input.md).
+48 tests geslaagd, 2 database-tests bewust overgeslagen; geïnstalleerde CLI vanuit `/tmp` gecontroleerd.
 
 ### Task 3: Classificatie met Ollama
 

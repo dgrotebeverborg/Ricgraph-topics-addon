@@ -1,5 +1,14 @@
 # Ricgraph Topics Classification (HUgrad Winter 2025–2026)
 
+## Nieuwe add-on in ontwikkeling
+
+De nieuwe package `ricgraph-topics` heeft nu een afzonderlijke invoercontrole met
+`run --dry-run`. Classificatie en Explorer-integratie worden in volgende stappen
+aangesloten. Zie [aanpassing 1: invoercontrole](docs/changes/001-abstract-input.md)
+voor installatie, voorbeelden, gewijzigde bestanden, tests en beperkingen.
+De beschrijving hieronder betreft de oorspronkelijke prototypes.
+
+
 This project classifies research abstracts into standardized **OpenAlex Topics**, using text embeddings and optionally a local **LLM** (Large Language Model) for topic enrichment.
 
 It was developed as part of Utrecht University's Ricgraph infrastructure and can run fully offline once data and models are downloaded.

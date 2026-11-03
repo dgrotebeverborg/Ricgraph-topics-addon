@@ -1,0 +1,4 @@
+{
+  "source": "openalex",
+  "files": ["../tests/fixtures/abstracts.csv"]
+}
