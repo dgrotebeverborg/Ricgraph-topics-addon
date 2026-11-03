@@ -59,12 +59,15 @@ organisaties, topics, affiliaties en SciGraph-data moeten wel behouden blijven.
 - Ollama lokaal. `qwen3.8:latest` is de eerste kandidaat, Nemotron is de
   vergelijking. Modelkeuze is voorlopig tot de inhoudelijke proef. De echte
   modeldigest, promptversie, topiccatalogus en embeddingmodel horen bij elke run.
-- Embeddings zoeken eerst kandidaten in de officiële OpenAlex-topiccatalogus.
-  Het LLM selecteert uitsluitend topic-ID's uit die kandidaten, met de optie
-  geen passend topic te kiezen. Eerste experimentele instelling: 20 kandidaten,
-  maximaal 5 gekozen topics. Geen automatische terugval die als geslaagde
-  LLM-classificatie wordt opgeslagen. De oude gewogen scores zijn geen bewijs
-  voor betrouwbaarheid en worden niet ongekalibreerd overgenomen.
+- **Gebruikerscorrectie 3 november 2026:** de oorspronkelijke drie routes zijn
+  het uitgangspunt: top vijf op het hele abstract, opgetelde top-vijf-scores per
+  zin (daarna opnieuw top vijf), en zelfstandig gegenereerde LLM-termen die naar
+  OpenAlex worden gematcht. Gewichten 0,8 / 0,6 / 1,0; maximaal tien eindtopics.
+  Top-1-matches van LLM-termen tellen mee, top drie blijven inspecteerbaar.
+  Afronding op twee decimalen vóór combinatie blijft behouden. De eerdere
+  abstract-kandidaten/LLM-selectie is alleen een expliciete vergelijkingsvariant.
+  Zie `docs/changes/003-original-classification.md` voor onderbouwde verschillen.
+  Geen stilzwijgende LLM-fallback; geen claim dat scores kansen zijn.
 - Eerste versie ondersteunt Neo4j; Memgraph-compatibiliteit wordt niet beloofd.
 - Een lokale SQLite-classificatiecache bewaart gevalideerde modelresultaten op
   `(DOI, abstract-hash, pipeline-fingerprint)`, buiten de graph. Na een harvest
@@ -98,9 +101,11 @@ organisaties, topics, affiliaties en SciGraph-data moeten wel behouden blijven.
    eerst de exacte fingerprint in de lokale classificatiecache en koppel die
    opnieuw. Alleen een cachemiss vereist een nieuwe classificatie.
    `--reprocess` maakt een expliciete herverwerking met overslaan van de cache mogelijk.
-5. Valideer modeluitvoer: uitsluitend bekende kandidaat-ID's, geen dubbelen,
-   maximaal het ingestelde aantal. Een lege selectie is een geldig resultaat;
-   een netwerkfout, timeout of ongeldige JSON is een fout, geen lege selectie.
+5. Valideer LLM-uitvoer als een lijst van maximaal tien niet-lege onderzoekstermen;
+   voeg identieke termen hoofdletterongevoelig samen en match ze via embeddings
+   naar officiële OpenAlex-IDs. Een lege termenlijst is geldig en levert nul
+   LLM-bijdrage; abstract- en zinsbijdragen blijven bestaan. Een netwerkfout,
+   timeout of ongeldige JSON is een fout en leidt niet tot een stilzwijgende fallback.
 6. Vereis dat de DOI-node uit de harvest al bestaat. Ontbrekende DOI's krijgen
    een foutstatus; de add-on maakt geen nieuwe publicaties uit eigen beweging.
 7. Bewaar een gevalideerde classificatie in de lokale cache; dat is nog geen

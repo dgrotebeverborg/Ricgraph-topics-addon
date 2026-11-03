@@ -6,9 +6,17 @@ import sys
 import pytest
 
 
-@pytest.mark.parametrize("reply,status", [('{"topic_ids":[]}', 0), ("invalid JSON", 1)])
+@pytest.mark.parametrize(
+    "reply,status,method",
+    [
+        ('{"topics":[]}', 0, "original-fusion"),
+        ("invalid JSON", 1, "original-fusion"),
+        ('{"topic_ids":[]}', 0, "candidate-llm"),
+        ("invalid JSON", 1, "candidate-llm"),
+    ],
+)
 def test_evaluation_retains_success_or_error_without_exposing_abstract(
-    tmp_path, server, reply, status
+    tmp_path, server, reply, status, method
 ):
     url, state = server
     state["reply"] = reply
@@ -40,6 +48,7 @@ def test_evaluation_retains_success_or_error_without_exposing_abstract(
             "local:latest",
             "--base-url",
             url,
+            *(["--method", method] if method != "original-fusion" else []),
         ],
         cwd=tmp_path,
         env=dict(os.environ, PYTHONPATH=str(root / "src")),
@@ -49,6 +58,7 @@ def test_evaluation_retains_success_or_error_without_exposing_abstract(
     assert result.returncode == status, result.stderr
     report = json.loads((tmp_path / "report.json").read_text())
     assert report["status"] == "human_review_pending"
+    assert report["method"] == method
     row = report["models"][0]["results"][0]
     assert row["status"] == ("ok" if status == 0 else "error")
     assert row["human_relevance"] is None

@@ -12,6 +12,7 @@ import time
 
 from ricgraph_topics.catalog import load_catalog
 from ricgraph_topics.classifier import Classifier, ClassificationError
+from ricgraph_topics.candidate_classifier import CandidateClassifier
 from ricgraph_topics.embeddings import CandidateIndex, EmbeddingError
 from ricgraph_topics.inputs import read_manifest
 from ricgraph_topics.ollama import OllamaEmbedder, OllamaModel, OllamaError
@@ -26,6 +27,11 @@ def main(argv=None):
     parser.add_argument("--models", nargs="+", required=True)
     parser.add_argument("--embedding-model", default="nomic-embed-text:latest")
     parser.add_argument("--base-url", default="http://127.0.0.1:11434")
+    parser.add_argument(
+        "--method",
+        choices=["original-fusion", "candidate-llm"],
+        default="original-fusion",
+    )
     args = parser.parse_args(argv)
     batch = read_manifest(args.input)
     if not batch.records:
@@ -35,6 +41,7 @@ def main(argv=None):
     index = CandidateIndex(topics, embedder, args.cache)
     report = {
         "status": "human_review_pending",
+        "method": args.method,
         "catalog_topics": len(topics),
         "index_identity": index.identity,
         "embedding": embedder.identity,
@@ -53,7 +60,10 @@ def main(argv=None):
     failed = False
     for name in args.models:
         model = OllamaModel(name, base_url=args.base_url)
-        classifier = Classifier(index, model)
+        factory = (
+            Classifier if args.method == "original-fusion" else CandidateClassifier
+        )
+        classifier = factory(index, model)
         run = {
             "name": name,
             "digest": model.digest,

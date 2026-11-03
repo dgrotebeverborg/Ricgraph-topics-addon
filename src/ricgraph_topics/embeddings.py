@@ -1,6 +1,6 @@
 """Content-addressed candidate cache and cosine ranking; scores are not probabilities."""
 
-from dataclasses import asdict
+from dataclasses import asdict, dataclass
 import json
 import math
 import os
@@ -12,6 +12,12 @@ from .catalog import fingerprint
 
 class EmbeddingError(ValueError):
     pass
+
+
+@dataclass(frozen=True)
+class TopicScore:
+    topic_id: str
+    score: float
 
 
 def normalize(vectors, count, dimension=None):
@@ -97,7 +103,7 @@ class CandidateIndex:
                 if temporary is not None:
                     temporary.unlink(missing_ok=True)
 
-    def candidates(self, abstract, limit=20):
+    def ranked(self, abstract, limit=5):
         if type(limit) is not int or limit < 1:
             raise EmbeddingError("Invalid candidate limit")
         self.embedder.verify()
@@ -108,4 +114,13 @@ class CandidateIndex:
             range(len(self.topics)),
             key=lambda i: (-sum(a * b for a, b in zip(query, self.vectors[i])), i),
         )
-        return tuple(self.topics[i] for i in ranked[:limit])
+        return tuple(
+            TopicScore(
+                self.topics[i].id, sum(a * b for a, b in zip(query, self.vectors[i]))
+            )
+            for i in ranked[:limit]
+        )
+
+    def candidates(self, abstract, limit=20):
+        by_id = {topic.id: topic for topic in self.topics}
+        return tuple(by_id[item.topic_id] for item in self.ranked(abstract, limit))

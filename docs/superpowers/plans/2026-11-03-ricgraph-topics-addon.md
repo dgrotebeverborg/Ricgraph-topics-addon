@@ -128,6 +128,22 @@ nieuwe SentenceTransformer-download; daadwerkelijke digest en prefixes zitten
 in de cache-identiteit. Modelkeuze blijft voorlopig; taak 3 heeft nog het
 bovenstaande menselijke controlepunt open.
 
+#### Gebruikerscorrectie: oorspronkelijke methode herstellen (aanpassing 3)
+
+De gebruiker heeft de vereenvoudiging van de oorspronkelijke methode afgewezen.
+De standaard is nu de oorspronkelijke abstract-/zins-/LLM-fusie met gewichten
+0,8/0,6/1,0 en maximaal tien eindtopics. De kandidaatselectiemethode van hierboven
+blijft uitsluitend beschikbaar voor vergelijking; de eerdere afvinkpunten
+beschrijven de historische uitvoering van aanpassing 2.
+
+- [x] Oorspronkelijke functies en afkap-/afrondingsregels onderzocht.
+- [x] Drie routes hersteld met bewijs per topic en zonder stilzwijgende fallback.
+- [x] Regressietests inclusief vergelijking met de echte oude samenvoegfunctie.
+- [x] Proef op dezelfde twintig abstracts afgerond en verslag gecontroleerd: beide modellen 20/20, 99 tests geslaagd en 2 overgeslagen. Nieuwe beoordeling in `.runtime/classification/review-fusion.md`.
+- [ ] Menselijke relevantiebeoordeling; geen model- of kwaliteitswinnaar veronderstellen.
+
+Zie [aanpassing 3](../../changes/003-original-classification.md).
+
 ### Task 4: Atomaire graphadapter
 
 **Files:** `src/ricgraph_topics/{graph,identity}.py`, `tests/test_graph.py`,

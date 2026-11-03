@@ -8,7 +8,10 @@ en Explorer-integratie volgen nog. Per wijziging zijn bestanden, gedrag en tests
 
 - [Aanpassing 1: invoercontrole](docs/changes/001-abstract-input.md).
 - [Aanpassing 2: lokale classificatie](docs/changes/002-local-classification.md),
-  inclusief de Qwen/Nemotron-proef; menselijke kwaliteitsbeoordeling staat nog open.
+  inclusief de eerdere Qwen/Nemotron-proef.
+- [Aanpassing 3: oorspronkelijke classificatie herstellen](docs/changes/003-original-classification.md).
+  Dit is nu de standaard: abstract + zinnen + LLM-termen, met gewogen samenvoeging.
+  Menselijke kwaliteitsbeoordeling staat nog open.
 
 De beschrijving hieronder betreft de oorspronkelijke prototypes.
 

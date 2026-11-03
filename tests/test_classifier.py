@@ -31,7 +31,7 @@ class Model:
 def build(tmp_path, result=None, **kw):
     from ricgraph_topics.catalog import Topic
     from ricgraph_topics.embeddings import CandidateIndex
-    from ricgraph_topics.classifier import Classifier
+    from ricgraph_topics.candidate_classifier import CandidateClassifier as Classifier
 
     topics = (
         Topic("https://openalex.org/T1", "Water", "water research"),
