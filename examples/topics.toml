@@ -3,3 +3,12 @@
 [paths]
 cache_path = "../.runtime/topics-cache/classifications.sqlite3"
 ricgraph_ini = "../.runtime/venv35/ricgraph.ini"
+
+# Supply these local files/models before running without --dry-run.
+[classification]
+catalog_path = "../.runtime/classification/topics.jsonl"
+embeddings_path = "../.runtime/topics-cache/topic-embeddings.json"
+model = "qwen3.8:latest"
+embedding_model = "nomic-embed-text:latest"
+base_url = "http://127.0.0.1:11434"
+method = "original-fusion"

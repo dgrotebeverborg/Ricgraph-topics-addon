@@ -1,4 +1,5 @@
-"""Command-line entry point; this first stage only validates local input."""
+"""Validate or process an explicit OpenAlex harvest manifest."""
+
 import argparse
 from dataclasses import asdict
 import json
@@ -6,34 +7,87 @@ from pathlib import Path
 
 from .config import ConfigError, load_settings
 from .inputs import InputError, read_manifest
+from .pipeline import RunReport
 
 
 def main(argv=None) -> int:
-    parser = argparse.ArgumentParser(description='Validate input for the Ricgraph topics add-on.')
-    commands = parser.add_subparsers(dest='command', required=True)
-    run = commands.add_parser('run', help='Validate an explicit OpenAlex harvest manifest')
-    run.add_argument('--config', type=Path, required=True)
-    run.add_argument('--input', type=Path, required=True, help='JSON manifest with source and files')
-    run.add_argument('--dry-run', action='store_true', help='Validate only; no model or database calls')
+    parser = argparse.ArgumentParser(
+        description="Incremental topic classification and Ricgraph storage."
+    )
+    commands = parser.add_subparsers(dest="command", required=True)
+    run = commands.add_parser(
+        "run", help="Process an explicit OpenAlex harvest manifest"
+    )
+    run.add_argument("--config", type=Path, required=True)
+    run.add_argument(
+        "--input", type=Path, required=True, help="JSON manifest with source and files"
+    )
+    run.add_argument(
+        "--dry-run",
+        action="store_true",
+        help="Validate only; no model or database calls",
+    )
+    run.add_argument(
+        "--reprocess",
+        action="store_true",
+        help="Classify again without reusing prior results",
+    )
     args = parser.parse_args(argv)
-    if not args.dry_run:
-        parser.error('Classification is not implemented yet; use --dry-run to validate input.')
     try:
-        load_settings(args.config)
+        settings = load_settings(args.config)
         batch = read_manifest(args.input)
     except (ConfigError, InputError) as exc:
         parser.error(str(exc))
+    if not args.dry_run:
+        if not batch.records:
+            print(
+                json.dumps(
+                    dict(
+                        asdict(RunReport()),
+                        status="empty_batch",
+                        skipped=len(batch.issues),
+                    ),
+                    indent=2,
+                )
+            )
+            return 0
+        if settings.catalog_path is None:
+            parser.error("Configure [classification].catalog_path or use --dry-run")
+        from .runtime import execute
+
+        try:
+            manifest_data = json.loads(args.input.read_text())
+            protected = [
+                args.input,
+                *[
+                    (args.input.resolve().parent / p).resolve()
+                    for p in manifest_data["files"]
+                ],
+            ]
+            report = execute(
+                batch.records, settings, args.reprocess, protected_paths=protected
+            )
+        except (ValueError, RuntimeError, OSError) as exc:
+            parser.error(str(exc))
+        payload = asdict(report)
+        payload.update(
+            status="complete" if report.failed == 0 else "partial_failure",
+            skipped=len(batch.issues),
+            duplicates=batch.duplicates,
+        )
+        print(json.dumps(payload, indent=2))
+        return 1 if report.failed else 0
     report = {
-        'status': 'validation_only',
-        'rows_read': batch.rows_read,
-        'accepted': len(batch.records),
-        'duplicates': batch.duplicates,
-        'skipped': len(batch.issues),
-        'issues': [dict(asdict(issue), path=str(issue.path)) for issue in batch.issues],
+        "status": "validation_only",
+        "rows_read": batch.rows_read,
+        "accepted": len(batch.records),
+        "duplicates": batch.duplicates,
+        "skipped": len(batch.issues),
+        "issues": [dict(asdict(issue), path=str(issue.path)) for issue in batch.issues],
     }
     print(json.dumps(report, ensure_ascii=False, indent=2))
     return 0
 
 
-if __name__ == '__main__':
+if __name__ == "__main__":
     raise SystemExit(main())

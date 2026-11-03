@@ -90,3 +90,28 @@ def test_bad_embedding_shape_and_nonfinite_values_are_rejected(tmp_path):
         CandidateIndex(
             (Topic("https://openalex.org/T1", "X", "Y"),), Bad(), tmp_path / "cache"
         )
+
+
+def test_lazy_index_does_not_embed_until_ranking_is_needed(tmp_path):
+    from ricgraph_topics.catalog import Topic
+    from ricgraph_topics.embeddings import CandidateIndex
+
+    class Embed:
+        identity = "model-digest"
+
+        def verify(self):
+            pass
+
+        def embed(self, texts):
+            raise RuntimeError("actual inference requested")
+
+    path = tmp_path / "missing.json"
+    index = CandidateIndex(
+        (Topic("https://openalex.org/T1", "Water", "Research"),),
+        Embed(),
+        path,
+        lazy=True,
+    )
+    assert index.identity and not path.exists()
+    with pytest.raises(RuntimeError, match="inference"):
+        index.ranked("water")

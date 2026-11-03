@@ -43,7 +43,7 @@ def normalize(vectors, count, dimension=None):
 
 
 class CandidateIndex:
-    def __init__(self, topics, embedder, cache_path, batch_size=32):
+    def __init__(self, topics, embedder, cache_path, batch_size=32, lazy=False):
         if not topics or len({t.id for t in topics}) != len(topics):
             raise EmbeddingError("Empty or duplicate catalog")
         if type(batch_size) is not int or batch_size < 1:
@@ -61,9 +61,20 @@ class CandidateIndex:
                 "query_prefix": self.query_prefix,
             }
         )
-        path = Path(cache_path)
-        embedder.verify()
+        self._cache_path = Path(cache_path)
+        self._batch_size = batch_size
         self.vectors = None
+        if not lazy:
+            self._load_vectors()
+
+    def _load_vectors(self):
+        if self.vectors is not None:
+            return
+        path = self._cache_path
+        batch_size = self._batch_size
+        topics = self.topics
+        embedder = self.embedder
+        embedder.verify()
         try:
             data = json.loads(path.read_text())
             if data.get("identity") == self.identity and data.get(
@@ -106,6 +117,7 @@ class CandidateIndex:
     def ranked(self, abstract, limit=5):
         if type(limit) is not int or limit < 1:
             raise EmbeddingError("Invalid candidate limit")
+        self._load_vectors()
         self.embedder.verify()
         query = normalize(
             self.embedder.embed([self.query_prefix + abstract]), 1, len(self.vectors[0])

@@ -41,6 +41,7 @@ class OllamaModel:
             raise OllamaError("Invalid timeout or retry limit")
         if not isinstance(name, str) or not name.strip() or name.endswith(":cloud"):
             raise OllamaError("A local model name is required")
+        self.chat_calls = 0
         self.name = name
         self.base_url = base_url.rstrip("/")
         self.timeout = timeout
@@ -98,6 +99,7 @@ class OllamaModel:
 
     def chat(self, messages, schema, options):
         self.verify()
+        self.chat_calls += 1
         response = self._request(
             "/api/chat",
             {
