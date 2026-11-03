@@ -31,3 +31,11 @@ vergeleken met de oorspronkelijke database. Testfixtures worden opgeruimd.
 
 De tests zijn opt-in via `RICGRAPH_TEST_MIGRATION_DB=1`. De draaiende database op
 7687 is niet gewijzigd; deze verificatie gebruikte alleen de testinstance op 7695.
+
+## Aanvullende controle tijdens ketenintegratie
+
+Een extra regressietest verwijdert de DOI vanuit een gelijktijdige harvest tussen
+het lezen en opslaan. De adapter controleert nu ook het aantal daadwerkelijk
+opgeslagen DOI-statussen. Een verdwenen DOI geeft een fout en rollback, nooit een
+onterechte succesmelding of achtergebleven nieuwe topicnodes. Zeven graphadaptertests
+slagen, inclusief dit scenario. De gedeelde testfixture staat nu in `conftest.py`.

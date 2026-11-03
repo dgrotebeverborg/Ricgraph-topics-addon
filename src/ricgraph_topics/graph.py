@@ -187,8 +187,8 @@ class GraphStore:
                     id=ident,
                     owner=OWNER,
                 ).consume()
-            tx.run(
-                "MATCH(d:RicgraphNode {_key:$key}) SET d._rt_fingerprint=$fp,d._rt_topic_ids=$ids,d._rt_revision=$revision,d._rt_method=$method,d._rt_model_digest=$digest,d._rt_processed_at=$time",
+            saved = tx.run(
+                "MATCH(d:RicgraphNode {_key:$key}) SET d._rt_fingerprint=$fp,d._rt_topic_ids=$ids,d._rt_revision=$revision,d._rt_method=$method,d._rt_model_digest=$digest,d._rt_processed_at=$time RETURN count(d) AS saved",
                 key=key,
                 fp=result.fingerprint,
                 ids=list(ids),
@@ -196,7 +196,11 @@ class GraphStore:
                 method=result.method,
                 digest=result.model_digest,
                 time=datetime.now(timezone.utc).isoformat(),
-            ).consume()
+            ).single()["saved"]
+            if saved == 0:
+                raise MissingPublication("DOI disappeared during transaction")
+            if saved != 1:
+                raise GraphError("DOI became ambiguous during transaction")
 
         with self.driver.session(database=self.database) as session:
             session.execute_write(write)

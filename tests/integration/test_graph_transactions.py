@@ -1,54 +1,4 @@
-import json
-from pathlib import Path
-import uuid
 import pytest
-
-
-@pytest.fixture
-def store():
-    import os
-
-    if os.environ.get("RICGRAPH_TEST_MIGRATION_DB") != "1":
-        pytest.skip("Disposable database opt-in required")
-    from neo4j import GraphDatabase
-    from ricgraph_topics.graph import GraphStore
-    from ricgraph_topics.catalog import Topic
-
-    root = Path(__file__).resolve().parents[2]
-    conf = json.loads((root / ".runtime/test-db.json").read_text())
-    assert conf["uri"] == "bolt://127.0.0.1:7695"
-    with GraphDatabase.driver(
-        conf["uri"], auth=(conf["user"], conf["password"])
-    ) as driver:
-        actual = driver.execute_query("CALL db.info()", database_="neo4j")[0][0]["id"]
-        source = json.loads((root / ".runtime/backup-31/manifest.json").read_text())[
-            "database"
-        ][0]["id"]
-        assert actual != source
-        token = uuid.uuid4().hex
-        topics = [
-            Topic("https://openalex.org/T999999991", "First <topic>", "test"),
-            Topic("https://openalex.org/T999999992", "Second", "test"),
-        ]
-        graph = GraphStore(driver, topics)
-        graph.ensure_schema()
-        doi = "10.9999/test-" + token
-        driver.execute_query(
-            "CREATE(n:RicgraphNode {_key:$key,name:'DOI',value:$doi,category:'journal article',comment:'Test publication'})",
-            key=doi + "|doi",
-            doi=doi,
-            database_="neo4j",
-        )
-        yield graph, doi
-        driver.execute_query(
-            "MATCH(n:RicgraphNode) WHERE n._key IN $keys DETACH DELETE n",
-            keys=[
-                doi + "|doi",
-                "t999999991|openalex_topic",
-                "t999999992|openalex_topic",
-            ],
-            database_="neo4j",
-        )
 
 
 def result(ids=("https://openalex.org/T999999991",), fp="first"):
@@ -168,3 +118,30 @@ def test_transaction_failure_after_deleting_edges_restores_old_state(store):
             record(doi), result(("https://openalex.org/T999999992",), "new"), old
         )
     assert graph.get_state(doi) == old
+
+
+def test_publication_removed_mid_transaction_cannot_be_reported_as_saved(
+    store, monkeypatch
+):
+    from ricgraph_topics.graph import MissingPublication
+
+    graph, doi = store
+    original = graph._publication
+
+    def concurrent_harvest(tx, value):
+        props = original(tx, value)
+        graph.query(
+            "MATCH(d:RicgraphNode {_key:$key}) DETACH DELETE d", key=doi + "|doi"
+        )
+        return props
+
+    monkeypatch.setattr(graph, "_publication", concurrent_harvest)
+    with pytest.raises(MissingPublication):
+        graph.replace_topics(record(doi), result(), None)
+    assert (
+        graph.query(
+            "MATCH(t:RicgraphTopicsTopic {_rt_topic_id:$id}) RETURN count(t) AS count",
+            id="https://openalex.org/T999999991",
+        )[0]["count"]
+        == 0
+    )
