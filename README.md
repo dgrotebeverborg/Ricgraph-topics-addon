@@ -2,10 +2,14 @@
 
 ## Nieuwe add-on in ontwikkeling
 
-De nieuwe package `ricgraph-topics` heeft nu een afzonderlijke invoercontrole met
-`run --dry-run`. Classificatie en Explorer-integratie worden in volgende stappen
-aangesloten. Zie [aanpassing 1: invoercontrole](docs/changes/001-abstract-input.md)
-voor installatie, voorbeelden, gewijzigde bestanden, tests en beperkingen.
+De nieuwe package `ricgraph-topics` heeft een invoercontrole met `run --dry-run`
+en een lokale classifier met een afzonderlijke evaluatieopdracht. Graphkoppeling
+en Explorer-integratie volgen nog. Per wijziging zijn bestanden, gedrag en tests vastgelegd:
+
+- [Aanpassing 1: invoercontrole](docs/changes/001-abstract-input.md).
+- [Aanpassing 2: lokale classificatie](docs/changes/002-local-classification.md),
+  inclusief de Qwen/Nemotron-proef; menselijke kwaliteitsbeoordeling staat nog open.
+
 De beschrijving hieronder betreft de oorspronkelijke prototypes.
 
 

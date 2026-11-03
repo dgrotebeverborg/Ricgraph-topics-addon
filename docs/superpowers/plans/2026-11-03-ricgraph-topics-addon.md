@@ -111,13 +111,22 @@ Uitgevoerd als **aanpassing 1**, beschreven in
 `Classification(topic_ids: tuple[str, ...], model_digest: str, fingerprint: str)`;
 `Classifier.classify(record: AbstractRecord) -> Classification`.
 
-- [ ] Schrijf falende tests voor cataloguscache-invalidatie bij model/inhoud/volgorde, onbekende gekozen ID, dubbele ID, te veel topics, lege geldige selectie, timeout, HTTP-fout en ongeldige JSON.
-- [ ] Run `python -m pytest tests/test_catalog.py tests/test_ollama.py tests/test_classifier.py -q`; verwacht falen op ontbrekende componenten.
-- [ ] Implementeer catalogus/caching met SHA-256-manifest inclusief modelidentiteit en geordende topics. Controleer cache uit oude repo; herbouw bij onbekende provenance.
-- [ ] Implementeer Ollama-client met timeout, begrensde retries voor tijdelijke fouten, JSON-schema en modeldigest uit `/api/tags`/`/api/show`; pin digest per run en detecteer wijziging.
-- [ ] Implementeer top-20 kandidaatselectie en maximaal 5 ID's uit kandidaatset; abstract expliciet als data behandelen, instructies daarin niet opvolgen. Geen claims dat scores kansen zijn.
-- [ ] Run contracttests en een echte lokale proef. Vergelijk Qwen en Nemotron op dezelfde 20 gevarieerde abstracts en registreer latency, schemafouten, topicdekking en menselijke relevantiebeoordeling.
-- [ ] Leg voorlopige modelkeuze en onbeoordeelde kwaliteit expliciet vast; geen onterecht automatisch kwaliteitskeurmerk.
+- [x] Schrijf falende tests voor cataloguscache-invalidatie bij model/inhoud/volgorde, onbekende gekozen ID, dubbele ID, te veel topics, lege geldige selectie, timeout, HTTP-fout en ongeldige JSON.
+- [x] Run `python -m pytest tests/test_catalog.py tests/test_ollama.py tests/test_classifier.py -q`; verwacht falen op ontbrekende componenten.
+- [x] Implementeer catalogus/caching met SHA-256-manifest inclusief modelidentiteit en geordende topics. Controleer cache uit oude repo; herbouw bij onbekende provenance.
+- [x] Implementeer Ollama-client met timeout, begrensde retries voor tijdelijke fouten, JSON-schema en modeldigest uit `/api/tags`/`/api/show`; pin digest per run en detecteer wijziging.
+- [x] Implementeer top-20 kandidaatselectie en maximaal 5 ID's uit kandidaatset; abstract expliciet als data behandelen, instructies daarin niet opvolgen. Geen claims dat scores kansen zijn.
+- [x] Run contracttests en een echte lokale proef. Vergelijk Qwen en Nemotron op dezelfde 20 gevarieerde abstracts en registreer latency, schemafouten en topicdekking.
+- [ ] Laat de menselijke relevantiebeoordeling invullen; gevraagd via de vergelijking in `.runtime/classification/review.md`. Geen kwaliteitsclaim zolang deze ontbreekt.
+- [x] Leg voorlopige modelkeuze en onbeoordeelde kwaliteit expliciet vast; geen onterecht automatisch kwaliteitskeurmerk.
+
+Technische wijziging uitgevoerd als **aanpassing 2**, beschreven in
+[het wijzigingsverslag](../../changes/002-local-classification.md).
+81 tests geslaagd, 2 overgeslagen; beide modellen 20/20 technisch geslaagd.
+Ruling: reeds geïnstalleerde Ollama/Nomic-embeddings gebruikt in plaats van een
+nieuwe SentenceTransformer-download; daadwerkelijke digest en prefixes zitten
+in de cache-identiteit. Modelkeuze blijft voorlopig; taak 3 heeft nog het
+bovenstaande menselijke controlepunt open.
 
 ### Task 4: Atomaire graphadapter
 
