@@ -35,8 +35,9 @@ def main(argv=None) -> int:
     )
     args = parser.parse_args(argv)
     logging.basicConfig(
-        level=logging.INFO, format="%(asctime)s %(levelname)s %(message)s"
+        level=logging.WARNING, format="%(asctime)s %(levelname)s %(message)s"
     )
+    logging.getLogger("ricgraph_topics").setLevel(logging.INFO)
     try:
         settings = load_settings(args.config)
         batch = read_manifest(args.input)
@@ -68,7 +69,7 @@ def main(argv=None) -> int:
                     for p in manifest_data["files"]
                 ],
             ]
-            logging.getLogger(__name__).info(
+            logging.getLogger("ricgraph_topics.cli").info(
                 "Start topicsrun: %d publicaties; modellen en database voorbereiden",
                 len(batch.records),
             )

@@ -26,3 +26,14 @@ door de bestaande writer-lock. Het oorspronkelijke proces is niet onderbroken.
 Voor die lopende run is een afzonderlijk, alleen lezend voortgangslog gemaakt:
 `.runtime/practice-100/progress-20261104.log`. Dat telt opgeslagen DOI-statussen;
 het vervangt niet het eindrapport van de oorspronkelijke run.
+
+## Controle met een tweede batch van 100 publicaties
+
+Een nieuwe selectie bevat 100 bestaande testpublicaties zonder overlap met de
+vorige batch. De echte run liet zien dat INFO-meldingen van de Neo4j-driver de
+voortgang overspoelden. De CLI zet daarom alleen de `ricgraph_topics`-logger op
+INFO; andere libraries houden WARNING en ERROR zichtbaar. Het JSON-eindrapport
+blijft gescheiden. Negen pipeline-/CLI-tests slagen ook met deze aanpassing.
+De eigen proefrun is onderbroken en hervat om de instelling te activeren;
+reeds opgeslagen resultaten worden overgeslagen. De oorspronkelijke log blijft
+bewaard als `initial-progress.log` onder `.runtime/practice-100-logging/`.
