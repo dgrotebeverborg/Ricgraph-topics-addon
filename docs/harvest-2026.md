@@ -22,11 +22,11 @@ geharvest. Pure READ API-toegang is vooraf gecontroleerd (HTTP200).
 De eerste OpenAlex-poging liep vast op HTTP401 bij cursorpaginering zonder API-key.
 Na het invullen van de sleutel door de gebruiker zijn pagina 1 én pagina 2 opnieuw
 gecontroleerd (beide HTTP200). Vervolgens zijn alle 8.785 OpenAlex-records opgehaald.
-De database-import is hervat; de eerdere foutreceipt blijft bewaard als
+De database-import is afgerond met exitcode 0; de eerdere foutreceipt blijft bewaard als
 `openalex/receipt-before-key.json`. De API-sleutel wordt uit de nieuwe logregels
 verwijderd voordat ze naar `openalex/harvest.log` worden geschreven.
 
-## Stand na toevoegen van de API-sleutel
+## Eindstatus na toevoegen van de API-sleutel
 
 Pure heeft 6.684 records opgehaald. De abstractexport bevat 5.018 regels:
 4.774 DOI-regels en 244 Pure-ID-regels. De add-on accepteert na validatie 4.765
@@ -35,9 +35,11 @@ conflicterende DOI (twee rijen), `10.1093/jncimonographs/lgag003`.
 De 251 overgeslagen regels bestaan uit 244 Pure-ID-records zonder DOI, vier lege
 abstracts na HTML-normalisatie, twee conflicterende rijen en één ongeldige DOI.
 De volledige Pure research-outputimport is afgerond met exitcode 0, inclusief
-de normale auteur-/organisatiekoppelingen van deze parser. De OpenAlex-download
-is compleet en de import in Ricgraph loopt nog. Een volledig geslaagde
-OpenAlex-import wordt pas na de eindreceipt en controle van de DOI-targets geclaimd.
+de normale auteur-/organisatiekoppelingen van deze parser. Ook OpenAlex is volledig
+geïmporteerd: exitcode 0 om 11:25 op 4 november 2026. De eindcontrole geeft
+`ready_for_topics`: alle 9.131 geselecteerde DOI’s bestaan precies eenmaal in de
+database; er zijn geen ontbrekende of ambigue targets. De cache-/broncontroles
+na de harvest slagen met nul LLM-aanroepen.
 
 ## Gecombineerde abstractinvoer
 
@@ -85,10 +87,10 @@ controle gaf `source_protected=1`, `unchanged=1` en nul LLM-aanroepen. Beide
 opgeslagen bronnen en topicrelaties zijn rechtstreeks in de graph geverifieerd.
 
 De gezamenlijke invoer staat in `.runtime/harvest-2026/manifest.json` en de
-configuratie wijst naar de gewone lokale database. Wacht op afronding van de
-OpenAlex-import voordat je de volledige topicsrun start.
+configuratie wijst naar de gewone lokale database. Beide imports en de eindcontrole
+zijn afgerond; deze invoer is klaar voor een topicsrun.
 
-Na beide geslaagde harvests, vanuit de repository:
+Startcommando voor de gezamenlijke invoer, vanuit de repository:
 
 ```bash
 .runtime/addon-venv/bin/python -u -m ricgraph_topics.cli run \
@@ -105,7 +107,7 @@ testdatabase; de Explorer-hook op de gewone 3030 is hiermee niet uitgerold.
 
 ## Automatische eindcontrole
 
-De OpenAlex-import loopt als afzonderlijk proces door. Daarna voert
+Na de OpenAlex-import voerde
 `.runtime/harvest-2026/verify_after_harvest.py` automatisch de controle uit op
 alle 9.131 DOI-targets, bronprovenance, aanwezige topicrelaties en cachehergebruik
 zonder nieuwe modelaanroepen. De actuele status staat in
@@ -117,5 +119,6 @@ zonder nieuwe modelaanroepen. De actuele status staat in
 - `needs_target_review`: ontbrekende of ambigue DOI-targets moeten bekeken worden.
 - `verification_failed`: controle niet geslaagd; details in het rapport/log.
 
-De automatische eindcontrole start geen volledige topicsclassificatie. Tot het
-rapport `ready_for_topics` meldt is de volledige keten nog niet afgerond.
+De eindcontrole is op 4 november 2026 om 11:25 afgerond met `ready_for_topics`.
+Zij heeft geen volledige topicsclassificatie gestart. De onderstaande nieuwe
+beoordelingsrun van 100 artikelen is een afzonderlijke evaluatie.
