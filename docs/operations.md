@@ -85,8 +85,9 @@ op. Gebruik geen shelloperatoren in de argumentenlijst.
 Elke run bewaart `harvest.log`, `topics.log`, `manifest.json` en `run-report.json`.
 Bij een mislukte harvest worden topics niet gestart. Bij een geslaagde harvest en
 mislukte topicsrun kan alleen de topics-CLI worden herhaald met dat runmanifest.
-De wrapper is met lokale harvestvormige commands getest, nog niet met een volledige
-externe harvest in productie.
+De wrapper is met lokale harvestvormige commands getest. De afzonderlijke lokale
+2026-harvest en validatie met echte Pure-abstracts staan in [harvest-2026.md](harvest-2026.md);
+de OpenAlex-cursorpaginering vereist een geldige API-sleutel.
 
 ## Explorer
 
