@@ -29,8 +29,9 @@ Per DOI staan de bronlinks en het oorspronkelijke geharveste abstract in
 `.runtime/review-100-20261104/review.md`. Dit is de nieuwe beoordelingsset; de
 oude twintig-artikelenvergelijking blijft bewaard als eerdere modelproef.
 
-De oorspronkelijke CSV-waarde is letterlijk behouden, met daarnaast een
-leesweergave waarin alleen HTML en overtollige witruimte zijn verwijderd.
+De leesweergave bevat het abstract met alleen HTML en overtollige witruimte
+verwijderd. De afzonderlijke letterlijke bronblokken zijn op vervolgverzoek uit
+het Markdown-bestand verwijderd; de oorspronkelijke waarden blijven lokaal bewaard.
 Alle menselijke oordelen blijven open. Zie [aanpassing 10](changes/010-review-100.md)
 voor selectie, methode en reproduceerbaarheid.
 
