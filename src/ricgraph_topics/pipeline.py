@@ -2,8 +2,12 @@
 
 from dataclasses import asdict, dataclass, field
 import time
+import logging
 from .catalog import fingerprint
 from .graph import StaleState
+
+
+logger = logging.getLogger(__name__)
 
 
 @dataclass
@@ -26,6 +30,7 @@ def run_pipeline(records, classifier, store, cache, reprocess=False):
     report = RunReport(pipeline_identity=classifier.pipeline_fingerprint)
     for record in records:
         report.read += 1
+        logger.info("[%d/%d] Start DOI %s", report.read, len(records), record.doi)
         try:
             state = store.get_state(record.doi)
             expected = fingerprint(
@@ -38,11 +43,14 @@ def run_pipeline(records, classifier, store, cache, reprocess=False):
                 and state.materialized
             ):
                 report.unchanged += 1
+                logger.info("Ongewijzigd: %s", record.doi)
                 continue
             result = None if reprocess else cache.get(record.doi, expected)
             if result is not None:
                 report.cache_hits += 1
+                logger.info("Classificatie uit cache: %s", record.doi)
             else:
+                logger.info("Classificeren: %s", record.doi)
                 before = getattr(classifier.model, "chat_calls", 0)
                 report.classification_calls += 1
                 try:
@@ -56,8 +64,10 @@ def run_pipeline(records, classifier, store, cache, reprocess=False):
                 cache.put(record.doi, result)
             store.replace_topics(record, result, state)
             report.succeeded += 1
+            logger.info("Opgeslagen: %s (%d topics)", record.doi, len(result.topic_ids))
         except Exception as exc:
             report.failed += 1
+            logger.error("Mislukt: %s (%s)", record.doi, type(exc).__name__)
             if isinstance(exc, StaleState):
                 report.conflicts += 1
             # Do not serialize arbitrary remote errors or input texts into normal reports.

@@ -3,6 +3,7 @@
 import argparse
 from dataclasses import asdict
 import json
+import logging
 from pathlib import Path
 
 from .config import ConfigError, load_settings
@@ -33,6 +34,9 @@ def main(argv=None) -> int:
         help="Classify again without reusing prior results",
     )
     args = parser.parse_args(argv)
+    logging.basicConfig(
+        level=logging.INFO, format="%(asctime)s %(levelname)s %(message)s"
+    )
     try:
         settings = load_settings(args.config)
         batch = read_manifest(args.input)
@@ -64,6 +68,10 @@ def main(argv=None) -> int:
                     for p in manifest_data["files"]
                 ],
             ]
+            logging.getLogger(__name__).info(
+                "Start topicsrun: %d publicaties; modellen en database voorbereiden",
+                len(batch.records),
+            )
             report = execute(
                 batch.records, settings, args.reprocess, protected_paths=protected
             )

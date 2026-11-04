@@ -20,6 +20,7 @@ Per aanpassing zijn gedrag, bestanden en verificatie beschreven:
 - [5: Hervatbare verwerking na een harvest](docs/changes/005-resumable-harvest.md).
 - [6: Explorer-integratie](docs/changes/006-explorer-integration.md).
 - [7: Opmaak aansluiten bij Explorer](docs/changes/007-explorer-styling.md).
+- [8: Voortgang loggen](docs/changes/008-progress-logging.md).
 
 De standaard gebruikt abstract + zinnen + LLM-termen met gewogen samenvoeging.
 Zie [evaluatie](docs/evaluation.md) voor wat technisch en inhoudelijk is beoordeeld.
