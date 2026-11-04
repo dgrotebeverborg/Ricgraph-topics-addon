@@ -1,27 +1,57 @@
 {{ header|safe }}
-<main style="max-width:1100px;margin:2rem auto;padding:1rem;font-family:system-ui,sans-serif">
-<h1>Topics</h1>
+<main>
+<section class="w3-container" aria-labelledby="topics-search-heading">
+<div class="w3-card-4">
+<div class="w3-container w3-responsive">
+<h2 id="topics-search-heading">Topics zoeken en selecteren</h2>
 <p>Zoek topics en selecteer er maximaal tien. Publicaties moeten aan <strong>alle geselecteerde topics</strong> voldoen.</p>
 <form method="get" action="/topicspage/">
 <label for="q">Topic zoeken</label>
-<input id="q" name="q" value="{{ q }}" maxlength="200">
-<button type="submit">Zoeken / selectie toepassen</button>
-<p><a href="/topicspage/">Selectie wissen</a> · <a href="/">Ricgraph Explorer</a></p>
-<fieldset><legend>Beschikbare topics (maximaal 50 zoekresultaten)</legend>
+<input id="q" class="w3-input w3-border" style="max-width:100%" type="text" name="q" value="{{ q }}" maxlength="200">
+<p><button class="w3-button uu-yellow w3-round-large w3-mobile" type="submit">Zoeken / selectie toepassen</button></p>
+<fieldset class="w3-border w3-padding">
+<legend>Beschikbare topics (maximaal 50 zoekresultaten)</legend>
+<div class="w3-row-padding w3-stretch">
 {% for topic in choices %}
-<label style="display:block;padding:.2rem"><input type="checkbox" name="topic" value="{{ topic.id }}" {% if topic.id in selected %}checked{% endif %}> {{ topic.name }}</label>
+<div class="w3-col s12 m6 l4 w3-padding-small">
+<label><input class="w3-check" type="checkbox" name="topic" value="{{ topic.id }}" {% if topic.id in selected %}checked{% endif %}> {{ topic.name }}</label>
+</div>
 {% else %}<p>Geen topics gevonden.</p>{% endfor %}
+</div>
 </fieldset>
-<button type="submit">Toon publicaties</button>
+<p>
+<button class="w3-button uu-yellow w3-round-large w3-mobile" type="submit">Toon publicaties</button>
+<a class="w3-button w3-border rj-border-black w3-round-large w3-mobile" href="/topicspage/">Selectie wissen</a>
+</p>
 </form>
-{% if detail %}<h2>Topics bij deze publicatie</h2>{% elif selected %}<h2>Publicaties met alle geselecteerde topics</h2>{% else %}<p>Selecteer een of meer topics om publicaties te bekijken.</p>{% endif %}
+{% if not selected and not detail %}<p>Selecteer een of meer topics om publicaties te bekijken.</p>{% endif %}
+</div>
+</div>
+</section>
+{% if selected or detail %}
+<section class="w3-container" aria-labelledby="topics-results-heading">
+<div class="w3-card-4">
+<div class="w3-container w3-responsive">
+<h2 id="topics-results-heading">{% if detail %}Topics bij deze publicatie{% else %}Publicaties met alle geselecteerde topics{% endif %}</h2>
+{% if rows %}
+<table class="w3-table" aria-labelledby="topics-results-heading">
+<thead><tr class="uu-yellow"><th scope="col">Publicatie</th><th scope="col">Toegekende topics</th><th scope="col">Details</th></tr></thead>
+<tbody>
 {% for row in rows %}
-<article style="border-top:1px solid #ccc;margin-top:1.5rem;padding-top:1rem">
-<h3>{{ row.title if row.title and row.title != 'unknown' else row.doi }}</h3>
-<p><a href="{{ row.doi_url }}">{{ row.doi }}</a> · <a href="{{ row.explorer_url }}">Details in Ricgraph</a> · <a href="{{ row.detail_url }}">Alle toegekende topics</a></p>
-<ul>{% for topic in row.topics %}<li><a href="{{ topic.select_url }}">{{ topic.name }}</a></li>{% else %}<li>Geen topics toegekend door deze add-on.</li>{% endfor %}</ul>
-</article>
-{% else %}{% if selected and not detail %}<p>Geen publicaties gevonden voor deze combinatie.</p>{% endif %}{% endfor %}
-{% if next_url %}<p><a href="{{ next_url }}">Volgende pagina →</a></p>{% endif %}
+<tr>
+<td><p><strong>{{ row.title if row.title and row.title != 'unknown' else row.doi }}</strong></p>
+<p><a href="{{ row.doi_url }}">{{ row.doi }}</a></p></td>
+<td><ul>{% for topic in row.topics %}<li><a href="{{ topic.select_url }}">{{ topic.name }}</a></li>{% else %}<li>Geen topics toegekend door deze add-on.</li>{% endfor %}</ul></td>
+<td><ul><li><a href="{{ row.explorer_url }}">Details in Ricgraph</a></li><li><a href="{{ row.detail_url }}">Alle toegekende topics</a></li></ul></td>
+</tr>
+{% endfor %}
+</tbody>
+</table>
+{% else %}<p>Geen publicaties gevonden voor deze combinatie.</p>{% endif %}
+{% if next_url %}<p><a class="w3-button uu-yellow w3-round-large w3-mobile" href="{{ next_url }}">Volgende pagina →</a></p>{% endif %}
+</div>
+</div>
+</section>
+{% endif %}
 </main>
 {{ footer|safe }}
