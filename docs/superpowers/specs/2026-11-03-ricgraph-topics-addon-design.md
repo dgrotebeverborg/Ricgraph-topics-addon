@@ -51,11 +51,11 @@ organisaties, topics, affiliaties en SciGraph-data moeten wel behouden blijven.
   beschikbaar als referentie; nieuwe functionaliteit krijgt één gedeelde kern.
 - Ricgraph 3.5-abstract-CSV's vormen de primaire invoer: `NAME`, `CATEGORY`,
   `VALUE`, `ABSTRACT`. `NAME=DOI`; geen volledige teksten in de graph.
-- Eerste versie gebruikt uitsluitend OpenAlex als abstractbron. Het manifest
-  vermeldt `source=openalex`; andere bronnen worden expliciet afgewezen, zodat
-  Pure/OpenAlex-versies van één abstract niet beurtelings resultaten vervangen.
-  Ondersteuning voor extra bronnen vereist later een vaste prioriteitsregel.
-  Een harvest zonder OpenAlex-abstractuitvoer levert in v1 een lege topics-batch.
+- Uitbreiding 4 november 2026: expliciete Pure- en OpenAlex-brongroepen. Pure
+  eerst, OpenAlex als aanvulling. Bron maakt deel uit van fingerprint en graphstatus;
+  een latere OpenAlex-only run kan geen Pure-resultaat overschrijven. Binnenbronconflicten
+  geven standaard een fout; expliciet conflicts=skip sluit de DOI uit alle bronnen uit.
+  Zie aanpassing 9 en het uitvoeringsplan van 4 november voor details.
 - Ollama lokaal. `qwen3.8:latest` is de eerste kandidaat, Nemotron is de
   vergelijking. Modelkeuze is voorlopig tot de inhoudelijke proef. De echte
   modeldigest, promptversie, topiccatalogus en embeddingmodel horen bij elke run.

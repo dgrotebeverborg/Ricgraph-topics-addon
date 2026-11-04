@@ -145,3 +145,17 @@ def test_publication_removed_mid_transaction_cannot_be_reported_as_saved(
         )[0]["count"]
         == 0
     )
+
+
+def test_source_provenance_saved_and_lower_priority_rejected_atomically(store):
+    from ricgraph_topics.models import AbstractRecord
+    from ricgraph_topics.graph import GraphError
+
+    graph, doi = store
+    pure = AbstractRecord(doi, "journal article", "Pure text", source="pure")
+    graph.replace_topics(pure, result(), None)
+    state = graph.get_state(doi)
+    assert state.source == "pure"
+    with pytest.raises(GraphError, match="source"):
+        graph.replace_topics(record(doi), result(fp="oa"), state)
+    assert graph.get_state(doi) == state

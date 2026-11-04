@@ -103,7 +103,7 @@ def test_empty_manifest_does_not_read_old_csv(tmp_path):
 
 
 @pytest.mark.parametrize('manifest', [
-    {'source': 'pure', 'files': ['missing.csv']},
+    {'source': 'unsupported', 'files': ['missing.csv']},
     {'source': 'openalex', 'files': 'missing.csv'},
     {'source': 'openalex', 'files': [42]},
     {'source': 'openalex', 'files': ['']},

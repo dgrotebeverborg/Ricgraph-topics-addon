@@ -14,6 +14,7 @@ logger = logging.getLogger(__name__)
 class RunReport:
     read: int = 0
     unchanged: int = 0
+    source_protected: int = 0
     succeeded: int = 0
     failed: int = 0
     conflicts: int = 0
@@ -30,9 +31,25 @@ def run_pipeline(records, classifier, store, cache, reprocess=False):
     report = RunReport(pipeline_identity=classifier.pipeline_fingerprint)
     for record in records:
         report.read += 1
-        logger.info("[%d/%d] Start DOI %s", report.read, len(records), record.doi)
+        logger.info(
+            "[%d/%d] Start DOI %s (bron: %s)",
+            report.read,
+            len(records),
+            record.doi,
+            record.source,
+        )
         try:
             state = store.get_state(record.doi)
+            if (
+                state is not None
+                and state.source == "pure"
+                and record.source == "openalex"
+            ):
+                report.source_protected += 1
+                logger.info(
+                    "Pure-resultaat behouden: %s (invoer: OpenAlex)", record.doi
+                )
+                continue
             expected = fingerprint(
                 {"record": asdict(record), "pipeline": classifier.pipeline_fingerprint}
             )

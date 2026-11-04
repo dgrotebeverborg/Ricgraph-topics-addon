@@ -119,3 +119,18 @@ def test_writer_lock_refuses_second_writer(tmp_path):
                 pass
     with WriterLock(tmp_path / "writer.lock"):
         pass
+
+
+@pytest.mark.parametrize("reprocess", [False, True])
+def test_openalex_cannot_replace_previous_pure_result(tmp_path, reprocess):
+    from ricgraph_topics.cache import ClassificationCache
+    from ricgraph_topics.pipeline import run_pipeline
+
+    record = AbstractRecord("10.1234/a", "article", "OpenAlex")
+    store = Store([record.doi])
+    store.states[record.doi] = ProcessingState("old", (), "revision", source="pure")
+    classifier = Classifier()
+    with ClassificationCache(tmp_path / "cache.db") as cache:
+        report = run_pipeline([record], classifier, store, cache, reprocess=reprocess)
+    assert report.source_protected == 1
+    assert report.succeeded == report.failed == report.model_calls == store.writes == 0

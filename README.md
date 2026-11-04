@@ -2,7 +2,7 @@
 
 ## Zelfstandige add-on met Explorer-integratie
 
-De nieuwe package `ricgraph-topics` verwerkt OpenAlex-abstracts na een harvest,
+De nieuwe package `ricgraph-topics` verwerkt Pure- en OpenAlex-abstracts na een harvest,
 bewaart topics bij bestaande DOI's en slaat ongewijzigde publicaties over.
 De Explorer-pagina biedt topiczoeken, AND-selectie en topics per publicatie.
 De functionele keten is getest op Ricgraph 3.5; inhoudelijke beoordeling en
@@ -21,6 +21,7 @@ Per aanpassing zijn gedrag, bestanden en verificatie beschreven:
 - [6: Explorer-integratie](docs/changes/006-explorer-integration.md).
 - [7: Opmaak aansluiten bij Explorer](docs/changes/007-explorer-styling.md).
 - [8: Voortgang loggen](docs/changes/008-progress-logging.md).
+- [9: Pure/OpenAlex-invoer met bronprioriteit](docs/changes/009-pure-openalex-input.md).
 
 De standaard gebruikt abstract + zinnen + LLM-termen met gewogen samenvoeging.
 Zie [evaluatie](docs/evaluation.md) voor wat technisch en inhoudelijk is beoordeeld.

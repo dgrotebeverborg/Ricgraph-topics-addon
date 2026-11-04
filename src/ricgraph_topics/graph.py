@@ -27,6 +27,7 @@ class ProcessingState:
     topic_ids: tuple[str, ...]
     revision: str
     materialized: bool = True
+    source: str = ""
 
 
 class GraphStore:
@@ -113,13 +114,19 @@ class GraphStore:
                 sets.append([r["id"] for r in rows])
             valid = all(len(s) == len(ids) and set(s) == set(ids) for s in sets)
             return ProcessingState(
-                props["_rt_fingerprint"], ids, props.get("_rt_revision", ""), valid
+                props["_rt_fingerprint"],
+                ids,
+                props.get("_rt_revision", ""),
+                valid,
+                props.get("_rt_abstract_source", ""),
             )
 
         with self.driver.session(database=self.database) as session:
             return session.execute_read(read)
 
     def replace_topics(self, record, result, expected_state):
+        if record.source not in {"pure", "openalex"}:
+            raise GraphError("Unknown abstract source")
         ids = tuple(sorted(result.topic_ids))
         if len(ids) != len(set(ids)) or any(t not in self.topics for t in ids):
             raise GraphError("Unknown or duplicate topic IDs")
@@ -138,6 +145,11 @@ class GraphStore:
             )
             if actual != expected:
                 raise StaleState("Publication was processed by a newer run")
+            if (
+                props.get("_rt_abstract_source") == "pure"
+                and record.source == "openalex"
+            ):
+                raise GraphError("Cannot replace higher-priority abstract source")
             key = ricgraph_key("DOI", record.doi)
             tx.run(
                 "MATCH(d:RicgraphNode {_key:$key})-[r:LINKS_TO]-() WHERE r._rt_owner=$owner DELETE r",
@@ -188,9 +200,10 @@ class GraphStore:
                     owner=OWNER,
                 ).consume()
             saved = tx.run(
-                "MATCH(d:RicgraphNode {_key:$key}) SET d._rt_fingerprint=$fp,d._rt_topic_ids=$ids,d._rt_revision=$revision,d._rt_method=$method,d._rt_model_digest=$digest,d._rt_processed_at=$time RETURN count(d) AS saved",
+                "MATCH(d:RicgraphNode {_key:$key}) SET d._rt_fingerprint=$fp,d._rt_topic_ids=$ids,d._rt_revision=$revision,d._rt_method=$method,d._rt_model_digest=$digest,d._rt_processed_at=$time,d._rt_abstract_source=$source RETURN count(d) AS saved",
                 key=key,
                 fp=result.fingerprint,
+                source=record.source,
                 ids=list(ids),
                 revision=uuid.uuid4().hex,
                 method=result.method,

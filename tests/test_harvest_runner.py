@@ -62,3 +62,23 @@ def test_topics_failure_does_not_change_successful_harvest_status(tmp_path):
         topics_command=[sys.executable, "-c", "raise SystemExit(3)"],
     )
     assert result["harvest_exit"] == 0 and result["topics_exit"] == 3
+
+
+def test_pure_wrapper_declares_source_and_selects_pure_files(tmp_path):
+    from ricgraph_topics.harvest import run_harvest
+
+    result = run_harvest(
+        [
+            sys.executable,
+            "-c",
+            'open("pure_resout_abstracts-2026.csv","w").write("test"); open("openalex_abstracts-old.csv","w").write("stale")',
+        ],
+        tmp_path / "config",
+        tmp_path / "runs",
+        source="pure",
+        topics_command=[sys.executable, "-c", "pass"],
+    )
+    assert json.loads(Path(result["manifest"]).read_text()) == {
+        "source": "pure",
+        "files": ["pure_resout_abstracts-2026.csv"],
+    }

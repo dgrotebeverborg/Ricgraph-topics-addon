@@ -8,8 +8,15 @@ import uuid
 
 
 def run_harvest(
-    command, config, output_root, pattern="openalex_abstracts*.csv", topics_command=None
+    command, config, output_root, pattern=None, topics_command=None, source="openalex"
 ):
+    if source not in {"pure", "openalex"}:
+        raise ValueError("Harvest source must be pure or openalex")
+    pattern = (
+        pattern
+        if pattern is not None
+        else ("pure_*abstracts*.csv" if source == "pure" else "openalex_abstracts*.csv")
+    )
     if not command or Path(pattern).is_absolute() or ".." in Path(pattern).parts:
         raise ValueError("Harvest command and relative output pattern required")
     directory = Path(output_root).resolve() / uuid.uuid4().hex
@@ -40,9 +47,7 @@ def run_harvest(
                 raise ValueError("Harvest output escapes its run directory")
             files.append(str(resolved.relative_to(directory)))
         manifest = directory / "manifest.json"
-        manifest.write_text(
-            json.dumps({"source": "openalex", "files": files}, indent=2)
-        )
+        manifest.write_text(json.dumps({"source": source, "files": files}, indent=2))
         report["manifest"] = str(manifest)
         argv = topics_command or [sys.executable, "-m", "ricgraph_topics.cli", "run"]
         with (directory / "topics.log").open("w") as log:

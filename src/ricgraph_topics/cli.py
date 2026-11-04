@@ -1,4 +1,4 @@
-"""Validate or process an explicit OpenAlex harvest manifest."""
+"""Validate or process an explicit harvest manifest."""
 
 import argparse
 from dataclasses import asdict
@@ -16,9 +16,7 @@ def main(argv=None) -> int:
         description="Incremental topic classification and Ricgraph storage."
     )
     commands = parser.add_subparsers(dest="command", required=True)
-    run = commands.add_parser(
-        "run", help="Process an explicit OpenAlex harvest manifest"
-    )
+    run = commands.add_parser("run", help="Process an explicit harvest manifest")
     run.add_argument("--config", type=Path, required=True)
     run.add_argument(
         "--input", type=Path, required=True, help="JSON manifest with source and files"
@@ -51,6 +49,10 @@ def main(argv=None) -> int:
                         asdict(RunReport()),
                         status="empty_batch",
                         skipped=len(batch.issues),
+                        duplicates=batch.duplicates,
+                        superseded=batch.superseded,
+                        conflicted_dois=batch.conflicted_dois,
+                        sources={"pure": 0, "openalex": 0},
                     ),
                     indent=2,
                 )
@@ -61,14 +63,7 @@ def main(argv=None) -> int:
         from .runtime import execute
 
         try:
-            manifest_data = json.loads(args.input.read_text())
-            protected = [
-                args.input,
-                *[
-                    (args.input.resolve().parent / p).resolve()
-                    for p in manifest_data["files"]
-                ],
-            ]
+            protected = [args.input, *batch.input_paths]
             logging.getLogger("ricgraph_topics.cli").info(
                 "Start topicsrun: %d publicaties; modellen en database voorbereiden",
                 len(batch.records),
@@ -83,6 +78,12 @@ def main(argv=None) -> int:
             status="complete" if report.failed == 0 else "partial_failure",
             skipped=len(batch.issues),
             duplicates=batch.duplicates,
+            superseded=batch.superseded,
+            conflicted_dois=batch.conflicted_dois,
+            sources={
+                source: sum(r.source == source for r in batch.records)
+                for source in ("pure", "openalex")
+            },
         )
         print(json.dumps(payload, indent=2))
         return 1 if report.failed else 0
@@ -91,6 +92,12 @@ def main(argv=None) -> int:
         "rows_read": batch.rows_read,
         "accepted": len(batch.records),
         "duplicates": batch.duplicates,
+        "superseded": batch.superseded,
+        "conflicted_dois": batch.conflicted_dois,
+        "sources": {
+            source: sum(r.source == source for r in batch.records)
+            for source in ("pure", "openalex")
+        },
         "skipped": len(batch.issues),
         "issues": [dict(asdict(issue), path=str(issue.path)) for issue in batch.issues],
     }

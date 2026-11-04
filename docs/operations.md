@@ -24,11 +24,21 @@ bepalen mede of bestaande classificaties nog geldig zijn.
 
 ## Batch en hervatten
 
-Een manifest bevat uitsluitend de bestanden van de huidige OpenAlex-harvest:
+Een manifest bevat uitsluitend de bestanden van de huidige harvest. Een enkelvoudige
+bron kan `openalex` of `pure` zijn:
 
 ```json
 {"source": "openalex", "files": ["openalex_abstracts.csv"]}
 ```
+
+Voor een gecombineerde Pure/OpenAlex-run gebruik je het manifestformaat uit
+[aanpassing 9](changes/009-pure-openalex-input.md). Pure heeft voorrang; OpenAlex vult
+ontbrekende bruikbare Pure-abstracts aan. `conflicts: "skip"` sluit ambigue DOI's uit
+beide bronnen uit; zonder die optie stopt invoercontrole bij een binnenbronconflict.
+Gebruik voor volgende runs opnieuw de gezamenlijke invoer, zodat beide bronnen
+beschikbaar zijn. De eerste run met bronprovenance herverwerkt oude bronloze
+fingerprints eenmaal. `source_protected` betekent dat een OpenAlex-only run een
+bestaand Pure-resultaat behoudt; voor reparatie daarvan is Pure-invoer nodig.
 
 CSV-paden zijn relatief aan het manifest; `files: []` is een geldige lege batch.
 Zie aanpassing 1 voor CSV-kolommen en normalisatie. Er wordt niet naar oude exports
@@ -61,6 +71,10 @@ wel volgens de gebruikelijke lokale toegangsregels.
   --abstract-glob 'openalex_abstracts*.csv' \
   -- /absoluut/ricgraph-venv/bin/python /absoluut/harvest_openalex_to_ricgraph.py
 ```
+
+Voor een enkele Pure-harvest voeg je `--source pure` toe; laat `--abstract-glob`
+dan weg voor het Pure-standaardpatroon. De wrapper voert één bron uit. Gebruik voor
+een gepaarde harvest het gezamenlijke manifest nadat beide harvests voltooid zijn.
 
 Voeg de eigen harvestargumenten toe. De wrapper maakt een verse werkmap; de
 harvester moet zijn abstract-CSV's daarin schrijven. Gebruik absolute script- en
