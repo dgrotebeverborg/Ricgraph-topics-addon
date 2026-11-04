@@ -39,3 +39,12 @@ De nieuwe run is afgerond: 100/100 geslaagd, nul fouten. Het bestand bevat 300
 OpenAlex-toekenningen en 969 eigen toekenningen; dit verschil in aantallen is
 geen kwaliteitsmaat. Alle oorspronkelijke abstractwaarden zijn tegen hun exacte
 harvestrij gecontroleerd.
+
+Op vervolgverzoek heeft Codex alle honderd volledige topiclijsten beoordeeld
+op basis van de abstracts, met cataloguscontrole bij twijfel over topiclabels.
+De AI-oordelen en toelichtingen staan per artikel in hetzelfde Markdown-bestand.
+OpenAlex: 91 passend, 9 deels passend, 0 niet passend. Onze methode: 5 passend,
+92 deels passend, 3 niet passend. Dit is geen gemeten nauwkeurigheid of menselijke
+validatie; de lijsten verschillen bovendien in lengte. Menselijke beoordeling
+blijft open. Zie [aanpassing 11](changes/011-ai-review-100.md) voor de rubric,
+bevindingen en verificatie.
