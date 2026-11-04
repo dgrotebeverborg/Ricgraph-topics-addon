@@ -19,3 +19,22 @@ Voordat een definitieve modelkeuze wordt gemaakt, beoordeelt de gebruiker de
 passendheid van beide modellen op dezelfde abstracts. De productieve topicsuitrol
 is nog niet uitgevoerd. Visuele browseracceptatie staat eveneens nog open; echte
 HTTP-, template- en databasecontroles zijn wel uitgevoerd.
+
+## Nieuwe vergelijking met OpenAlex — 4 november 2026
+
+Op verzoek is een nieuwe set van 100 publicaties samengesteld, met 50 Pure- en
+50 OpenAlex-abstracts uit de 2026-harvest, zonder overlap met eerdere proefsets.
+De beoordeling vergelijkt de door OpenAlex toegekende topics met onze Qwen-uitkomsten.
+Per DOI staan de bronlinks en het oorspronkelijke geharveste abstract in
+`.runtime/review-100-20261104/review.md`. Dit is de nieuwe beoordelingsset; de
+oude twintig-artikelenvergelijking blijft bewaard als eerdere modelproef.
+
+De oorspronkelijke CSV-waarde is letterlijk behouden, met daarnaast een
+leesweergave waarin alleen HTML en overtollige witruimte zijn verwijderd.
+Alle menselijke oordelen blijven open. Zie [aanpassing 10](changes/010-review-100.md)
+voor selectie, methode en reproduceerbaarheid.
+
+De nieuwe run is afgerond: 100/100 geslaagd, nul fouten. Het bestand bevat 300
+OpenAlex-toekenningen en 969 eigen toekenningen; dit verschil in aantallen is
+geen kwaliteitsmaat. Alle oorspronkelijke abstractwaarden zijn tegen hun exacte
+harvestrij gecontroleerd.
