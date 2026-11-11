@@ -24,6 +24,7 @@ Per aanpassing zijn gedrag, bestanden en verificatie beschreven:
 - [9: Pure/OpenAlex-invoer met bronprioriteit](docs/changes/009-pure-openalex-input.md).
 - [10: Beoordelingsbestand voor 100 nieuwe publicaties](docs/changes/010-review-100.md).
 - [11: Inhoudelijke AI-beoordeling van de 100 topiclijsten](docs/changes/011-ai-review-100.md).
+- [12: Plan en haalbaarheidsproef voor publicaties, datasets, software en media](docs/changes/012-multitype-feasibility.md).
 
 De standaard gebruikt abstract + zinnen + LLM-termen met gewogen samenvoeging.
 Zie [evaluatie](docs/evaluation.md) voor wat technisch en inhoudelijk is beoordeeld.
