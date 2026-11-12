@@ -4,7 +4,7 @@ import configparser
 from dataclasses import dataclass
 from datetime import datetime, timezone
 import uuid
-from .identity import ricgraph_key, topic_value
+from .identity import ricgraph_key, topic_value, normalize_target
 
 OWNER = "ricgraph-topics-addon/v1"
 
@@ -28,6 +28,8 @@ class ProcessingState:
     revision: str
     materialized: bool = True
     source: str = ""
+    artifact_created_at: str = ""
+    artifact_digest: str = ""
 
 
 class GraphStore:
@@ -76,22 +78,36 @@ class GraphStore:
             "CREATE CONSTRAINT ricgraph_topics_topic IF NOT EXISTS FOR (n:RicgraphTopicsTopic) REQUIRE n._rt_topic_id IS UNIQUE"
         )
 
-    def _publication(self, tx, doi):
+    def _target(self, tx, name, value, category=None):
+        value = normalize_target(name, value)
         rows = list(
             tx.run(
-                "MATCH(d:RicgraphNode {_key:$key,name:'DOI'}) RETURN d",
-                key=ricgraph_key("DOI", doi),
+                "MATCH(d:RicgraphNode {_key:$key,name:$name}) RETURN d",
+                key=ricgraph_key(name, value),
+                name=name,
             )
         )
         if not rows:
-            raise MissingPublication("DOI is not present in Ricgraph")
+            raise MissingPublication("Target is not present in Ricgraph")
         if len(rows) != 1:
-            raise GraphError("Ambiguous DOI key")
-        return dict(rows[0]["d"])
+            raise GraphError("Ambiguous target key")
+        props = dict(rows[0]["d"])
+        if category is not None and props.get("category") != category:
+            raise GraphError("Target category does not match")
+        return props
 
-    def get_state(self, doi):
+    def _publication(self, tx, doi):
+        return self._target(tx, "DOI", doi)
+
+    def validate_target(self, value, name="DOI", category=None):
+        with self.driver.session(database=self.database) as session:
+            return session.execute_read(lambda tx: self._target(tx, name, value, category))
+
+    def get_state(self, value, name="DOI"):
+        value = normalize_target(name, value)
+
         def read(tx):
-            props = self._publication(tx, doi)
+            props = self._target(tx, name, value)
             if not props.get("_rt_fingerprint"):
                 return None
             ids = tuple(sorted(props.get("_rt_topic_ids", [])))
@@ -107,7 +123,7 @@ class GraphStore:
                         "MATCH(d:RicgraphNode {_key:$key}) MATCH "
                         + pattern
                         + " WHERE r._rt_owner=$owner RETURN t._rt_topic_id AS id",
-                        key=ricgraph_key("DOI", doi),
+                        key=ricgraph_key(name, value),
                         owner=OWNER,
                     )
                 )
@@ -119,6 +135,8 @@ class GraphStore:
                 props.get("_rt_revision", ""),
                 valid,
                 props.get("_rt_abstract_source", ""),
+                props.get("_rt_artifact_created_at", ""),
+                props.get("_rt_artifact_digest", ""),
             )
 
         with self.driver.session(database=self.database) as session:
@@ -127,6 +145,11 @@ class GraphStore:
     def replace_topics(self, record, result, expected_state):
         if record.source not in {"pure", "openalex"}:
             raise GraphError("Unknown abstract source")
+        generic = hasattr(record, "name")
+        name = record.name if generic else "DOI"
+        value = normalize_target(name, record.value if generic else record.doi)
+        artifact_date = getattr(result, "artifact_created_at", "")
+        artifact_digest = getattr(result, "artifact_digest", "")
         ids = tuple(sorted(result.topic_ids))
         if len(ids) != len(set(ids)) or any(t not in self.topics for t in ids):
             raise GraphError("Unknown or duplicate topic IDs")
@@ -136,7 +159,11 @@ class GraphStore:
             tx.run(
                 "MERGE(c:RicgraphTopicsControl {id:'writer'}) SET c.revision=coalesce(c.revision,0)+1"
             ).consume()
-            props = self._publication(tx, record.doi)
+            props = (
+                self._target(tx, name, value, record.category)
+                if generic
+                else self._publication(tx, value)
+            )
             actual = (props.get("_rt_fingerprint"), props.get("_rt_revision"))
             expected = (
                 (None, None)
@@ -150,7 +177,13 @@ class GraphStore:
                 and record.source == "openalex"
             ):
                 raise GraphError("Cannot replace higher-priority abstract source")
-            key = ricgraph_key("DOI", record.doi)
+            prior_date = props.get("_rt_artifact_created_at", "")
+            if artifact_date and prior_date:
+                incoming = datetime.fromisoformat(artifact_date.replace("Z", "+00:00"))
+                previous = datetime.fromisoformat(prior_date.replace("Z", "+00:00"))
+                if incoming < previous:
+                    raise StaleState("Older artifact cannot replace a newer artifact")
+            key = ricgraph_key(name, value)
             tx.run(
                 "MATCH(d:RicgraphNode {_key:$key})-[r:LINKS_TO]-() WHERE r._rt_owner=$owner DELETE r",
                 key=key,
@@ -158,8 +191,8 @@ class GraphStore:
             ).consume()
             for ident in ids:
                 topic = self.topics[ident]
-                value = topic_value(ident)
-                topic_key = ricgraph_key("OPENALEX_TOPIC", value)
+                topic_node_value = topic_value(ident)
+                topic_key = ricgraph_key("OPENALEX_TOPIC", topic_node_value)
                 matches = list(
                     tx.run("MATCH(t:RicgraphNode {_key:$key}) RETURN t", key=topic_key)
                 )
@@ -171,7 +204,7 @@ class GraphStore:
                         props={
                             "_key": topic_key,
                             "name": "OPENALEX_TOPIC",
-                            "value": value,
+                            "value": topic_node_value,
                             "category": "topic",
                             "comment": topic.name,
                             "year": "unknown",
@@ -200,10 +233,12 @@ class GraphStore:
                     owner=OWNER,
                 ).consume()
             saved = tx.run(
-                "MATCH(d:RicgraphNode {_key:$key}) SET d._rt_fingerprint=$fp,d._rt_topic_ids=$ids,d._rt_revision=$revision,d._rt_method=$method,d._rt_model_digest=$digest,d._rt_processed_at=$time,d._rt_abstract_source=$source RETURN count(d) AS saved",
+                "MATCH(d:RicgraphNode {_key:$key}) SET d._rt_fingerprint=$fp,d._rt_topic_ids=$ids,d._rt_revision=$revision,d._rt_method=$method,d._rt_model_digest=$digest,d._rt_processed_at=$time,d._rt_abstract_source=$source,d._rt_artifact_created_at=$artifact_date,d._rt_artifact_digest=$artifact_digest RETURN count(d) AS saved",
                 key=key,
                 fp=result.fingerprint,
                 source=record.source,
+                artifact_date=artifact_date or prior_date,
+                artifact_digest=artifact_digest if artifact_date else props.get("_rt_artifact_digest", ""),
                 ids=list(ids),
                 revision=uuid.uuid4().hex,
                 method=result.method,

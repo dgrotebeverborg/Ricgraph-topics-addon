@@ -4,7 +4,7 @@ import base64
 import json
 from urllib.parse import urlencode, quote
 from flask import Blueprint, request, render_template, abort
-from ..identity import topic_value
+from ..identity import topic_value, normalize_target, SUPPORTED_TARGET_NAMES
 
 
 def encode_cursor(after, topics):
@@ -27,7 +27,7 @@ def decode_cursor(value, topics):
         ):
             raise ValueError()
         after = data["after"]
-        if not isinstance(after, str) or len(after) > 512 or not after.endswith("|doi"):
+        if not isinstance(after, str) or len(after) > 512 or not any(after.endswith("|" + name.lower()) for name in SUPPORTED_TARGET_NAMES):
             raise ValueError()
         return after
     except (ValueError, UnicodeError, TypeError):
@@ -54,12 +54,21 @@ def create_topics_blueprint(provider, chrome=None):
         doi = request.args.get("doi", "").strip()
         if len(doi) > 512:
             abort(400, description="Ongeldige DOI")
-        detail = queries.publication(doi) if doi else None
-        if doi and detail is None:
+        name = request.args.get("name", "")
+        value = request.args.get("value", "")
+        if "name" in request.args or "value" in request.args:
+            try:
+                if doi or len(value) > 512:
+                    raise ValueError()
+                value = normalize_target(name, value)
+            except ValueError:
+                abort(400, description="Ongeldige itemidentiteit")
+        detail = queries.item(name, value) if name else (queries.publication(doi) if doi else None)
+        if (doi or name) and detail is None:
             abort(404, description="Publicatie niet gevonden")
         rows, next_key = (
             queries.publications(selected, after)
-            if selected and not doi
+            if selected and not (doi or name)
             else ([], None)
         )
         if detail:
@@ -74,8 +83,13 @@ def create_topics_blueprint(provider, chrome=None):
             row["explorer_url"] = "/optionspage/?" + urlencode(
                 {"key": row["key"], "discoverer_mode": "details_view"}
             )
-            row["doi_url"] = "https://doi.org/" + quote(row["doi"], safe="/")
-            row["detail_url"] = "?" + urlencode({"doi": row["doi"]})
+            row.setdefault("name", "DOI")
+            row.setdefault("value", row.get("doi", ""))
+            if row["name"] == "DOI":
+                row["doi_url"] = "https://doi.org/" + quote(row["value"], safe="/")
+                row["detail_url"] = "?" + urlencode({"doi": row["value"]})
+            else:
+                row["detail_url"] = "?" + urlencode({"name": row["name"], "value": row["value"]})
             for topic in row["topics"]:
                 topic["select_url"] = "?" + urlencode({"topic": topic["id"]})
         choices = queries.search_topics(q)

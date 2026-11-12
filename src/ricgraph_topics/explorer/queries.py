@@ -1,6 +1,6 @@
 """Bounded read-only queries for add-on-owned topic assignments."""
 
-from ..identity import ricgraph_key
+from ..identity import ricgraph_key, normalize_target, SUPPORTED_TARGET_NAMES
 
 
 class GraphQueries:
@@ -9,9 +9,10 @@ class GraphQueries:
 
     def search_topics(self, q, limit=50):
         return self.store.query(
-            'MATCH(t:RicgraphTopicsTopic) WHERE t._rt_name_lower CONTAINS $q AND EXISTS { MATCH(:RicgraphNode {name:"DOI"})-[:LINKS_TO {_rt_owner:$owner}]->(t) } RETURN t._rt_topic_id AS id,t._rt_name AS name ORDER BY name,id LIMIT $limit',
+            'MATCH(t:RicgraphTopicsTopic) WHERE t._rt_name_lower CONTAINS $q AND EXISTS { MATCH(d:RicgraphNode)-[:LINKS_TO {_rt_owner:$owner}]->(t) WHERE d.name IN $names } RETURN t._rt_topic_id AS id,t._rt_name AS name ORDER BY name,id LIMIT $limit',
             q=q.lower(),
             owner=self.store.owner,
+            names=list(SUPPORTED_TARGET_NAMES),
             limit=limit,
         )
 
@@ -43,8 +44,9 @@ class GraphQueries:
         if not ids:
             return [], None
         rows = self.store.query(
-            'MATCH(d:RicgraphNode {name:"DOI"})-[:LINKS_TO {_rt_owner:$owner}]->(t:RicgraphTopicsTopic) WHERE t._rt_topic_id IN $ids AND d._key > $after WITH d,count(DISTINCT t._rt_topic_id) AS matched WHERE matched=size($ids) RETURN d._key AS key,d.value AS doi,d.comment AS title ORDER BY key LIMIT $limit',
+            'MATCH(d:RicgraphNode)-[:LINKS_TO {_rt_owner:$owner}]->(t:RicgraphTopicsTopic) WHERE d.name IN $names AND t._rt_topic_id IN $ids AND d._key > $after WITH d,count(DISTINCT t._rt_topic_id) AS matched WHERE matched=size($ids) RETURN d._key AS key,d.value AS doi,d.name AS name,d.value AS value,d.category AS category,d.comment AS title ORDER BY key LIMIT $limit',
             ids=list(ids),
+            names=list(SUPPORTED_TARGET_NAMES),
             owner=self.store.owner,
             after=after,
             limit=limit + 1,
@@ -54,7 +56,15 @@ class GraphQueries:
 
     def publication(self, doi):
         rows = self.store.query(
-            'MATCH(d:RicgraphNode {_key:$key,name:"DOI"}) RETURN d._key AS key,d.value AS doi,d.comment AS title LIMIT 1',
+            'MATCH(d:RicgraphNode {_key:$key,name:"DOI"}) RETURN d._key AS key,d.value AS doi,d.name AS name,d.value AS value,d.category AS category,d.comment AS title LIMIT 1',
             key=ricgraph_key("DOI", doi),
         )
         return self._with_topics(rows)[0] if rows else None
+
+    def item(self, name, value):
+        value = normalize_target(name, value)
+        rows = self.store.query(
+            "MATCH(d:RicgraphNode {_key:$key,name:$name}) RETURN d._key AS key,d.name AS name,d.value AS value,d.category AS category,d.comment AS title LIMIT 2",
+            key=ricgraph_key(name, value), name=name,
+        )
+        return self._with_topics(rows)[0] if len(rows) == 1 else None

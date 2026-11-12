@@ -82,3 +82,27 @@ def test_cursor_bound_to_selection(client):
         ).status_code
         == 400
     )
+
+
+def test_pure_detail_and_cursor_render_generic_identity():
+    from ricgraph_topics.explorer import create_topics_blueprint
+    from ricgraph_topics.explorer.views import encode_cursor
+    value = 'aaaaaaaa-aaaa-aaaa-aaaa-aaaaaaaaaaaa'
+    class GenericQueries(Queries):
+        def item(self, name, value):
+            return {'name': name, 'value': value, 'category': 'data set', 'key':value+'|pure_id_resout', 'title':'Dataset', 'topics':[]}
+        def publications(self, ids, after='', limit=20):
+            return [self.item('PURE_ID_RESOUT', value)], value+'|pure_id_resout'
+    app = Flask(__name__)
+    app.register_blueprint(create_topics_blueprint(lambda: GenericQueries()))
+    client = app.test_client()
+    response = client.get('/topicspage/', query_string={'name':'PURE_ID_RESOUT','value':value})
+    assert response.status_code == 200 and b'Dataset' in response.data
+    assert b'data set' in response.data and b'https://doi.org/' not in response.data
+    response = client.get('/topicspage/', query_string={'topic':'https://openalex.org/T1','cursor':encode_cursor(value+'|pure_id_resout',['https://openalex.org/T1'])})
+    assert response.status_code == 200 and b'PURE_ID_RESOUT' in response.data
+
+
+@pytest.mark.parametrize('args', [{'name':'ORCID','value':'x'}, {'name':'PURE_ID_RESOUT','value':'bad'}, {'name':'PURE_ID_RESOUT'}, {'value':'x'}])
+def test_invalid_generic_detail_is_rejected(client,args):
+    assert client.get('/topicspage/',query_string=args).status_code == 400
