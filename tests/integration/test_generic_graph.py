@@ -89,3 +89,21 @@ def test_press_media_identity_and_cursor_pagination(generic):
         assert queries.item(press.name, value)['category'] == 'press / media'
     finally:
         graph.query('MATCH(n:RicgraphNode {_key:$key}) DETACH DELETE n', key=key)
+
+
+def test_colliding_ricgraph_doi_keys_do_not_match_another_value(store):
+    from ricgraph_topics.graph import GraphError
+    import pytest
+    graph, doi = store
+    stored = doi + '_suffix'
+    requested = doi + '|suffix'
+    key = stored + '|doi'
+    graph.query("CREATE(n:RicgraphNode {_key:$key,name:'DOI',value:$value,category:'journal article'})",key=key,value=stored)
+    try:
+        with pytest.raises(GraphError, match='value'):
+            graph.validate_target(requested)
+        from ricgraph_topics.explorer.queries import GraphQueries
+        assert GraphQueries(graph).item('DOI', requested) is None
+        assert GraphQueries(graph).publication(requested) is None
+    finally:
+        graph.query('MATCH(n:RicgraphNode {_key:$key}) DETACH DELETE n',key=key)

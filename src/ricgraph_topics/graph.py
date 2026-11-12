@@ -92,6 +92,14 @@ class GraphStore:
         if len(rows) != 1:
             raise GraphError("Ambiguous target key")
         props = dict(rows[0]["d"])
+        # Ricgraph keys are lossy (e.g. | becomes _); a matching key alone is
+        # insufficient proof that this is the item requested by the artifact.
+        try:
+            same_value = normalize_target(name, props.get("value")) == value
+        except ValueError:
+            same_value = False
+        if not same_value:
+            raise GraphError("Target value does not match the requested identity")
         if category is not None and props.get("category") != category:
             raise GraphError("Target category does not match")
         return props

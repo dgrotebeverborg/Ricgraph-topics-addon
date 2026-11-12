@@ -55,11 +55,10 @@ class GraphQueries:
         return self._with_topics(rows[:limit]), next_key
 
     def publication(self, doi):
-        rows = self.store.query(
-            'MATCH(d:RicgraphNode {_key:$key,name:"DOI"}) RETURN d._key AS key,d.value AS doi,d.name AS name,d.value AS value,d.category AS category,d.comment AS title LIMIT 1',
-            key=ricgraph_key("DOI", doi),
-        )
-        return self._with_topics(rows)[0] if rows else None
+        row = self.item("DOI", doi)
+        if row is not None:
+            row["doi"] = row["value"]
+        return row
 
     def item(self, name, value):
         value = normalize_target(name, value)
@@ -67,4 +66,11 @@ class GraphQueries:
             "MATCH(d:RicgraphNode {_key:$key,name:$name}) RETURN d._key AS key,d.name AS name,d.value AS value,d.category AS category,d.comment AS title LIMIT 2",
             key=ricgraph_key(name, value), name=name,
         )
-        return self._with_topics(rows)[0] if len(rows) == 1 else None
+        if len(rows) != 1:
+            return None
+        try:
+            if normalize_target(name, rows[0]["value"]) != value:
+                return None
+        except ValueError:
+            return None
+        return self._with_topics(rows)[0]

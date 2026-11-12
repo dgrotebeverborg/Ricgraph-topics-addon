@@ -13,10 +13,30 @@ from .pipeline import RunReport
 
 def main(argv=None) -> int:
     parser = argparse.ArgumentParser(
-        description="Incremental topic classification and Ricgraph storage."
+        description="Classify to a reviewable file, then import into Ricgraph."
     )
     commands = parser.add_subparsers(dest="command", required=True)
-    run = commands.add_parser("run", help="Process an explicit harvest manifest")
+    classify = commands.add_parser(
+        "classify", help="Create results and review; no database access"
+    )
+    classify.add_argument("--input", type=Path, required=True)
+    classify.add_argument("--model-dir", type=Path, required=True)
+    classify.add_argument("--model-manifest", type=Path, required=True)
+    classify.add_argument("--taxonomy", type=Path, required=True)
+    classify.add_argument("--output", type=Path, required=True)
+    classify.add_argument("--review", type=Path)
+    classify.add_argument("--device", default="cuda", choices=["cuda", "cpu"])
+    importer = commands.add_parser(
+        "import", help="Import a reviewed result file; no model calls"
+    )
+    importer.add_argument("--input", type=Path, required=True)
+    importer.add_argument("--ricgraph-ini", type=Path, required=True)
+    importer.add_argument(
+        "--dry-run", action="store_true", help="Check graph targets without writes"
+    )
+    run = commands.add_parser(
+        "run", help="Legacy: classify and write directly to Ricgraph"
+    )
     run.add_argument("--config", type=Path, required=True)
     run.add_argument(
         "--input", type=Path, required=True, help="JSON manifest with source and files"
@@ -36,6 +56,11 @@ def main(argv=None) -> int:
         level=logging.WARNING, format="%(asctime)s %(levelname)s %(message)s"
     )
     logging.getLogger("ricgraph_topics").setLevel(logging.INFO)
+    if args.command in {"classify", "import"}:
+        try:
+            return _file_command(args)
+        except (ValueError, RuntimeError, OSError) as exc:
+            parser.error(str(exc))
     try:
         settings = load_settings(args.config)
         batch = read_manifest(args.input)
@@ -103,6 +128,62 @@ def main(argv=None) -> int:
     }
     print(json.dumps(report, ensure_ascii=False, indent=2))
     return 0
+
+
+def _file_command(args):
+    from .artifacts import export_classifications, read_artifact
+
+    if args.command == "classify":
+        from .transfer_inputs import read_transfer_manifest
+        from .openalex_classifier import OpenAlexClassifier
+
+        batch = read_transfer_manifest(args.input)
+        # Refuse accidental replacement before spending time loading model files.
+        output_paths = [args.output, args.review or args.output.with_suffix(".md")]
+        for path in output_paths:
+            if path.exists() or path.is_symlink():
+                raise FileExistsError(f"Output already exists: {path}")
+        classifier = OpenAlexClassifier(
+            args.model_dir, args.model_manifest, args.taxonomy, device=args.device
+        )
+        data = export_classifications(
+            batch.records,
+            classifier,
+            args.output,
+            args.review,
+            provenance={
+                "input_manifest": str(args.input.resolve()),
+                "input_files": [str(p) for p in batch.input_paths],
+                "rows_read": batch.rows_read,
+                "superseded": batch.superseded,
+            },
+            protected_paths=[*batch.input_paths, args.model_manifest, args.taxonomy],
+        )
+        print(
+            json.dumps(
+                {
+                    "status": "exported",
+                    "records": len(data["records"]),
+                    "result": str(args.output),
+                    "review": str(args.review or args.output.with_suffix(".md")),
+                    "graph_written": False,
+                },
+                indent=2,
+            )
+        )
+        return 0
+
+    from .graph import GraphStore
+    from .transfer import artifact_topics, import_results
+
+    data = read_artifact(args.input)
+    store = GraphStore.from_ini(args.ricgraph_ini, artifact_topics(data))
+    try:
+        report = import_results(data, store, dry_run=args.dry_run)
+    finally:
+        store.close()
+    print(json.dumps(report, indent=2))
+    return 1 if report["failed"] else 0
 
 
 if __name__ == "__main__":

@@ -2,14 +2,18 @@
 
 ## Zelfstandige add-on met Explorer-integratie
 
-De nieuwe package `ricgraph-topics` verwerkt Pure- en OpenAlex-abstracts na een harvest,
-bewaart topics bij bestaande DOI's en slaat ongewijzigde publicaties over.
-De Explorer-pagina biedt topiczoeken, AND-selectie en topics per publicatie.
-De functionele keten is getest op Ricgraph 3.5; inhoudelijke beoordeling en
+De zelfstandige Python-package `ricgraph-topics` verwerkt harvestbestanden met
+publicaties, datasets, software en media. De nieuwe workflow is:
+**classify → JSON + Markdown → eventueel controleren → import → Explorer**.
+Classificeren schrijft niet naar Ricgraph; importeren gebruikt exact het opgeslagen resultaat.
+Ondersteund zijn DOI's en Pure-ID's. De Explorer biedt topiczoeken, AND-selectie en topics per item.
+
+Begin bij de [gebruikershandleiding voor de bestandsworkflow](docs/file-workflow.md).
+De lokale OpenAlex v2-classifier selecteert standaard één primair topic.
+Technische integratie is getest op Ricgraph 3.5; inhoudelijke beoordeling en
 productieve topicsuitrol staan nog open.
 
-Installatie, configuratie, harvest-wrapper en hervatten: [operations.md](docs/operations.md).
-Test-Explorer in deze workspace: <http://127.0.0.1:3035/topicspage/>.
+Bestaande configuratie en de legacy-route die direct schrijft: [operations.md](docs/operations.md).
 
 Per aanpassing zijn gedrag, bestanden en verificatie beschreven:
 
@@ -26,7 +30,9 @@ Per aanpassing zijn gedrag, bestanden en verificatie beschreven:
 - [11: Inhoudelijke AI-beoordeling van de 100 topiclijsten](docs/changes/011-ai-review-100.md).
 - [12: Plan en haalbaarheidsproef voor publicaties, datasets, software en media](docs/changes/012-multitype-feasibility.md).
 
-De standaard gebruikt abstract + zinnen + LLM-termen met gewogen samenvoeging.
+- [13: Eerst een resultaatbestand, daarna aparte import](docs/changes/013-file-workflow.md).
+
+De legacy-route gebruikt abstract + zinnen + LLM-termen met gewogen samenvoeging.
 Zie [evaluatie](docs/evaluation.md) voor wat technisch en inhoudelijk is beoordeeld.
 
 De beschrijving hieronder betreft de oorspronkelijke prototypes.
