@@ -4,6 +4,8 @@ Deze repository blijft voorlopig **privé voor review**. Openbaar maken gebeurt
 pas na expliciete goedkeuring. Het is een zelfstandige afgeleide repository;
 de herkomst is hieronder vastgelegd, zonder automatische GitHub-forkvermelding.
 
+Voor review: [bekijk de wijzigingen ten opzichte van de oorspronkelijke basis](https://github.com/dgrotebeverborg/Ricgraph-topics-addon/compare/8ea738499ef7d002da618a36344b96fe78b6f58b...main).
+
 ## Herkomst
 
 Deze versie bouwt voort op
