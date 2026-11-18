@@ -1,4 +1,4 @@
-# Ricgraph Topics — doorontwikkelde versie
+# Ricgraph Topics Add-on
 
 ## Herkomst
 
@@ -9,8 +9,10 @@ Utrecht University. De oorspronkelijke Git-geschiedenis en auteursvermeldingen
 zijn behouden. De basis van deze ontwikkellijn is
 [commit 8ea7384](https://github.com/UtrechtUniversity/ricgraph-topics-HUgrad-winter2025-2026/commit/8ea738499ef7d002da618a36344b96fe78b6f58b).
 
-De verdere ontwikkeling gebeurt in een eigen repository. Het oorspronkelijke
-UU-project blijft ongewijzigd en blijft als `upstream` beschikbaar. Eventuele
+De verdere ontwikkeling gebeurt in
+**[dgrotebeverborg/Ricgraph-topics-addon](https://github.com/dgrotebeverborg/Ricgraph-topics-addon)**.
+De code en branches van het oorspronkelijke UU-project blijven ongewijzigd;
+het oorspronkelijke project blijft als `upstream` beschikbaar. Eventuele
 verbeteringen terugbrengen naar het oorspronkelijke project is een afzonderlijke,
 expliciete keuze van de beheerders.
 
@@ -94,8 +96,8 @@ It was developed as part of Utrecht University's Ricgraph infrastructure and can
 ## Installation
 
 ```bash
-git clone git@github.com:dgrotebeverborg/ricgraph-topics.git
-cd ricgraph-topics
+git clone git@github.com:dgrotebeverborg/Ricgraph-topics-addon.git
+cd Ricgraph-topics-addon
 python -m venv .venv
 source .venv/bin/activate          # or .venv\Scripts\activate on Windows
 pip install -r requirements.txt
