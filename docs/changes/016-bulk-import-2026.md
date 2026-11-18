@@ -1,83 +1,83 @@
-# 016 — Grootschalige topicimport in Ricgraph
+# 016 — Large-scale topic import into Ricgraph
 
-Op verzoek van de gebruiker is op 17 november 2026 daadwerkelijk naar de bestaande
-Ricgraph-database geschreven. De scope is de bestaande 2026 Pure/OpenAlex-harvest
-met beschrijvingen van minimaal 80 tekens na uitsluiten van URL's. Pure gaat voor
-OpenAlex. RSD-invoer uit de eerdere softwareproef is niet als Pure vermomd en is
-geen onderdeel van deze import. Er is geen nieuwe harvest uitgevoerd.
+At the user's request, actual writes were made to the existing Ricgraph database
+on 17 November 2026. Scope is the existing 2026 Pure/OpenAlex harvest with
+descriptions of at least 80 characters after excluding URLs. Pure takes priority
+over OpenAlex. RSD input from the earlier software trial was not disguised as Pure
+and is not part of this import. No new harvest was performed.
 
-## Resultaat
+## Result
 
-- 9.321 bronkandidaten na invoercontrole en bronprioriteit.
-- 365 categorieverschillen met bestaande graph-nodes uitgesloten; categorieën
-  zijn niet aangepast om de controle te laten slagen.
-- 8.956 items geclassificeerd met de lokale OpenAlex v2-classifier op GPU.
-- 10 lege selecties op skip: bestaande topictoekenningen blijven daar intact.
-- **8.946 items geschreven, 12.751 topictoekenningen, 0 importfouten.**
-- De add-on had vóór deze import 3 verwerkte items en heeft er nu 8.946;
-  de eerdere 3 vallen binnen deze batch en zijn met de nieuwe methode bijgewerkt.
-- 4.652 Pure- en 4.294 OpenAlex-invoerrecords geïmporteerd.
-- Onder andere 5.495 journal articles, 476 datasets, 98 software-items en
-  22 media-items. De overige categorieën staan in het lokale verificatierapport.
+- 9,321 source candidates after input validation and source priority.
+- 365 category mismatches with existing graph nodes excluded; categories were
+  not changed to pass validation.
+- 8,956 items classified with the local OpenAlex v2 classifier on GPU.
+- 10 empty selections set to skip: existing topic assignments remain intact there.
+- **8,946 items written, 12,751 topic assignments, 0 import errors.**
+- The add-on had 3 processed items before this import and now has 8,946;
+  the previous 3 are included in this batch and were updated with the new method.
+- 4,652 Pure and 4,294 OpenAlex input records imported.
+- Including 5,495 journal articles, 476 datasets, 98 software items and 22 media
+  items. Other categories are listed in the local verification report.
 
-De GPU bleek buiten de sandbox beschikbaar. De modelrun duurde ongeveer 30 minuten.
-De bronbestanden, gewichten en taxonomie zijn vastgelegd met hashes. De selectie
-is score **strikt > 0,10**, maximaal vier topics. Bij 2.783 van de 8.956
-classificaties is de modeltekst afgekapt. Dit is een automatische toekenning;
-de eerdere kwalitatieve AI-beoordelingen zijn geen menselijke validatie.
+The GPU turned out to be available outside the sandbox. The model run took about
+30 minutes. Source files, weights and taxonomy were recorded with hashes.
+Selection uses score **strictly > 0.10**, up to four topics. Model text was truncated
+in 2,783 of the 8,956 classifications. These are automatic assignments;
+the earlier qualitative AI assessments are not human validation.
 
-## Uitvoering en bescherming
+## Execution and protection
 
-1. Bestaande identiteit, volledige identifier en categorie vooraf tegen de
-   productiedatabase op localhost:7687 gecontroleerd.
-2. De officiële dry-run: 8.946 mogelijke writes, 10 skips, 0 fouten, 0 writes.
-3. Snapshot van de betrokken nodes, alle oorspronkelijke properties, gerichte
-   externe relaties met properties, bestaande eigen topicrelaties en topicnodes.
-4. Import in 19 partities: eerst 100, daarna maximaal 500 items per partitie.
-   Elke partitie is vóór doorgaan gecontroleerd op topics, beide relatierichtingen,
-   behoud van originele nodeproperties en exacte inhoud van externe relaties.
-5. De opgeslagen baseline-revisie is verbonden aan de bestaande optimistische
-   transactiecontrole; tussentijdse add-onwijzigingen worden geweigerd.
-6. Herhaalde dry-run over alle partities: **8.946 unchanged, 0 would_write,
-   0 failed**. Daarna volledige onafhankelijke databasecontrole geslaagd.
+1. Checked existing identity, full identifier and category against the production
+   database on localhost:7687 in advance.
+2. The official dry run: 8,946 possible writes, 10 skips, 0 errors, 0 writes.
+3. Snapshot of the affected nodes, all original properties, directed external
+   relationships with properties, existing add-on-owned topic relationships and topic nodes.
+4. Import in 19 partitions: first 100, then up to 500 items per partition.
+   Before proceeding, each partition was checked for topics, both relationship
+   directions, preservation of original node properties and exact contents of external relationships.
+5. The saved baseline revision is tied to the existing optimistic transaction
+   check; intervening add-on changes are rejected.
+6. Repeated dry run across all partitions: **8,946 unchanged, 0 would_write,
+   0 failed**. Full independent database verification then passed.
 
-Alleen relaties van `ricgraph-topics-addon/v1` worden vervangen. Broneigen
-topicrelaties en auteur-/organisatiekoppelingen blijven behouden. Er zijn geen
-nieuwe onderzoeksitems gemaakt en geen bestaande itemcategorieën gewijzigd.
-Gedeelde topicnodes worden hergebruikt; de classificatieherkomst is opgeslagen
-in de eigen `_rt_*`-properties en de resultaatbestanden.
+Only relationships belonging to `ricgraph-topics-addon/v1` are replaced.
+Source-owned topic relationships and author/organization links are preserved.
+No new research items were created and no existing item categories were changed.
+Shared topic nodes are reused; classification provenance is stored in the add-on's
+own `_rt_*` properties and the result files.
 
-## Verificatie en grenzen
+## Verification and limitations
 
-- Volledige suite inclusief de afzonderlijke testdatabase: **223 passed**.
-  De testserver draaide alleen op 7695, met een andere database-identiteit.
-- Vier aanvankelijk falende regressiecontroles voor bulkbeveiliging zijn
-  geslaagd na correctie; vijf controles slagen inclusief een echte testimport.
-- Codebeoordeling wees op bescherming tegen tussentijdse wijzigingen, vergelijking
-  van externe relatie-inhoud en hervatten van classificatie na gedeeltelijke
-  bestandspublicatie of een onderbroken laatste cache-regel. Deze zijn aangescherpt.
-- De laatste productiecontrole bevestigt alle 8.946 geselecteerde topiclijsten,
-  heen- en terugrelaties en behoud van oorspronkelijke properties/relaties.
-- De huidige Explorer-code is via Flask tegen de productiedatabase gecontroleerd:
-  startpagina van de Topics-add-on, details voor vier itemsoorten en AND-selectie.
-  Er is geen live Explorer-server gestart; geen visuele browseracceptatie geclaimd.
+- Full suite including the separate test database: **223 passed**.
+  The test server ran only on 7695, with a different database identity.
+- Four initially failing regression checks for bulk safeguards passed after
+  correction; five checks pass, including a real test import.
+- Code review identified protection against intervening changes, comparison of
+  external relationship contents and resuming classification after partial file
+  publication or an interrupted final cache line. These were strengthened.
+- Final production verification confirms all 8,946 selected topic lists,
+  forward and reverse relationships and preservation of original properties/relationships.
+- Current Explorer code was checked through Flask against the production database:
+  Topics add-on homepage, details for four item types and AND selection.
+  No live Explorer server was started; no visual browser acceptance is claimed.
 
-De tijdelijke testserver was aanvankelijk niet bereikbaar; de eerste testpogingen
-zijn daarom geen geslaagde runs. Een begrensd testproces hield de afzonderlijke
-server daarna in de voorgrond in leven met Java 21; de volledige suite slaagde.
+The temporary test server was initially unreachable; the first test attempts
+were therefore not successful runs. A bounded test process then kept the separate
+server alive in the foreground with Java 21; the full suite passed.
 
-## Bewijsbestanden
+## Evidence files
 
-- Workspace-hoofdmap: `topics-import-2026.html` met aantallen en voorbeelden.
-- Private runmap `.runtime/bulk-20261117/`: voorbereiding, source/graph-exclusions,
-  `classified.json`, `import-ready.json`, `import-plan.json`, de 19 batchbestanden,
-  rapporten per batch, `repeat-dry-run.json`, `verification.json` en uitvoerlogs.
-- `before-import.json` bevat de snapshot voor deze import; dit is geen volledige
-  back-up van de gehele database. De hash staat in import-plan en verification.
-- De opgeslagen partities zijn de daadwerkelijk geïmporteerde artefacten. Gebruik
-  die voor een identieke herhaalcontrole; het totale classificatiebestand is het
-  oorspronkelijke bronresultaat vóór partitionering.
+- Workspace root: `topics-import-2026.html` with counts and examples.
+- Private run directory `.runtime/bulk-20261117/`: preparation, source/graph-exclusions,
+  `classified.json`, `import-ready.json`, `import-plan.json`, the 19 batch files,
+  per-batch reports, `repeat-dry-run.json`, `verification.json` and execution logs.
+- `before-import.json` contains the snapshot for this import; this is not a full
+  backup of the entire database. Its hash is in import-plan and verification.
+- The saved partitions are the artifacts actually imported. Use them for an
+  identical repeat check; the overall classification file is the original source
+  result before partitioning.
 
-De runtime-scripts zijn lokale uitvoerhulpmiddelen; de productcode is voor deze
-import niet gewijzigd. Een inhoudelijke vervolgbeoordeling en verdere uitbreiding
-van RSD-invoer blijven aparte werkzaamheden.
+The runtime scripts are local execution helpers; product code was not changed for
+this import. Further substantive assessment and expanded RSD input support remain
+separate tasks.

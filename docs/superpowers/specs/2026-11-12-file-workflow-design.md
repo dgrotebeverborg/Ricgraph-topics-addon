@@ -1,57 +1,57 @@
-# Bestand eerst, import apart
+# File first, separate import
 
-De gebruiker heeft uitvoering goedgekeurd van classificeren naar bestand, optionele
-controle, en aparte import zonder nieuwe modelaanroep. De zelfstandige addon moet
-publicaties, datasets, software en pers/media met DOI of Pure-ID ondersteunen.
+The user has approved classification to a file, optional review, and separate
+import without a new model call. The standalone addon must support publications,
+datasets, software and press/media with DOI or Pure-ID.
 
-## Gedrag
+## Behavior
 
 `classify --input <manifest> --model-dir <dir> --model-manifest <json>
---taxonomy <json> --output <result.json> [--review <review.md>]` leest expliciet
-opgegeven harvestbestanden en gebruikt de lokaal geteste OpenAlex v2-classifier.
-Deze opdracht opent geen database. Bestaande output wordt niet overschreven.
-Een atomair JSON-resultaat is het overdrachtsformaat; Markdown is een leesweergave.
+--taxonomy <json> --output <result.json> [--review <review.md>]` reads explicitly
+specified harvest files and uses the locally tested OpenAlex v2 classifier.
+This command does not open a database. Existing output is not overwritten.
+An atomic JSON result is the transfer format; Markdown is a readable view.
 
-`import --input <result.json> --ricgraph-ini <ini> [--dry-run]` leest en valideert
-het hele bestand vóór graphmutaties. Geen Torch/Ollama/modelaanroep of extra
-catalogusdownload op dit pad. Dry-run controleert targets en schrijft niets.
-Alleen bestaande, unieke nodes met passende categorie worden bijgewerkt.
-Herhalen geeft ongewijzigd; een ouder artefact mag een nieuwer geïmporteerd resultaat
-niet terugdraaien. Bestaande Pure-bronprioriteit, transactiecontrole en eigenaar-
-afbakening blijven gelden. Een fout per graph-target wordt gerapporteerd; andere
-gevalideerde records mogen doorgaan. Fout exitcode bij gedeeltelijke mislukking.
+`import --input <result.json> --ricgraph-ini <ini> [--dry-run]` reads and validates
+the entire file before graph mutations. No Torch/Ollama/model calls or additional
+catalog download on this path. Dry-run checks targets and writes nothing.
+Only existing, unique nodes with a matching category are updated.
+Repeating the import yields unchanged; an older artifact must not roll back a
+more recently imported result. Existing Pure source priority, transaction checks
+and ownership boundaries still apply. An error for each graph target is reported;
+other validated records may proceed. Error exit code on partial failure.
 
-## Resultaat en controle
+## Result and review
 
-Schema `ricgraph-topics-results/v1`: UTC created_at, model/input-provenance en
-records met name/value/category/source/title/abstract/venue, candidates met id,
-naam, beschrijving en score, selected_topic_ids, decision (include/skip), status,
-afkapinformatie. Het onveranderlijke deel krijgt een SHA256-integriteitswaarde;
-alleen decision en selected_topic_ids mogen voor review worden gewijzigd.
-Selectie moet een unieke subset van de opgeslagen kandidaten zijn. Standaard
-alleen het hoofdtopic selecteren: OpenAlex-scores zijn concurrerende hoofdtopics.
-NOT_CLASSIFIABLE selecteert niets; expliciete import hiervan verwijdert alleen
-oude addon-toekenningen. decision=skip laat graphstate volledig intact.
-Geen authenticiteitsclaim voor de hash: het is een controle op bestandsconsistentie.
+Schema `ricgraph-topics-results/v1`: UTC created_at, model/input provenance and
+records with name/value/category/source/title/abstract/venue, candidates with id,
+name, description and score, selected_topic_ids, decision (include/skip), status,
+truncation information. The immutable part gets a SHA256 integrity value;
+only decision and selected_topic_ids may be changed for review.
+The selection must be a unique subset of the stored candidates. By default,
+select only the primary topic: OpenAlex scores represent competing primary topics.
+NOT_CLASSIFIABLE selects nothing; explicitly importing this removes only
+old addon assignments. decision=skip leaves graph state entirely intact.
+No authenticity claim for the hash: it checks file consistency.
 
-## Invoer en identiteit
+## Input and identity
 
-Nieuw manifest `ricgraph-topics-input/v1` met `sources:[{source, files, metadata_files}]`.
-`files` zijn de abstract-CSV's; `metadata_files` leveren TITLE/NAME/VALUE/CATEGORY
-uit dezelfde harvest. Titel-only metadatarecords blijven als zodanig zichtbaar.
-Bestaande oude manifesten blijven via de bestaande run-opdracht werken.
-Geen fuzzy resolutie of automatische DOI/Pure-ID-ontdubbeling tussen nodes.
-DOI normaliseren, Pure-ID als UUID valideren; toegestane namen DOI,
-PURE_ID_RESOUT, PURE_ID_PRESS_MEDIA. Dataset-export gebruikt zoals Ricgraph
-PURE_ID_RESOUT. Conflicterende inhoud binnen dezelfde bron weigeren vóór inference;
-Bronprioriteit bij dezelfde identiteit: Pure-abstract, OpenAlex-abstract,
-Pure titel-only, OpenAlex titel-only. Dubbele auteurregels met
-identieke inhoud worden samengevoegd. Relatieve paden tegen manifestdirectory.
+New manifest `ricgraph-topics-input/v1` with `sources:[{source, files, metadata_files}]`.
+`files` are the abstract CSVs; `metadata_files` provide TITLE/NAME/VALUE/CATEGORY
+from the same harvest. Title-only metadata records remain visible as such.
+Existing old manifests continue to work through the existing run command.
+No fuzzy resolution or automatic DOI/Pure-ID deduplication between nodes.
+Normalize DOI, validate Pure-ID as UUID; allowed names are DOI,
+PURE_ID_RESOUT, PURE_ID_PRESS_MEDIA. As in Ricgraph, dataset export uses
+PURE_ID_RESOUT. Reject conflicting content within the same source before inference;
+source priority for the same identity: Pure abstract, OpenAlex abstract,
+Pure title-only, OpenAlex title-only. Duplicate author rows with
+identical content are merged. Resolve relative paths against the manifest directory.
 
-## Grenzen
+## Boundaries
 
-De oude run blijft voor compatibiliteit, duidelijk beschreven als directe import.
-Geen automatische productie-uitrol of brede productieclassificatie. Echte
-modelproef op de bestaande 25 items en graph/import/Explorer op aparte database
-7695. Productiedatabase alleen read-only voor target-dry-run. De Explorer toont
-nu generieke items en behoudt bestaande DOI-detail-URL's en opmaak.
+The old run remains for compatibility, clearly described as direct import.
+No automatic production rollout or broad production classification. Real
+model trial on the existing 25 items and graph/import/Explorer on the separate database
+7695. Production database read-only for target dry-run. Explorer now shows
+generic items and retains existing DOI detail URLs and formatting.

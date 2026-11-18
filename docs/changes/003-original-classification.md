@@ -1,105 +1,104 @@
-# Aanpassing 3 — oorspronkelijke classificatielogica herstellen
+# Change 3 — restoring the original classification logic
 
-Datum: 3 november 2026.
+Date: 3 November 2026.
 
-## Aanleiding en afgesproken correctie
+## Background and agreed correction
 
-Aanpassing 2 week af van de oorspronkelijke repository: alleen het hele abstract
-leverde kandidaten, waarna het LLM daaruit koos. De gebruiker heeft gevraagd de
-oorspronkelijke logica zorgvuldig als uitgangspunt te nemen en in de add-on onder
-te brengen. Deze wijziging herstelt daarom de drie oorspronkelijke routes en hun
-scorecombinatie. Er wordt niet beweerd dat deze aanpak aantoonbaar beter is.
+Change 2 departed from the original repository: only the whole abstract provided
+candidates, from which the LLM then chose. The user asked for the original logic
+to be carefully used as the starting point and incorporated into the add-on.
+This change therefore restores the three original routes and their score
+combination. It does not claim that this approach is demonstrably better.
 
-## Wat behouden blijft uit de oorspronkelijke code
+## What is preserved from the original code
 
-De referentie is `scripts/make_keywords_from_dois.py`, met name
+The reference is `scripts/make_keywords_from_dois.py`, particularly
 `classify_abstract_whole`, `classify_abstract_by_sentences`,
-`match_llm_topics_to_openalex` en `add_final_keywords_column`.
+`match_llm_topics_to_openalex` and `add_final_keywords_column`.
 
-| Route | Werkwijze |
+| Route | Method |
 |---|---|
-| Hele abstract | Zoek de vijf OpenAlex-topics met de hoogste cosinusscores. |
-| Per zin | Splits op leestekens gevolgd door witruimte. Zoek per zin de beste vijf topics, tel hun scores per topic op en behoud de vijf hoogste totalen. |
-| LLM | Vraag het model zelfstandig om onderzoekstermen. Match iedere term via embeddings aan de volledige OpenAlex-catalogus. De beste match telt mee; de beste drie worden bewaard voor inspectie. |
-| Combineren | Tel per topic `0,8 × abstractscore + 0,6 × zinstotaal + 1,0 × LLM-matchscore` op. Bewaar maximaal tien topics. |
+| Whole abstract | Find the five OpenAlex topics with the highest cosine scores. |
+| Per sentence | Split on punctuation followed by whitespace. Find the best five topics per sentence, sum their scores per topic and retain the five highest totals. |
+| LLM | Ask the model independently for research terms. Match each term to the full OpenAlex catalog using embeddings. The best match contributes to the score; the best three are retained for inspection. |
+| Combination | Sum `0.8 × abstract score + 0.6 × sentence total + 1.0 × LLM match score` per topic. Retain up to ten topics. |
 
-Zoals in de oude code worden scores vóór de combinatie op twee decimalen afgerond.
-De zinscores worden **eerst opgeteld en daarna afgerond**. Bij meerdere verschillende
-LLM-termen die op hetzelfde OpenAlex-topic uitkomen, tellen de beste matchscores
-allemaal mee. Dubbele LLM-termen worden hoofdletterongevoelig samengevoegd.
-De tweede en derde match van een LLM-term tellen niet mee in de eindscore.
+As in the old code, scores are rounded to two decimal places before combination.
+Sentence scores are **summed first and rounded afterwards**. When several distinct
+LLM terms match the same OpenAlex topic, all their best-match scores contribute.
+Duplicate LLM terms are merged case-insensitively. The second and third matches
+for an LLM term do not contribute to the final score.
 
-Het LLM is in deze standaardmethode dus geen laatste jury die uit een beperkte
-kandidatenlijst kiest. Het levert een eigen bron van termen, zoals oorspronkelijk.
-De uiteindelijke topics zijn altijd IDs uit de ingelezen OpenAlex-catalogus.
+In this default method, the LLM therefore does not act as a final judge choosing
+from a limited candidate list. It provides an independent source of terms, as
+originally intended. Final topics are always IDs from the loaded OpenAlex catalog.
 
-## Bestanden die veranderen
+## Files changed
 
-| Bestand | Wijziging |
+| File | Change |
 |---|---|
-| `src/ricgraph_topics/classifier.py` | `Classifier` gebruikt weer de drie routes en gewichten. `Classification` bevat nu ook methode, bijdragen per topic, zinsnummers en de LLM-termkoppelingen. |
-| `src/ricgraph_topics/embeddings.py` | Nieuwe `ranked()`-methode levert topic-ID én cosinusscore. De eerdere `candidates()`-interface blijft beschikbaar. |
-| `src/ricgraph_topics/candidate_classifier.py` | De afwijkende methode uit aanpassing 2 is verplaatst naar `CandidateClassifier`, uitsluitend als expliciet te kiezen vergelijkingsvariant. |
-| `scripts/evaluate_topics.py` | Standaard `--method original-fusion`; de eerdere variant is beschikbaar als `--method candidate-llm`. Rapporten vermelden de methode. |
-| `tests/test_original_fusion.py` | Tests voor routes, bijdragen, afronding, afkappen van kandidaten, termdubbelen, foutafhandeling en fingerprints. Een test voert de echte oude samenvoegfunctie uit voor een vergelijking. |
-| `tests/test_classifier.py`, `tests/test_evaluation.py` | Tests van de eerdere variant blijven bestaan; de evaluatieopdracht test beide methoden en de nieuwe standaard. |
-| Ontwerp, implementatieplan en README | Leggen de gebruikerscorrectie en de actuele standaard vast. |
+| `src/ricgraph_topics/classifier.py` | `Classifier` uses the three routes and weights again. `Classification` now also contains the method, per-topic contributions, sentence numbers and LLM term mappings. |
+| `src/ricgraph_topics/embeddings.py` | A new `ranked()` method returns both topic ID and cosine score. The earlier `candidates()` interface remains available. |
+| `src/ricgraph_topics/candidate_classifier.py` | The different method from change 2 has moved to `CandidateClassifier`, solely as an explicitly selectable comparison variant. |
+| `scripts/evaluate_topics.py` | Defaults to `--method original-fusion`; the earlier variant is available as `--method candidate-llm`. Reports state the method. |
+| `tests/test_original_fusion.py` | Tests for routes, contributions, rounding, candidate truncation, duplicate terms, error handling and fingerprints. One test runs the actual old merging function for comparison. |
+| `tests/test_classifier.py`, `tests/test_evaluation.py` | Tests for the earlier variant remain; the evaluation command tests both methods and the new default. |
+| Design, implementation plan and README | Record the user's correction and the current default. |
 
-## Bewuste verschillen en hun reden
+## Deliberate differences and their reasons
 
-- **Geen stilzwijgende LLM-fallback.** De oude code vulde bij een LLM-fout of lege
-  uitvoer de LLM-kolom met embeddingresultaten. Dat laat dezelfde informatie als
-  extra LLM-bewijs meetellen. Nu wordt een fout doorgegeven. Een geldige lege
-  termenlijst geeft nul LLM-bijdrage; abstract- en zinscores blijven bestaan.
-- **Expliciet zonder LLM werken.** `Classifier(index, None)` gebruikt uitsluitend
-  abstract- en zinscores. Dit krijgt een andere fingerprint dan een ingeschakeld
-  LLM dat een lege lijst teruggeeft. Er wordt geen LLM-succes geregistreerd.
-- **JSON in plaats van komma-gescheiden tekst.** Daarmee kan een term met een
-  komma intact blijven en kunnen verkeerde antwoordvormen worden afgewezen.
-- **Stabiele IDs in plaats van namen.** Topicnamen kunnen wijzigen. De combinatie
-  en de uiteindelijke koppeling gebruiken daarom OpenAlex-IDs.
-- **Gelijke scores:** topic-ID bepaalt de volgorde. De oude eindrangschikking
-  behield de invoegvolgorde, beginnend met LLM-matches. Bij gelijke scores rond
-  positie tien kan daardoor een ander topic worden geselecteerd. De vaste
-  tie-break is expliciet en reproduceerbaar.
-- **Hele abstract voor het LLM.** De oude code stuurde maximaal 300 woorden. Nu
-  wordt tekst niet stilzwijgend afgesneden; te grote invoer krijgt een contextfout.
-- **Lokale modellen blijven voorlopig behouden.** Nomic en lokale Ollama vervangen
-  de oorspronkelijke MiniLM/Willma-combinatie. Ook gebruikt de huidige topicindex
-  naam en beschrijving, in plaats van het oude tekstformaat met hiërarchielabels.
-  Dit herstelt de oorspronkelijke rekenwijze, niet bit-voor-bit dezelfde resultaten.
+- **No silent LLM fallback.** When an LLM error or empty output occurred, the old
+  code filled the LLM column with embedding results. This counts the same information
+  as additional LLM evidence. An error is now propagated. A valid empty term list
+  gives zero LLM contribution; abstract and sentence scores remain.
+- **Explicit operation without an LLM.** `Classifier(index, None)` uses only abstract
+  and sentence scores. This gets a different fingerprint from an enabled LLM
+  returning an empty list. No LLM success is recorded.
+- **JSON instead of comma-separated text.** This keeps a term containing a comma
+  intact and allows invalid response formats to be rejected.
+- **Stable IDs instead of names.** Topic names can change. Combination and final
+  linking therefore use OpenAlex IDs.
+- **Tied scores:** topic ID determines order. The old final ranking preserved
+  insertion order, starting with LLM matches. Ties around position ten can therefore
+  result in a different selected topic. The fixed tie-break is explicit and reproducible.
+- **The whole abstract for the LLM.** The old code sent at most 300 words. Text is
+  no longer silently truncated; excessively large input receives a context error.
+- **Local models provisionally retained.** Nomic and local Ollama replace the
+  original MiniLM/Willma combination. The current topic index also uses name and
+  description instead of the old text format with hierarchy labels. This restores
+  the original calculation method, not bit-for-bit identical results.
 
-De fingerprint omvat de methode, catalogus/embeddingidentiteit, modeldigest,
-LLM-prompt, opties, limieten, gewichten, zinsplitsing en afrondingsregel.
-Een resultaat van de vorige methode wordt daardoor niet aangezien voor een
-resultaat van de herstelde methode.
+The fingerprint includes the method, catalog/embedding identity, model digest,
+LLM prompt, options, limits, weights, sentence splitting and rounding rule.
+A result from the previous method is therefore not mistaken for a result from
+the restored method.
 
-## Wat de scores wel en niet betekenen
+## What the scores mean and do not mean
 
-De score is een gewogen rangschikking, geen waarschijnlijkheid. Door het optellen
-kan hij boven 1 uitkomen. Herhaling in een abstract of meerdere vergelijkbare
-LLM-termen kan een topic zwaarder laten wegen. Ook de eenvoudige zinsplitsing kan
-bij afkortingen een verkeerde grens leggen. Deze eigenschappen zijn bewust niet
-tegelijkertijd herontworpen: eerst is de oorspronkelijke werkwijze hersteld.
+The score is a weighted ranking, not a probability. Summation can make it exceed 1.
+Repetition in an abstract or several similar LLM terms can give a topic more
+weight. Simple sentence splitting can also put a boundary in the wrong place at
+abbreviations. These properties were deliberately not redesigned at the same time:
+the original approach was restored first.
 
-Er is, net als oorspronkelijk, geen minimale relevantiedrempel vóór de top tien.
-Ook zwakke matches kunnen dus worden opgenomen. Dat moet inhoudelijk worden
-beoordeeld voordat gewichten, aantallen of drempels gericht worden aangepast.
+As originally, there is no minimum relevance threshold before the top ten.
+Weak matches can therefore also be included. This requires substantive assessment
+before targeted adjustments to weights, counts or thresholds.
 
-## Proef en beoordelen
+## Trial and assessment
 
-Dezelfde twintig abstracts uit aanpassing 2 zijn opnieuw door Qwen en Nemotron
-verwerkt, met dezelfde lokale catalogus en embeddingcache. De vorige resultaten
-blijven bewaard. Nieuwe bestanden:
+The same twenty abstracts from change 2 were processed again by Qwen and Nemotron,
+with the same local catalog and embedding cache. Previous results are preserved.
+New files:
 
-- `.runtime/classification/comparison-fusion.json`: volledige resultaten, inclusief
-  afzonderlijke scores en LLM-termkoppelingen.
-- `.runtime/classification/review-fusion.md`: leesbare topicvergelijking per DOI,
-  inclusief de eerder toegevoegde Nederlandse samenvattingen.
-- `.runtime/classification/evaluation-fusion.log`: voortgang en looptijden.
+- `.runtime/classification/comparison-fusion.json`: full results, including
+  individual scores and LLM term mappings.
+- `.runtime/classification/review-fusion.md`: readable topic comparison per DOI,
+  including the previously added Dutch summaries.
+- `.runtime/classification/evaluation-fusion.log`: progress and runtimes.
 
-De vorige `review.md` beschrijft de eerdere kandidatenmethode. Beoordelingen daarvan
-worden niet automatisch overgenomen op de nieuwe topicselecties.
+The previous `review.md` describes the earlier candidate method. Its assessments
+are not automatically carried over to the new topic selections.
 
 ```bash
 .runtime/addon-venv/bin/python scripts/evaluate_topics.py \
@@ -111,39 +110,37 @@ worden niet automatisch overgenomen op de nieuwe topicselecties.
   --method original-fusion
 ```
 
-Voor de eerdere variant gebruik je `--method candidate-llm`. Menselijke beoordeling
-van beide methoden en een definitieve modelkeuze blijven open; technische uitvoer
-is geen bewijs van betere topicrelevantie.
+Use `--method candidate-llm` for the earlier variant. Human assessment of both
+methods and a final model choice remain open; technical output is not evidence
+of better topic relevance.
 
-## Verificatie en impact
+## Verification and impact
 
-Eerst faalden twaalf tests op de ontbrekende herstelde logica. Daarna zijn ze
-uitgevoerd met de implementatie. Bij de eerste test bleek de handmatig genoteerde
-verwachte rangorde fout: 1,31 hoort vóór 1,30. Die verwachting is gecorrigeerd en
-een aparte test bevestigt de rangorde met de echte oorspronkelijke functie.
-Aanvullende tests beschermen de top-vijf-zinsgrens, afronding na aggregatie en
-meerdere LLM-termen die hetzelfde topic treffen.
+Twelve tests initially failed because the restored logic was missing. They were
+then run with the implementation. The first test revealed that the manually
+recorded expected order was wrong: 1.31 belongs before 1.30. That expectation was
+corrected, and a separate test confirms the ranking with the actual original
+function. Additional tests protect the top-five sentence limit, rounding after
+aggregation and multiple LLM terms matching the same topic.
 
-De onafhankelijke review vond geen belangrijke of kritieke afwijkingen. De
-verschillen bij gelijke scores en de vroegere 300-woordlimiet zijn hierboven
-expliciet beschreven.
+Independent review found no major or critical deviations. The differences in ties
+and the former 300-word limit are explicitly described above.
 
-Definitieve resultaten:
+Final results:
 
-- **99 tests geslaagd, 2 overgeslagen** met `python3 -m pytest -q`. De twee
-  database-integratietests blijven bewust opt-in; deze wijziging schrijft niets
-  naar de graph.
-- Ruff-controle en `git diff --check` geslaagd.
-- Qwen: **20/20 technisch geslaagd**, mediaan 5,00 seconden per abstract,
-  gemiddeld 9,6 eindtopics en 188 verschillende topics over de hele proef.
-- Nemotron: **20/20 technisch geslaagd**, mediaan 3,40 seconden per abstract,
-  gemiddeld 9,0 eindtopics en 178 verschillende topics over de hele proef.
-- Het nieuwe beoordelingsbestand bevat twintig bestaande samenvattingen en
-  veertig tabellen met afzonderlijke scorebijdragen. Het oude bestand is behouden.
+- **99 tests passed, 2 skipped** with `python3 -m pytest -q`. The two database
+  integration tests deliberately remain opt-in; this change writes nothing to the graph.
+- Ruff checks and `git diff --check` passed.
+- Qwen: **20/20 technically successful**, median 5.00 seconds per abstract,
+  mean 9.6 final topics and 188 distinct topics across the trial.
+- Nemotron: **20/20 technically successful**, median 3.40 seconds per abstract,
+  mean 9.0 final topics and 178 distinct topics across the trial.
+- The new assessment file contains twenty existing summaries and forty tables
+  with individual score contributions. The old file is preserved.
 
-Deze grotere aantallen topics zijn een gevolg van de herstelde combinatie en
-maximaal tien eindtopics; ze zijn geen bewijs van betere dekking of relevantie.
-De menselijke beoordeling en definitieve modelkeuze blijven open.
+These larger topic counts result from the restored combination and the maximum
+of ten final topics; they do not prove better coverage or relevance.
+Human assessment and the final model choice remain open.
 
-De draaiende Ricgraph-database en Explorer worden door deze wijziging niet
-gewijzigd. Er worden nog geen nieuwe topics aan publicaties in de graph gekoppeld.
+This change does not modify the running Ricgraph database or Explorer.
+No new topics are linked to publications in the graph yet.

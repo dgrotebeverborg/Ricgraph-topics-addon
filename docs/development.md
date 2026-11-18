@@ -1,30 +1,30 @@
-# Technische afspraken van de add-on
+# Technical conventions for the add-on
 
-## Graphadapter (aanpassing 4)
+## Graph adapter (change 4)
 
-- Bestaande DOI vereist: `_key = doi.lower().replace('|', '_') + '|doi'`.
-- OpenAlex-topicidentiteit volgt bestaande graph: `value=T123`,
-  `name=OPENALEX_TOPIC`, `_key=t123|openalex_topic`. De volledige OpenAlex-URL
-  is het stabiele topic-ID in de add-on.
-- Gedeelde topicnodes worden hergebruikt. Alleen nieuwe nodes krijgen de gewone
-  Ricgraph-properties; bestaande namen/comments/bronnen worden niet vervangen.
-  Eigen label `RicgraphTopicsTopic` en properties `_rt_topic_id`, `_rt_name` en
-  `_rt_name_lower` ondersteunen eigen weergave en naamupdates.
-- Alleen `LINKS_TO`-relaties met `_rt_owner=ricgraph-topics-addon/v1` behoren
-  aan de add-on. Beide richtingen worden opgeslagen volgens Ricgraph-gebruik.
-  Andere relaties worden nooit verwijderd; ook gedeelde topicnodes blijven staan.
-- DOI-properties `_rt_fingerprint`, `_rt_topic_ids`, `_rt_revision`, `_rt_method`
-  en `_rt_model_digest` beschrijven alleen de laatst geslaagde eigen verwerking.
-  Er worden geen abstracts of LLM-termen in de graph opgeslagen.
-- Vervangen van eigen relaties en status gebeurt in één Neo4j-transactie.
-  Een eigen controlnode serialiseert korte schrijftansacties. Vergelijking met
-  de gelezen fingerprint én revisie voorkomt overschrijven van een nieuwere run,
-  ook bij geforceerde herclassificatie met dezelfde fingerprint.
-- Eigen constraints hebben een `ricgraph_topics_`-prefix; er worden geen globale
-  constraints aan bestaande Ricgraph-labels toegevoegd. De adapter controleert
-  dubbele sleutels en weigert onduidelijke identiteit.
-- `get_state` controleert ook of de eigen heen- en terugrelaties nog overeenkomen
-  met de opgeslagen topiclijst. Een ontbrekende materialisatie kan vanuit de
-  classificatiecache worden hersteld.
-- Integratietests zijn opt-in, lezen `.runtime/test-db.json`, accepteren alleen
-  poort 7695 en controleren dat de database-identiteit verschilt van de bron.
+- An existing DOI is required: `_key = doi.lower().replace('|', '_') + '|doi'`.
+- OpenAlex topic identity follows the existing graph: `value=T123`,
+  `name=OPENALEX_TOPIC`, `_key=t123|openalex_topic`. The full OpenAlex URL
+  is the stable topic ID within the add-on.
+- Shared topic nodes are reused. Only new nodes receive the standard
+  Ricgraph properties; existing names/comments/sources are not replaced.
+  The add-on label `RicgraphTopicsTopic` and properties `_rt_topic_id`, `_rt_name` and
+  `_rt_name_lower` support the add-on's display and name updates.
+- Only `LINKS_TO` relationships with `_rt_owner=ricgraph-topics-addon/v1` belong
+  to the add-on. Both directions are stored according to Ricgraph conventions.
+  Other relationships are never removed; shared topic nodes are also retained.
+- DOI properties `_rt_fingerprint`, `_rt_topic_ids`, `_rt_revision`, `_rt_method`
+  and `_rt_model_digest` describe only the add-on's most recent successful processing.
+  No abstracts or LLM terms are stored in the graph.
+- Replacement of add-on relationships and state takes place in one Neo4j transaction.
+  An add-on control node serializes short write transactions. Comparing both
+  the fingerprint and revision read earlier prevents overwriting a newer run,
+  even during forced reclassification with the same fingerprint.
+- Add-on constraints have a `ricgraph_topics_` prefix; no global constraints
+  are added to existing Ricgraph labels. The adapter checks for duplicate
+  keys and rejects ambiguous identity.
+- `get_state` also checks whether the add-on's forward and reverse relationships
+  still match the stored topic list. Missing materialized results can be
+  restored from the classification cache.
+- Integration tests are opt-in, read `.runtime/test-db.json`, accept only
+  port 7695 and check that the database identity differs from the source.

@@ -1,26 +1,26 @@
-# Topicselectie boven drempel
+# Topic selection above a threshold
 
-De gebruiker kiest score **> 0,10**, maximaal vier topics, in plaats van één
-hoofdtopic of altijd drie. Geen model of taxonomie wijzigen. De file-first route
-maakt een selectie uit maximaal vier echte topic-kandidaten; de sentinel telt
-niet als topic en blijft bij de hoogste score `not_classifiable` opleveren.
-Geen score boven de drempel betekent een lege selectie, zonder fallback.
+The user chooses a score **> 0.10**, with at most four topics, instead of one
+primary topic or always three. Do not change the model or taxonomy. The file-first
+route selects from at most four genuine topic candidates; the sentinel does
+not count as a topic and still produces `not_classifiable` when it has the highest score.
+No score above the threshold means an empty selection, with no fallback.
 
-De CLI krijgt `--threshold` (standaard 0.10) en `--max-topics` (standaard 4,
-geheel getal 1–4). Alleen eindige drempels tussen 0 en 1 zijn geldig. Bewaar de
-selectieregel in provenance. De generieke artifact-API behoudt zonder expliciete
-selectieregel het eerdere primary-only gedrag voor bestaande aanroepers.
-Oude resultaatbestanden blijven leesbaar; nieuwe bestanden mogen vier kandidaten
-bevatten. Handmatige review blijft alleen decision/selected_topic_ids wijzigen.
+The CLI gets `--threshold` (default 0.10) and `--max-topics` (default 4,
+an integer from 1–4). Only finite thresholds between 0 and 1 are valid. Store the
+selection rule in provenance. Without an explicit selection rule, the generic
+artifact API retains the previous primary-only behavior for existing callers.
+Old result files remain readable; new files may contain four candidates.
+Manual review still changes only decision/selected_topic_ids.
 
-Alternatieven: altijd top 1 is te beperkt; altijd top 3 voegt aantoonbaar verkeerde
-onderwerpen toe. De gekozen drempel is een praktische proefregel, geen gemeten
-relevantiegrens: modelkansen blijven kansen voor alternatieve hoofdtopics.
+Alternatives: always top 1 is too limited; always top 3 demonstrably adds incorrect
+subjects. The chosen threshold is a practical trial rule, not a measured
+relevance boundary: model probabilities remain probabilities for alternative primary topics.
 
-Herhaal de CPU-proef met dezelfde 15 items en maak in de workspace-hoofdmap een
-HTML-bestand met gekozen en afgewezen kandidaten, naast de vorige varianten.
-Geen database-import. Bij lege include-selectie blijft de bestaande importsemantiek
-gelden: eigen topicrelaties worden verwijderd; dit moet zichtbaar blijven.
+Repeat the CPU trial with the same 15 items and create an HTML file in the
+workspace root showing selected and rejected candidates, alongside the previous variants.
+No database import. With an empty include selection, existing import semantics
+still apply: owned topic relationships are removed; this must remain visible.
 
-Goedgekeurde functionele keuze: gebruikersberichten van 17 november 2026,
-“> treshold … max 4” en “>0,1”. Implementatiedetails zijn keuzes van de agent.
+Approved functional choice: user messages of 17 November 2026,
+“> threshold … max 4” and “>0.1”. Implementation details are the agent's choices.

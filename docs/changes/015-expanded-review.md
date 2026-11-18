@@ -1,75 +1,76 @@
-# 015 — Grotere proef met softwarebeschrijvingen
+# 015 — Larger trial with software descriptions
 
-Op 17 november 2026 is de inhoudelijke proef uitgebreid tot 60 nieuwe identiteiten:
-20 datasets, 20 softwarepakketten met beschrijving en 20 media-items. De lokale
-OpenAlex v2-classifier draaide op CPU, met score strikt > 0,10 en maximaal vier
-topics. Voor alle 20 softwarepakketten is tevens een titel-only controle uitgevoerd:
-80 classificaties in totaal. Geen database benaderd of topics geïmporteerd.
+On 17 November 2026, the substantive trial was expanded to 60 new identities:
+20 datasets, 20 software packages with descriptions and 20 media items. The local
+OpenAlex v2 classifier ran on CPU, with a score strictly > 0.10 and up to four
+topics. A title-only control was also performed for all 20 software packages:
+80 classifications in total. No database was accessed and no topics were imported.
 
-## Invoer en betekenis
+## Input and meaning
 
-De datasets en media komen uit de bestaande openbare Pure-harvestbestanden.
-Pure-softwarevermeldingen in de lokaal onderzochte jaren bevatten geen abstracts.
-Daarom zijn publieke UU-softwarebeschrijvingen uit de Research Software Directory
-opgehaald: 46 van 64 softwarevermeldingen hadden een beschrijving; 20 zijn bewust
-over toepassingsgebieden gespreid. RSD staat expliciet als bron geregistreerd.
+Datasets and media come from the existing public Pure harvest files. Pure software
+entries in the locally investigated years contain no abstracts. Public UU software
+descriptions were therefore retrieved from the Research Software Directory:
+46 of 64 software entries had a description; 20 were deliberately spread across
+application areas. RSD is explicitly recorded as the source.
 
-Na uitsluiten van eerdere proefitems en weinig tekst bleven 148 datasets en
-22 media-items over. Een deterministische selectie op lexicale spreiding koos
-20 per groep. De dataset-bronjaartallen zijn niet gefilterd (2016–2027). Dit is
-geen willekeurige of representatieve steekproef. Identiteiten overlappen niet met
-de vorige 15-itemproef; verwante dataversies en onderwerpen kunnen wel voorkomen.
-Het Pure-label dataset bevat soms ook scripts of een presentatie.
+After excluding earlier trial items and items with little text, 148 datasets and
+22 media items remained. A deterministic selection based on lexical diversity
+chose 20 per group. Dataset source years were not filtered (2016–2027). This is
+not a random or representative sample. Identities do not overlap with the previous
+15-item trial; related data versions and subjects may still occur. The Pure dataset
+label sometimes also includes scripts or a presentation.
 
-Dit is een **experimentele inhoudelijke cohort**, geen importklaar resultaat.
-De productie-invoerlezer ondersteunt RSD nog niet rechtstreeks. Zeven software-
-items hebben in de gekozen bron geen concept-DOI en worden als RSD_SLUG herkend.
-Graph-identiteiten en categorieën zijn voor deze proef niet gecontroleerd.
+This is an **experimental substantive cohort**, not an import-ready result.
+The production input reader does not yet support RSD directly. Seven software
+items have no concept DOI in the chosen source and are identified as RSD_SLUG.
+Graph identities and categories were not checked for this trial.
 
-## Resultaat
+## Result
 
-86 topictoekenningen: 39 items met één topic, 17 met twee, 3 met drie, 1 met vier.
-Bij 6 items is de modelinvoer op tokens afgekapt. Er wordt niet aangevuld tot vier.
+86 topic assignments: 39 items with one topic, 17 with two, 3 with three, 1 with
+four. Model input was truncated by tokens for 6 items. There is no filling up to four.
 
-| AI-oordeel over geselecteerde lijst | Passend | Deels passend | Niet passend | Niet beoordeelbaar |
+| AI judgment of selected list | Appropriate | Partly appropriate | Inappropriate | Not assessable |
 |---|---:|---:|---:|---:|
 | Datasets | 15 | 4 | 0 | 1 |
-| Software met beschrijving | 13 | 7 | 0 | 0 |
+| Software with description | 13 | 7 | 0 | 0 |
 | Media | 9 | 10 | 0 | 1 |
 
-Software met alleen titel: 2 passend, 4 deels passend, 14 niet passend. Volgens
-de kwalitatieve AI-beoordeling voegt de beschrijving bij 17 pakketten betere
-onderwerpdekking toe; 2 blijven gelijk en 1 is onbeslist. Een lege titel-only
-selectie telt daarbij als onvoldoende onderwerpdekking, niet als een verkeerde
-topictoekenning. Er is geen gemeten accuracy of menselijke gouden standaard.
+Software with title only: 2 appropriate, 4 partly appropriate, 14 inappropriate.
+According to the qualitative AI assessment, descriptions improve subject coverage
+for 17 packages; 2 remain the same and 1 is undecided. An empty title-only selection
+counts as insufficient subject coverage here, not as an incorrect topic assignment.
+There is no measured accuracy or human gold standard.
 
-Eerst zijn verwachte onderwerpen uit de brontekst genoteerd, vervolgens zijn de
-selecties en alle 240 kandidaten beoordeeld aan de hand van de clusterbeschrijvingen.
-Software en media zijn afzonderlijk beoordeeld; de datasets door de hoofdagent.
-De hoofdagent controleerde volledigheid en de concrete toelichtingen bij alle items.
-Dit is geen interbeoordelaarsmeting. Menselijke beoordeling blijft open.
+Expected subjects were first noted from the source text, then selections and all
+240 candidates were assessed using cluster descriptions. Software and media were
+assessed separately; datasets were assessed by the lead agent. The lead agent
+checked completeness and specific explanations for every item. This is not an
+inter-rater measurement. Human assessment remains open.
 
-## Bevindingen
+## Findings
 
-- Betekenisvolle softwarebeschrijvingen voorkomen onder meer de filmassociatie bij
-  Yoda en kunstassociaties bij minimism. Domein en functie worden veel beter zichtbaar.
-- Een topicnaam kan misleiden: de concrete clusterbeschrijving blijkt soms veel
-  smaller dan het label. Hoge modelkans maakt zo'n cluster niet vanzelf relevant.
-- Vooral media houden te specifieke historische of geografische nevenclusters,
-  zoals Polen bij Utrechtse wijk-/woningbouwonderwerpen.
-- Een vaste drempel kan ook bruikbare neventopics verwijderen. De proef ondersteunt
-  gebruik als voorstel met controle, nog geen automatische productie-import.
+- Meaningful software descriptions prevent, among other things, film associations
+  for Yoda and art associations for minimism. Domain and function become much clearer.
+- A topic name can mislead: the specific cluster description sometimes proves
+  much narrower than its label. A high model probability does not automatically
+  make such a cluster relevant.
+- Media in particular retain overly specific historical or geographical secondary
+  clusters, such as Poland for Utrecht neighborhood/housing subjects.
+- A fixed threshold can also remove useful secondary topics. The trial supports
+  use as a proposal requiring review, not yet automatic production import.
 
-## Bestanden en verificatie
+## Files and verification
 
-In de workspace-hoofdmap: `topics-proef-60-items.html`, met filters voor type en
-AI-oordeel, zoekveld, volledige brontekst en de softwarevergelijking.
-Private runmap: `.runtime/expanded-review-20261117/` met selectie, bronhashes,
-RSD-snapshot, modelherkomst, voorspellingen, per-groepbeoordelingen,
-`review-summary.json`, `verification.json` en reproduceerbare scripts.
+In the workspace root: `topics-proef-60-items.html`, with type and AI judgment
+filters, a search field, full source text and the software comparison.
+Private run directory: `.runtime/expanded-review-20261117/` with selection,
+source hashes, RSD snapshot, model provenance, predictions, per-group assessments,
+`review-summary.json`, `verification.json` and reproducible scripts.
 
-Gecontroleerd: 60 unieke genormaliseerde identiteiten zonder eerdere proefidentiteiten;
-exacte bronbeschrijvingen en inputhashes; openbare Pure-visibility; 80 voorspellingen;
-strikte drempel/maximaal vier; 60 AI-oordelen; 60 HTML-kaarten; lokale links en
-JavaScript-syntaxis. Geen productcode gewijzigd voor deze proef en geen claims
-over een nieuwe live graph-/Exploreracceptatietest.
+Checked: 60 unique normalized identities without earlier trial identities;
+exact source descriptions and input hashes; public Pure visibility; 80 predictions;
+strict threshold/up to four; 60 AI judgments; 60 HTML cards; local links and
+JavaScript syntax. No product code changed for this trial and no claims of a
+new live graph/Explorer acceptance test.

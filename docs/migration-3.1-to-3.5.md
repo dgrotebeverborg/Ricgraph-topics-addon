@@ -1,186 +1,186 @@
-# Ricgraph 3.1 naar 3.5 met behoud van data
+# Ricgraph 3.1 to 3.5 while preserving data
 
-Status op 3 november 2026: **upgrade uitgevoerd en volledig gevalideerd; Explorer 3.5 draait op poort 3030**.
+Status on 3 November 2026: **upgrade completed and fully validated; Explorer 3.5 is running on port 3030**.
 
-## Uitgangspunt
+## Starting point
 
-De gebruiker wil de huidige installatie in `/home/david/ricgraph_venv` upgraden.
-De bestaande harvest vertegenwoordigt veel werk en moet behouden blijven.
-De officiële 3.5-release schrijft herinstallatie en herharvest voor; een directe
-datamigratie is daarom maatwerk en moet eerst op een herstelde kopie worden bewezen.
+The user wants to upgrade the current installation in `/home/david/ricgraph_venv`.
+The existing harvest represents substantial work and must be preserved.
+The official 3.5 release requires reinstallation and reharvesting; a direct
+data migration is therefore a custom procedure and must first be proven on a restored copy.
 
-De officiële tag `v3.5` staat klaar in de sibling-directory `../ricgraph-3.5`,
-op commit `262c738a74829933667bf64bebcaecfe90578bee`.
-De topics-code staat op branch `feat/ricgraph35-topics-addon`.
+The official tag `v3.5` is ready in the sibling directory `../ricgraph-3.5`,
+at commit `262c738a74829933667bf64bebcaecfe90578bee`.
+The topics code is on branch `feat/ricgraph35-topics-addon`.
 
-## Gemeten bestaande toestand
+## Measured existing state
 
-| Onderdeel | Waarde |
+| Component | Value |
 |---|---:|
 | Live Neo4j | 5.27.0 Community |
-| Alle nodes | 1.918.945 |
-| Alle gerichte relaties | 7.119.622 |
-| Nodes met label RicgraphNode | 1.907.980 |
-| Overige nodes, waaronder SciGraph | 10.965 |
-| DOI-nodes | 101.950 |
-| Bestaande OPENALEX_TOPIC-nodes | 4.049 |
-| Dubbele `_key`-groepen binnen RicgraphNode | 0 |
-| RicgraphNode zonder `_key` | 0 |
+| All nodes | 1,918,945 |
+| All directed relationships | 7,119,622 |
+| Nodes with label RicgraphNode | 1,907,980 |
+| Other nodes, including SciGraph | 10,965 |
+| DOI nodes | 101,950 |
+| Existing OPENALEX_TOPIC nodes | 4,049 |
+| Duplicate `_key` groups within RicgraphNode | 0 |
+| RicgraphNode without `_key` | 0 |
 
-De server rapporteert `/var/lib/neo4j/data` als datamap. De op schijf geïnstalleerde
-Neo4j-binaries zijn 2025.03.0, terwijl het draaiende proces 5.27.0 rapporteert.
-Backup/restore-tools moeten bij de echte bronversie passen; niet blind de lokale
-binaries over de bestaande database laten draaien.
+The server reports `/var/lib/neo4j/data` as its data directory. The Neo4j binaries
+installed on disk are 2025.03.0, while the running process reports 5.27.0.
+Backup/restore tools must match the actual source version; do not blindly run
+the local binaries against the existing database.
 
-De database is meer dan een standaardharvest: er zijn AFFILIATION-nodes,
-OpenAlex-topicdata, SciGraph-nodes en onder andere HAS_TOPIC/ABOUT-relaties.
-Er staan 32 lokale JSON-harvestbestanden (~3 GB), maar die zijn geen volledige
-back-up van al deze graphuitbreidingen.
+The database contains more than a standard harvest: it includes AFFILIATION nodes,
+OpenAlex topic data, SciGraph nodes and relationships such as HAS_TOPIC/ABOUT.
+There are 32 local JSON harvest files (~3 GB), but they are not a full backup
+of all these graph extensions.
 
-## Concreet te migreren of te controleren
+## Specific migration and verification requirements
 
-1. **Identifiers en sleutels.** 223.900 OPENALEX-nodes worden in nieuwe harvests
-   OPENALEX_ID_PERS genoemd, 196.359 PURE_UUID_PERS worden PURE_ID_PERS en
-   30.376 PURE_UUID_RESOUT worden PURE_ID_RESOUT. De bijbehorende `_key` verandert
-   mee. De eerste exacte name/value-conflictcontrole vond geen bestaande
-   bestemmingsnodes; een definitieve migratie moet ook genormaliseerde sleutels
-   en case-insensitive botsingen controleren vóór enige mutatie.
-2. **Labels.** Alle huidige Ricgraph-nodes hebben alleen RicgraphNode. 3.5 gebruikt
-   onder meer RicgraphPersonRoot, RicgraphPerson, RicgraphOrganization en
-   RicgraphResearchResult voor queries. Voeg labels volgens de 3.5-constanten toe;
-   behoud alle bestaande labels en laat niet-Ricgraph-nodes ongemoeid.
-3. **URL-properties.** `url_main` en `url_other` zijn bij alle 1.907.980 Ricgraph-nodes
-   strings. 3.5 verwacht URL-lijsten. Converteer bestaande waarden zonder informatie
-   te verliezen; test lege, ontbrekende en al geconverteerde waarden.
-4. **Nieuwe velden.** `access`, `license` en `url_asset` ontbreken. Gebruik expliciet
-   onbekende/lege waarden conform de 3.5-conventies. Een historische open-accessstatus
-   kan niet uit ontbrekende data worden afgeleid.
-5. **Lokale configuratie.** Behoud `openalex_domain_id`, `openalex_domain_label`,
-   `openalex_field_id`, `openalex_field_label` naast de 3.5-properties. Oude ini niet
-   blind kopiëren of vervangen. Behoud de volledige originele ini als privé-back-up.
-6. **Niet-eigen gegevens.** Bewaar alle properties, bronnen, historie, relatieproperties,
-   schemaobjecten en niet-Ricgraph-data. Een standaard Ricgraph-CSV-export is hiervoor
-   niet zonder verificatie voldoende.
+1. **Identifiers and keys.** In new harvests, 223,900 OPENALEX nodes are named
+   OPENALEX_ID_PERS, 196,359 PURE_UUID_PERS become PURE_ID_PERS and
+   30,376 PURE_UUID_RESOUT become PURE_ID_RESOUT. The associated `_key` changes
+   accordingly. The first exact name/value conflict check found no existing
+   destination nodes; a final migration must also check normalized keys
+   and case-insensitive collisions before any mutation.
+2. **Labels.** All current Ricgraph nodes have only RicgraphNode. 3.5 uses
+   RicgraphPersonRoot, RicgraphPerson, RicgraphOrganization and
+   RicgraphResearchResult, among others, for queries. Add labels according to the
+   3.5 constants; preserve all existing labels and leave non-Ricgraph nodes untouched.
+3. **URL properties.** `url_main` and `url_other` are strings on all 1,907,980 Ricgraph
+   nodes. 3.5 expects URL lists. Convert existing values without losing information;
+   test empty, missing and already converted values.
+4. **New fields.** `access`, `license` and `url_asset` are missing. Use explicitly
+   unknown/empty values according to the 3.5 conventions. Historical open-access
+   status cannot be inferred from missing data.
+5. **Local configuration.** Preserve `openalex_domain_id`, `openalex_domain_label`,
+   `openalex_field_id`, `openalex_field_label` alongside the 3.5 properties. Do not
+   blindly copy or replace the old ini. Keep the full original ini as a private backup.
+6. **Data outside the add-on's ownership.** Preserve all properties, sources, history,
+   relationship properties, schema objects and non-Ricgraph data. A standard
+   Ricgraph CSV export is not sufficient for this without verification.
 
-## Vereiste uitvoeringsvolgorde
+## Required execution order
 
-1. Leg een rustig moment vast zonder harvest/andere writers.
-2. Maak een consistente back-up met een passende Neo4j-methode. Een gewone kopie
-   van actieve databasebestanden geldt niet als herstelbewijs.
-3. Herstel de back-up in een afzonderlijke testinstance; controleer aantallen,
-   relaties, custom properties, schema en geselecteerde graphpaden.
-4. Test de conversies op die kopie, inclusief stoppen bij conflicten en opnieuw
-   uitvoeren zonder extra veranderingen. Bewaar een vóór/na-rapport.
-5. Start 3.5 Explorer tegen de gemigreerde kopie. Test startpagina, publicatiezoeken,
-   bestaande relaties en de nieuwe topics-aansluiting. Controleer dat aanvullende
-   bestaande applicaties niet van de hernoemde identifiers afhangen.
-6. Schakel de bestaande installatie in een onderhoudsmoment om. Eerst writers en
-   Explorer stilleggen, definitieve back-up, geteste migratie, code/config omschakelen,
-   gezondheid controleren. Oude code/config en back-up blijven als terugval beschikbaar.
-7. Hervat harvests pas nadat de controles slagen. Nieuwe ontbrekende metadata kan
-   later gericht worden aangevuld; geen volledige externe herharvest als standaardroute.
+1. Arrange a quiet period without harvests/other writers.
+2. Make a consistent backup using an appropriate Neo4j method. An ordinary copy
+   of active database files does not count as proof of recoverability.
+3. Restore the backup in a separate test instance; check counts, relationships,
+   custom properties, schema and selected graph paths.
+4. Test the conversions on that copy, including stopping on conflicts and rerunning
+   without additional changes. Save a before/after report.
+5. Start Explorer 3.5 against the migrated copy. Test the homepage, publication search,
+   existing relationships and the new topics integration. Check that additional
+   existing applications do not depend on the renamed identifiers.
+6. Switch the existing installation over during a maintenance window. First stop
+   writers and Explorer, take a final backup, run the tested migration, switch
+   code/configuration, and check health. Keep the old code/configuration and backup
+   available for rollback.
+7. Resume harvests only after the checks pass. Newly missing metadata can be
+   supplemented selectively later; a full external reharvest is not the default approach.
 
-## Uitvoering met volledige toegang
+## Execution with full access
 
-De eerdere sandboxbeperking is opgeheven. Een aparte Neo4j-testserver draait op
-Bolt 7695 / HTTP 7485. De oorspronkelijke server blijft op Bolt 7687.
+The earlier sandbox restriction has been lifted. A separate Neo4j test server runs
+on Bolt 7695 / HTTP 7485. The original server remains on Bolt 7687.
 
-De volledige logische back-up staat privé in `.runtime/backup-31/`. Deze bevat
-alle nodes, labels, properties, relaties en relatieproperties, plus schema en
-bestandschecksums. Het bron-bookmark was gelijk vóór en na de export: er waren
-geen commits tijdens het maken van de snapshot. Dit is geen kopie van actieve
-databasebestanden. De pickle-bestanden zijn uitsluitend voor deze zelfgemaakte,
-vertrouwde lokale back-up; laad nooit bestanden van derden met dit script.
+The full logical backup is stored privately in `.runtime/backup-31/`. It contains
+all nodes, labels, properties, relationships and relationship properties, plus schema
+and file checksums. The source bookmark was identical before and after the export:
+there were no commits while the snapshot was being created. This is not a copy of
+active database files. The pickle files are exclusively for this trusted, locally
+created backup; never load third-party files with this script.
 
-De volledige back-up is teruggezet en per record gecontroleerd met deterministische
-hashes, aantallen en oorspronkelijke node-identiteiten. Ook alle oorspronkelijke
-schemaobjecten zijn aanwezig op de testserver. De code/config/package-back-up staat
-in `.runtime/install-backup-31/`; runtime-bestanden worden niet gecommit.
+The full backup was restored and checked record by record using deterministic
+hashes, counts and original node identities. All original schema objects are also
+present on the test server. The code/configuration/package backup is in
+`.runtime/install-backup-31/`; runtime files are not committed.
 
-De conversie weigert botsende sleutels en overschrijft nodes uitsluitend als hun
-properties en labels na het verkrijgen van een transactielock nog overeenkomen
-met de gelezen versie. Een conflict draait de hele batch terug. Een herstart
-accepteert uitsluitend exact oorspronkelijke of exact geconverteerde bronrecords.
-Voordat de bestaande installatie wordt omgezet, moet een volledige testcontrole
-slagen. De controlereceipt is gekoppeld aan hashes van script, transformaties,
-backupmanifest en categorie-regels. Ook de bestaande database wordt na conversie
-volledig vergeleken, met een ongewijzigd bookmark tijdens die controle.
+The conversion rejects colliding keys and overwrites nodes only if their properties
+and labels still match the version read earlier after a transaction lock is acquired.
+A conflict rolls back the entire batch. A restart accepts only exactly original or
+exactly converted source records. Before the existing installation is converted,
+a full test verification must pass. The verification receipt is tied to hashes of
+the script, transformations, backup manifest and category rules. The existing database
+is also compared in full after conversion, with an unchanged bookmark during that check.
 
-## Bewezen op de testkopie
+## Proven on the test copy
 
-- Eerste conversie: 1.907.980 Ricgraph-nodes aangepast; totaal 1.918.945 nodes
-  en 7.119.622 relaties behouden.
-- Tweede conversie: nul wijzigingen.
-- Volledige vergelijking met de verwachte transformatie van de back-up geslaagd,
-  inclusief alle aanvullende graphdata; bookmark stabiel tijdens de controle.
-- 15 tests geslaagd, inclusief echte database-tests voor batchrollback bij
-  gelijktijdige wijzigingen.
-- Explorer 3.5 op poort 3035: zes HTTP-controles geslaagd voor startpagina,
-  DOI-zoeken, topics-route, publicatiedetails/resultaten en persoonsrelaties.
-  Er was geen browser beschikbaar voor visuele controle. De topics-route is
-  nog de upstream placeholder, niet de geplande topics-add-on.
+- First conversion: 1,907,980 Ricgraph nodes modified; totals of 1,918,945 nodes
+  and 7,119,622 relationships preserved.
+- Second conversion: zero changes.
+- Full comparison with the expected transformation of the backup passed,
+  including all additional graph data; bookmark stable during verification.
+- 15 tests passed, including real database tests for batch rollback under
+  concurrent changes.
+- Explorer 3.5 on port 3035: six HTTP checks passed for the homepage,
+  DOI search, topics route, publication details/results and person relationships.
+  No browser was available for visual inspection. The topics route is still
+  the upstream placeholder, not the planned topics add-on.
 
-## Bestaande installatie: voltooid
+## Existing installation: completed
 
-`/home/david/ricgraph_venv` gebruikt nu de officiële Ricgraph 3.5-release.
-110 upstream-bestanden zijn overgezet; aanvullende lokale bestanden zijn behouden.
-De oorspronkelijke Neo4j-server en database zijn blijven bestaan; er is geen
-Neo4j-engine-upgrade en geen externe herharvest uitgevoerd.
+`/home/david/ricgraph_venv` now uses the official Ricgraph 3.5 release.
+110 upstream files were transferred; additional local files were preserved.
+The original Neo4j server and database remained in place; no Neo4j engine
+upgrade or external reharvest was performed.
 
-De volledige controle van de bestaande database is geslaagd: alle verwachte
-nodegegevens en alle relaties komen overeen, inclusief uitbreidingen. Er zijn
-nog steeds 1.918.945 nodes, 7.119.622 relaties, 101.950 DOI-nodes en 4.049
-OPENALEX_TOPIC-nodes. De oude identifiers zijn vervangen, met behoud van hun
-aantallen; de definitieve controle vond geen ontbrekende of dubbele `_key`.
+The full verification of the existing database passed: all expected node data
+and all relationships match, including extensions. There are still 1,918,945
+nodes, 7,119,622 relationships, 101,950 DOI nodes and 4,049 OPENALEX_TOPIC nodes.
+The old identifiers were replaced while preserving their counts; the final
+check found no missing or duplicate `_key` values.
 
-Explorer draait op <http://127.0.0.1:3030>. Dezelfde zes HTTP-controles slagen
-daar; versie en importpad zijn gecontroleerd in de bestaande omgeving.
-De topics-add-on is nog niet gebouwd. Het bestaan van de upstream topics-route
-is geen bewijs van werkende topicclassificatie of gecombineerde topicfilters.
+Explorer runs at <http://127.0.0.1:3030>. The same six HTTP checks pass there;
+the version and import path were checked in the existing environment.
+The topics add-on has not yet been built. The existence of the upstream topics
+route is not evidence of working topic classification or combined topic filters.
 
-### Opnieuw starten en bewijsbestanden
+### Restarting and evidence files
 
-De Explorer is als gebruikersproces gestart, niet als nieuwe systeemservice.
-Na het stoppen van de huidige Explorer kan hij opnieuw worden gestart met:
+Explorer was started as a user process, not as a new system service.
+After stopping the current Explorer, it can be restarted with:
 
 ```bash
 cd /home/david/ricgraph_venv
 bin/python ricgraph_explorer/ricgraph_explorer.py
 ```
 
-De testomgeving gebruikt `.runtime/venv35/bin/python .runtime/start_explorer35.py`
-vanuit de add-on-repository en de afzonderlijke Neo4j in `.runtime/neo4j35`.
-Privécredentials staan in `.runtime/test-db.json` en de bijbehorende ini;
-gebruik deze nooit voor de bestaande database. De testkopie blijft beschikbaar.
+The test environment uses `.runtime/venv35/bin/python .runtime/start_explorer35.py`
+from the add-on repository and the separate Neo4j in `.runtime/neo4j35`.
+Private credentials are in `.runtime/test-db.json` and the corresponding ini;
+never use these for the existing database. The test copy remains available.
 
-Bewijs staat in `.runtime/backup-31/restore-verified.json`,
-`test-upgrade-verified.json`, `source-conversion.json` en
-`source-upgrade-verified.json`, en in `.runtime/explorer-source-checks.json`
-en `.runtime/activation-manifest.json`. Het log van de tweede testconversie
-(`.runtime/test-validation.log`) toont nul wijzigingen. De gebruikte scripts
-zijn tevens gearchiveerd onder `.runtime/backup-31/migration-tools/`.
+Evidence is in `.runtime/backup-31/restore-verified.json`,
+`test-upgrade-verified.json`, `source-conversion.json` and
+`source-upgrade-verified.json`, as well as `.runtime/explorer-source-checks.json`
+and `.runtime/activation-manifest.json`. The second test conversion log
+(`.runtime/test-validation.log`) shows zero changes. The scripts used are also
+archived under `.runtime/backup-31/migration-tools/`.
 
-Teruggaan naar 3.1 vereist **zowel** herstel van de oorspronkelijke graphback-up
-naar een lege database als herstel van de bijbehorende oude code/config/package.
-Alleen oude code terugzetten tegen de geconverteerde graph is geen terugvalpad.
-De volledige restore is op een aparte database bewezen; voer herstel nooit uit
-over een gevulde bestaande graph. Bewaar de volledige afgeschermde `.runtime/`
-met back-ups en uitvoerscripts; deze staat bewust niet in Git.
+Returning to 3.1 requires **both** restoring the original graph backup to an empty
+database and restoring the corresponding old code/configuration/package.
+Restoring only the old code against the converted graph is not a rollback path.
+The full restore has been proven on a separate database; never restore over
+an existing populated graph. Keep the entire access-restricted `.runtime/`
+with its backups and execution scripts; it is deliberately excluded from Git.
 
-## Herhaalbare audit
+## Repeatable audit
 
-Het script `scripts/migration/audit_ricgraph.py` bevat vaste leesqueries en
-verwerkt Neo4j HTTP-responses tot een rapport. Het wijzigt geen database en
-verwerkt geen credentials.
+The script `scripts/migration/audit_ricgraph.py` contains fixed read queries and
+processes Neo4j HTTP responses into a report. It does not modify any database
+or process credentials.
 
 ```bash
 python3 scripts/migration/audit_ricgraph.py --print-request \
   --output .runtime/migration/request.json
 ```
 
-Laat dit verzoek uitvoeren door een geautoriseerde databaseclient en bewaar de
-HTTP-response. Authenticatie blijft in lokale, afgeschermde configuratie; zet geen
-wachtwoord op de commandoregel of in versiebeheer.
+Have an authorized database client execute this request and save the HTTP response.
+Authentication remains in local, access-restricted configuration; do not put a
+password on the command line or in version control.
 
 ```bash
 python3 scripts/migration/audit_ricgraph.py \
@@ -191,5 +191,5 @@ python3 scripts/migration/audit_ricgraph.py \
 python3 -m pytest -q
 ```
 
-Een auditrapport is nadrukkelijk geen geslaagde migratie of back-up. Zelfs zonder
-gevonden conflicten blijven `backup_verified` en `ready_for_upgrade` op `false`.
+An audit report explicitly does not constitute a successful migration or backup.
+Even if no conflicts are found, `backup_verified` and `ready_for_upgrade` remain `false`.

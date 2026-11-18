@@ -1,32 +1,32 @@
-# 014 — Topics boven drempel, maximaal vier
+# 014 — Topics above a threshold, up to four
 
-Op verzoek is de standaard voor de file-first `classify`-opdracht veranderd van
-één hoofdtopic naar **score > 0,10, maximaal vier topics**. Precies 0,10 valt af;
-er is geen aanvulling tot vier en geen terugval naar een hoofdtopic bij een lege
-selectie. Instelbaar met `--threshold` en `--max-topics` (1–4). De classifier bewaart
-vier echte topic-kandidaten; de niet-classificeerbaar-uitkomst verbruikt geen slot.
-Als die uitkomst bovenaan staat blijft het record niet classificeerbaar.
+As requested, the default for the file-first `classify` command changed from one
+primary topic to **score > 0.10, up to four topics**. Exactly 0.10 is excluded;
+there is no filling up to four and no fallback to a primary topic for an empty
+selection. Configurable with `--threshold` and `--max-topics` (1–4). The classifier
+retains four actual topic candidates; the unclassifiable outcome does not consume
+a slot. If that outcome ranks first, the record remains unclassifiable.
 
-De gekozen regel staat onder `provenance.selection_policy` en valt onder de
-integriteitscontrole. Oude bestanden met maximaal drie kandidaten blijven
-importeerbaar. De generieke artifact-API behoudt zonder expliciete selection_policy
-het oude primary-only gedrag. Import neemt uitsluitend de opgeslagen selectie over.
-Lege selectie met include verwijdert zoals voorheen bestaande eigen relaties;
-skip behoudt ze. De legacy `run`-route is niet aangepast.
+The chosen rule is stored under `provenance.selection_policy` and covered by the
+integrity check. Old files with up to three candidates remain importable.
+Without an explicit selection_policy, the generic artifact API retains the old
+primary-only behavior. Import uses only the saved selection. As before, an empty
+selection with include removes existing relationships owned by the add-on;
+skip preserves them. The legacy `run` route was not modified.
 
-## Verificatie op 17 november 2026
+## Verification on 17 November 2026
 
-- Eerst 16 gerichte testfouten voor ontbrekend gedrag, daarna groen.
-- Volledige suite: 205 passed, 18 skipped (bestaande opt-in integratietests).
-- Ruff en git diff --check geslaagd; aparte codebeoordeling zonder bevindingen.
-- Dezelfde 15 Pure-items opnieuw lokaal op CPU geclassificeerd: 4 datasets,
-  1 software-item, 10 media-items. 27 toekenningen: 6 items met één topic,
-  7 met twee, 1 met drie en 1 met vier. Geen database-import uitgevoerd.
-- Vergelijking staat in workspace-hoofdmap `topics-drempel-010-max4.html`;
-  resultaat/rapport/script in `.runtime/threshold-20261117/` van de
-  `ricgraph-topics-file-workflow`-worktree.
+- First 16 targeted test failures for missing behavior, then green.
+- Full suite: 205 passed, 18 skipped (existing opt-in integration tests).
+- Ruff and git diff --check passed; separate code review with no findings.
+- The same 15 Pure items classified locally again on CPU: 4 datasets,
+  1 software item, 10 media items. 27 assignments: 6 items with one topic,
+  7 with two, 1 with three and 1 with four. No database import performed.
+- Comparison in workspace root `topics-drempel-010-max4.html`;
+  result/report/script in `.runtime/threshold-20261117/` in the
+  `ricgraph-topics-file-workflow` worktree.
 
-De proef laat zien dat de drempel veel bijvangst verwijdert, maar ook inhoudelijk
-bruikbare neventopics kan uitsluiten. Sommige ongeschikte topics hebben alsnog
-een score boven 0,10. Software met alleen een titel blijft onvoldoende beoordeelbaar.
-De AI-oordelen zijn kwalitatief; menselijke validatie en productie-uitrol staan open.
+The trial shows that the threshold removes many irrelevant additions, but can
+also exclude useful secondary topics. Some unsuitable topics still score above
+0.10. Software with only a title remains insufficiently assessable.
+The AI judgments are qualitative; human validation and production rollout remain open.

@@ -3,28 +3,28 @@
 <section class="w3-container" aria-labelledby="topics-search-heading">
 <div class="w3-card-4">
 <div class="w3-container w3-responsive">
-<h2 id="topics-search-heading">Topics zoeken en selecteren</h2>
-<p>Zoek topics en selecteer er maximaal tien. Items moeten aan <strong>alle geselecteerde topics</strong> voldoen.</p>
+<h2 id="topics-search-heading">Search and select topics</h2>
+<p>Search for topics and select up to ten. Items must match <strong>all selected topics</strong>.</p>
 <form method="get" action="/topicspage/">
-<label for="q">Topic zoeken</label>
+<label for="q">Search topics</label>
 <input id="q" class="w3-input w3-border" style="max-width:100%" type="text" name="q" value="{{ q }}" maxlength="200">
-<p><button class="w3-button uu-yellow w3-round-large w3-mobile" type="submit">Zoeken / selectie toepassen</button></p>
+<p><button class="w3-button uu-yellow w3-round-large w3-mobile" type="submit">Search / apply selection</button></p>
 <fieldset class="w3-border w3-padding">
-<legend>Beschikbare topics (maximaal 50 zoekresultaten)</legend>
+<legend>Available topics (up to 50 search results)</legend>
 <div class="w3-row-padding w3-stretch">
 {% for topic in choices %}
 <div class="w3-col s12 m6 l4 w3-padding-small">
 <label><input class="w3-check" type="checkbox" name="topic" value="{{ topic.id }}" {% if topic.id in selected %}checked{% endif %}> {{ topic.name }}</label>
 </div>
-{% else %}<p>Geen topics gevonden.</p>{% endfor %}
+{% else %}<p>No topics found.</p>{% endfor %}
 </div>
 </fieldset>
 <p>
-<button class="w3-button uu-yellow w3-round-large w3-mobile" type="submit">Toon items</button>
-<a class="w3-button w3-border rj-border-black w3-round-large w3-mobile" href="/topicspage/">Selectie wissen</a>
+<button class="w3-button uu-yellow w3-round-large w3-mobile" type="submit">Show items</button>
+<a class="w3-button w3-border rj-border-black w3-round-large w3-mobile" href="/topicspage/">Clear selection</a>
 </p>
 </form>
-{% if not selected and not detail %}<p>Selecteer een of meer topics om items te bekijken.</p>{% endif %}
+{% if not selected and not detail %}<p>Select one or more topics to view items.</p>{% endif %}
 </div>
 </div>
 </section>
@@ -32,24 +32,24 @@
 <section class="w3-container" aria-labelledby="topics-results-heading">
 <div class="w3-card-4">
 <div class="w3-container w3-responsive">
-<h2 id="topics-results-heading">{% if detail %}Topics bij deze item{% else %}Items met alle geselecteerde topics{% endif %}</h2>
+<h2 id="topics-results-heading">{% if detail %}Topics for this item{% else %}Items matching all selected topics{% endif %}</h2>
 {% if rows %}
 <table class="w3-table" aria-labelledby="topics-results-heading">
-<thead><tr class="uu-yellow"><th scope="col">Item</th><th scope="col">Toegekende topics</th><th scope="col">Details</th></tr></thead>
+<thead><tr class="uu-yellow"><th scope="col">Item</th><th scope="col">Assigned topics</th><th scope="col">Details</th></tr></thead>
 <tbody>
 {% for row in rows %}
 <tr>
 <td><p><strong>{{ row.title if row.title and row.title != 'unknown' else row.value }}</strong></p>
 <p>{% if row.doi_url %}<a href="{{ row.doi_url }}">{{ row.value }}</a>{% else %}{{ row.name }}: {{ row.value }}{% endif %}</p>
 {% if row.category %}<p>{{ row.category }}</p>{% endif %}</td>
-<td><ul>{% for topic in row.topics %}<li><a href="{{ topic.select_url }}">{{ topic.name }}</a></li>{% else %}<li>Geen topics toegekend door deze add-on.</li>{% endfor %}</ul></td>
-<td><ul><li><a href="{{ row.explorer_url }}">Details in Ricgraph</a></li><li><a href="{{ row.detail_url }}">Alle toegekende topics</a></li></ul></td>
+<td><ul>{% for topic in row.topics %}<li><a href="{{ topic.select_url }}">{{ topic.name }}</a></li>{% else %}<li>No topics assigned by this add-on.</li>{% endfor %}</ul></td>
+<td><ul><li><a href="{{ row.explorer_url }}">Details in Ricgraph</a></li><li><a href="{{ row.detail_url }}">All assigned topics</a></li></ul></td>
 </tr>
 {% endfor %}
 </tbody>
 </table>
-{% else %}<p>Geen items gevonden voor deze combinatie.</p>{% endif %}
-{% if next_url %}<p><a class="w3-button uu-yellow w3-round-large w3-mobile" href="{{ next_url }}">Volgende pagina →</a></p>{% endif %}
+{% else %}<p>No items found for this combination.</p>{% endif %}
+{% if next_url %}<p><a class="w3-button uu-yellow w3-round-large w3-mobile" href="{{ next_url }}">Next page →</a></p>{% endif %}
 </div>
 </div>
 </section>

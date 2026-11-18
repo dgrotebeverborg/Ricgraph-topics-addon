@@ -60,7 +60,7 @@ def create_artifact(records, classifier, provenance=None, selection_policy=None)
     }
     for i, record in enumerate(records, 1):
         logger.info(
-            "[%d/%d] Classificeren %s %s", i, len(records), record.name, record.value
+            "[%d/%d] Classifying %s %s", i, len(records), record.name, record.value
         )
         prediction = classifier.predict(record.title, record.abstract, record.venue)
         selected = (
@@ -228,19 +228,19 @@ def render_review(data):
     validate_artifact(data)
     policy = data["provenance"].get("selection_policy")
     selection_text = (
-        f"Automatische selectie bij export: score > {policy['threshold']:g}, maximaal {policy['max_topics']} topics; geen topic boven de drempel betekent een lege selectie. De selectie hieronder kan daarna handmatig zijn aangepast."
+        f"Automatic selection at export: score > {policy['threshold']:g}, at most {policy['max_topics']} topics; no topic above the threshold means an empty selection. The selection below may have been edited manually afterward."
         if policy is not None else
-        "Bij export is alleen het hoofdtopic geselecteerd; de selectie hieronder kan daarna handmatig zijn aangepast."
+        "Only the primary topic was selected at export; the selection below may have been edited manually afterward."
     )
     lines = [
-        "# Topics ter controle",
+        "# Topics for review",
         "",
-        f"Datum: {data['created_at']}",
-        f"Methode: {_text(data['model']['method'])}",
+        f"Date: {data['created_at']}",
+        f"Method: {_text(data['model']['method'])}",
         "",
-        "Dit verslag is een leesweergave. Pas voor import in het JSON-bestand alleen `decision` (include/skip) en `selected_topic_ids` aan. Bewerkingen van dit Markdown-bestand worden niet geïmporteerd.",
+        "This report is a read-only view. Before importing, edit only `decision` (include/skip) and `selected_topic_ids` in the JSON file. Edits to this Markdown file are not imported.",
         "",
-        selection_text + " Kandidaten zijn alternatieve hoofdtopics; hun kansen zijn geen onafhankelijke relevantiescores. Lege selectie bij include verwijdert bij import alleen bestaande addon-topics; skip laat het item ongemoeid.",
+        selection_text + " Candidates are alternative primary topics; their probabilities are not independent relevance scores. An empty selection with include removes existing add-on topics at import; skip leaves the item unchanged.",
         "",
     ]
     for n, row in enumerate(data["records"], 1):
@@ -249,18 +249,18 @@ def render_review(data):
         lines += [
             f"## {n}. {_text(r['title'] or r['value'])}",
             "",
-            f"Identiteit: {_text(r['name'])}: {_text(r['value'])}; type: {_text(r['category'])}; bron: {_text(r['source'])}.",
-            f"Besluit: {row['decision']}; status: {prediction['status']}; tekst afgekapt: {prediction['truncated']}.",
+            f"Identity: {_text(r['name'])}: {_text(r['value'])}; type: {_text(r['category'])}; source: {_text(r['source'])}.",
+            f"Decision: {row['decision']}; status: {prediction['status']}; text truncated: {prediction['truncated']}.",
             "",
             _text(r["abstract"])
-            or "*Geen beschrijving beschikbaar; alleen de titel is gebruikt.*",
+            or "*No description available; only the title was used.*",
             "",
-            "| Selectie | Topic | Kans op hoofdtopic |",
+            "| Selected | Topic | Primary-topic probability |",
             "|---|---|---:|",
         ]
         for c in prediction["candidates"]:
             lines.append(
-                f"| {'Ja' if c['id'] in row['selected_topic_ids'] else 'Nee'} | {_text(c['name'])} ({c['id']}) | {c['score']:.6f} |"
+                f"| {'Yes' if c['id'] in row['selected_topic_ids'] else 'No'} | {_text(c['name'])} ({c['id']}) | {c['score']:.6f} |"
             )
         lines.append("")
     return "\n".join(lines)

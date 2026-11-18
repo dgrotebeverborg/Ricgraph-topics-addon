@@ -1,10 +1,10 @@
-# Aanpassing 9 — Pure en OpenAlex als abstractbron
+# Change 9 — Pure and OpenAlex as abstract sources
 
-## Wat verandert
+## What changes
 
-Het zelfstandige topicsprogramma accepteert nu abstract-CSV's van zowel Pure als
-OpenAlex. De bestaande OpenAlex-manifesten blijven geldig. Een gecombineerd
-manifest noemt beide bronnen en hun expliciete bestanden:
+The standalone topics program now accepts abstract CSVs from both Pure and
+OpenAlex. Existing OpenAlex manifests remain valid. A combined manifest lists
+both sources and their explicit files:
 
 ```json
 {
@@ -16,68 +16,65 @@ manifest noemt beide bronnen en hun expliciete bestanden:
 }
 ```
 
-Voor dezelfde DOI heeft een bruikbaar Pure-abstract voorrang. Ontbreekt het,
-dan wordt OpenAlex gebruikt. De volgorde van bronnen in het manifest verandert
-niets aan deze keuze. Pure HTML wordt omgezet naar tekst, inclusief HTML-entiteiten
-en alineagrenzen. De topics blijven gestandaardiseerde OpenAlex-topics, ook als het
-abstract uit Pure komt.
+For the same DOI, a usable Pure abstract takes priority. If it is missing, OpenAlex
+is used. Source order in the manifest does not affect this choice. Pure HTML is
+converted to text, including HTML entities and paragraph boundaries. Topics remain
+standardized OpenAlex topics, even when the abstract comes from Pure.
 
-Bestanden worden niet automatisch gezocht buiten de opgegeven lijst. Een lege
-bronlijst blijft een lege invoerbron. Een mislukte harvest is geen geldige lege
-harvest: gebruik de gecombineerde lijst pas nadat beide harvests zijn gecontroleerd.
+Files are not automatically searched for outside the specified list. An empty
+source list remains an empty input source. A failed harvest is not a valid empty
+harvest: use the combined list only after both harvests have been checked.
 
-## Dubbele en conflicterende DOI's
+## Duplicate and conflicting DOIs
 
-Identieke records binnen een bron worden samengevoegd. Verschillende abstracts of
-categorieën voor dezelfde DOI binnen één bron geven standaard een fout, zoals
-voorheen. Met expliciet `"conflicts": "skip"` worden alle records voor die DOI
-uit **beide** bronnen uitgesloten en gerapporteerd. Een conflicterende Pure-DOI
-valt dus niet willekeurig terug op OpenAlex. Oude resultaten in de graph worden
-hierdoor niet verwijderd.
+Identical records within a source are merged. Different abstracts or categories
+for the same DOI within one source produce an error by default, as before.
+With explicit `"conflicts": "skip"`, all records for that DOI are excluded from
+**both** sources and reported. A conflicting Pure DOI therefore does not fall back
+arbitrarily to OpenAlex. This does not delete old results in the graph.
 
-De echte Pure-export voor 2026 bevatte zo'n conflict voor
-`10.1093/jncimonographs/lgag003`. Daarom gebruikt het voorbereide runmanifest de
-expliciete skip-optie. De onbewerkte harvestbestanden blijven bewaard.
+The real Pure export for 2026 contained such a conflict for
+`10.1093/jncimonographs/lgag003`. The prepared run manifest therefore uses the
+explicit skip option. Raw harvest files are preserved.
 
-De huidige add-on koppelt op DOI. Pure-records met alleen `PURE_ID_RESOUT` worden
-met `unsupported_name` gemeld. Er worden geen verzonnen DOI's of nieuwe
-publicatienodes aangemaakt.
+The current add-on links by DOI. Pure records with only `PURE_ID_RESOUT` are
+reported with `unsupported_name`. No invented DOIs or new publication nodes are created.
 
-## Herhaalruns en provenance
+## Repeat runs and provenance
 
-`AbstractRecord.source` wordt meegenomen in de fingerprint. De graphstatus bevat
-nu `_rt_abstract_source`, in dezelfde transactie als topicrelaties en overige
-verwerkingsstatus. Hierdoor invalideert de eerste verwerking met deze versie de
-oudere, nog bronloze fingerprints eenmaal.
+`AbstractRecord.source` is included in the fingerprint. Graph status now contains
+`_rt_abstract_source`, in the same transaction as topic relationships and other
+processing status. Consequently, the first processing with this version invalidates
+the older fingerprints that lack a source once.
 
-Een OpenAlex-only run overschrijft geen eerder Pure-resultaat, ook niet met
-`--reprocess`. Dit wordt apart geteld als `source_protected`. Voor herstel van
-ontbrekende Pure-relaties is de Pure- of gecombineerde invoer nodig. De graphadapter
-controleert deze voorrang ook transactioneel tegen gelijktijdige writers.
+An OpenAlex-only run does not overwrite an earlier Pure result, even with
+`--reprocess`. This is counted separately as `source_protected`. Restoring missing
+Pure relationships requires Pure or combined input. The graph adapter also checks
+this priority transactionally against concurrent writers.
 
-## Bestanden
+## Files
 
-- `models.py`: abstractbron, invoerpaden, uitgesloten DOI's en aantallen.
-- `inputs.py`: manifestvalidatie, Pure-tekstnormalisatie, bronkeuze en conflictbeleid.
-- `cli.py`: beschermt ook alle bestanden in gecombineerde manifesten tegen
-  overlappende cachepaden; rapporteert bronverdeling, conflicten en verdrongen records.
-- `pipeline.py` en `graph.py`: loggen/bewaren van de bron en behoud van Pure-resultaten.
-- `harvest.py` en `scripts/run_harvest_and_topics.py`: optionele `--source pure`;
-  passend standaardpatroon en bron in het manifest. Dit is de single-source
-  convenience-wrapper; gebruik voor beide bronnen samen het gecombineerde manifest.
-- Tests voor beide volgordes, HTML, ontbrekende abstracts, binnenbronconflicten,
-  uitsluiting over bronnen, manifestvalidatie, padbescherming, wrapper en graphstatus.
+- `models.py`: abstract source, input paths, excluded DOIs and counts.
+- `inputs.py`: manifest validation, Pure text normalization, source selection and conflict policy.
+- `cli.py`: also protects all files in combined manifests against overlapping
+  cache paths; reports source distribution, conflicts and displaced records.
+- `pipeline.py` and `graph.py`: log/store the source and preserve Pure results.
+- `harvest.py` and `scripts/run_harvest_and_topics.py`: optional `--source pure`;
+  matching default pattern and source in the manifest. This is the single-source
+  convenience wrapper; use the combined manifest for both sources together.
+- Tests for both orders, HTML, missing abstracts, within-source conflicts,
+  cross-source exclusion, manifest validation, path protection, wrapper and graph status.
 
-## Verificatie
+## Verification
 
-Nieuwe gedragsgevallen zijn eerst falend getest en daarna geïmplementeerd.
-154 tests slagen inclusief de database-integratietests. Ook een batch met uitsluitend
-conflicten vermeldt de uitgesloten DOI’s in het eindrapport; dit is na review toegevoegd.
-De echte Pure-CSV is met de CLI gevalideerd; input is dus niet alleen tegen
-synthetische fixtures getest. Een onafhankelijke reviewer bevestigde de noodzaak
-van het conflictbeleid en vond geen andere belangrijke problemen in bronprioriteit,
-fingerprints, invoerpadbescherming of transactionele broncontrole.
+New behavior cases were first tested to fail and then implemented.
+154 tests pass, including database integration tests. Even a batch containing only
+conflicts lists the excluded DOIs in the final report; this was added after review.
+The real Pure CSV was validated with the CLI, so input has not been tested only
+against synthetic fixtures. An independent reviewer confirmed the need for the
+conflict policy and found no other major problems in source priority, fingerprints,
+input path protection or transactional source checks.
 
-De operationele harvestresultaten en definitieve testuitkomst staan in
-[harvest-2026.md](../harvest-2026.md). De classificatiemethode en Explorer-opmaak
-zijn in deze aanpassing niet gewijzigd.
+Operational harvest results and the final test outcome are in
+[harvest-2026.md](../harvest-2026.md). The classification method and Explorer
+formatting were not changed in this update.

@@ -1,64 +1,61 @@
-# Aanpassing 11 — inhoudelijke AI-beoordeling van de 100 topiclijsten
+# Change 11 — substantive AI assessment of the 100 topic lists
 
-Op verzoek zijn alle honderd artikelen in
-`.runtime/review-100-20261104/review.md` inhoudelijk beoordeeld door Codex.
-Per artikel zijn twee oordelen toegevoegd: één over de volledige OpenAlex-lijst
-en één over onze volledige lijst, telkens met een concrete toelichting op de
-relevantie en rangschikking. De bestaande menselijke beoordelingsvelden blijven open.
+As requested, Codex assessed the content of all one hundred articles in
+`.runtime/review-100-20261104/review.md`. Two judgments were added per article:
+one for the full OpenAlex list and one for our full list, each with a specific
+explanation of relevance and ranking. Existing human assessment fields remain open.
 
-## Werkwijze en betekenis
+## Method and meaning
 
-De beoordeling gebruikt het volledige getoonde abstract en de toegewezen topics.
-Bij twijfel over een topicnaam is de beschrijving in de lokale catalogus
-geraadpleegd. Dat is belangrijk: het cluster “Topic Modeling” omvat bijvoorbeeld
-ook machinevertaling en pretrained taalmodellen. Een letterlijk gelezen label
-kan daardoor een onterecht negatief oordeel opleveren.
+The assessment uses the complete displayed abstract and assigned topics.
+When a topic name was ambiguous, its description in the local catalog was
+consulted. This matters: for example, the “Topic Modeling” cluster also includes
+machine translation and pretrained language models. Reading a label literally
+can therefore lead to an unjustified negative judgment.
 
-- **Passend:** de centrale inhoud is gedekt en de topics zijn overwegend gedragen.
-- **Deels passend:** een relevante kern, maar duidelijke verkeerde domeinen,
-  onvoldoende onderbouwde extra topics of een belangrijke rangschikkingsfout.
-- **Niet passend:** verkeerde onderwerpen domineren en de kern is onvoldoende
-  vertegenwoordigd.
+- **Appropriate:** the central content is covered and the topics are mostly supported.
+- **Partly appropriate:** a relevant core, but clearly incorrect domains,
+  insufficiently supported extra topics or a major ranking error.
+- **Inappropriate:** incorrect subjects dominate and the core is insufficiently represented.
 
-De artikelen zijn in drie afzonderlijke groepen beoordeeld, gevolgd door een
-controle van de toelichtingen, twijfelgevallen en consistentie. Dit is een
-kwalitatieve AI-beoordeling, geen menselijke validatie, interbeoordelaarsmeting
-of gouden standaard. De volledige publicaties zijn niet gelezen. Bij zeer korte
-of titelachtige abstracts is de beperkte beoordelingsbasis benoemd.
+Articles were assessed in three separate groups, followed by a check of the
+explanations, borderline cases and consistency. This is a qualitative AI assessment,
+not human validation, an inter-rater measurement or a gold standard. Full publications
+were not read. The limited assessment basis was noted for very short or title-like abstracts.
 
-## Uitkomst
+## Outcome
 
-| Volledige lijst | Passend | Deels passend | Niet passend |
+| Full list | Appropriate | Partly appropriate | Inappropriate |
 |---|---:|---:|---:|
 | OpenAlex | 91 | 9 | 0 |
-| Onze topics | 5 | 92 | 3 |
+| Our topics | 5 | 92 | 3 |
 
-Deze aantallen zijn geen gemeten nauwkeurigheid en geen vergelijking bij een
-gelijk aantal topics: OpenAlex levert drie topics per artikel, onze methode
-maximaal tien. Langere lijsten bieden meer gelegenheid voor bijvangst. De
-samengestelde scores zijn niet als bewijs voor relevantie gebruikt.
+These counts are not measured accuracy and do not compare equal numbers of topics:
+OpenAlex supplies three topics per article, while our method supplies up to ten.
+Longer lists offer more opportunities for irrelevant additions. Composite scores
+were not used as evidence of relevance.
 
-Onze lijsten bevatten vaak een bruikbare kern, maar ook onderwerpen uit andere
-vakgebieden. Bij artikel 5 staat faillissementsvoorspelling bovenaan een studie
-over klinische DVT-voorspelmodellen. Het oordeel is daar deels passend, omdat
-statistiek, DVT en machine learning in de zorg wel vertegenwoordigd zijn.
-Bij artikelen 31, 86 en 87 domineert de verkeerde focus zo sterk dat onze hele
-lijst niet passend is beoordeeld. De OpenAlex-lijsten zijn in deze beoordeling
-meestal gerichter, maar bevatten ook onvoldoende gedragen neventopics.
+Our lists often contain a useful core, but also subjects from other disciplines.
+For article 5, bankruptcy prediction ranks first for a study of clinical DVT
+prediction models. The judgment there is partly appropriate because statistics,
+DVT and machine learning in healthcare are represented. For articles 31, 86 and
+87, the incorrect focus dominates so strongly that our entire list was rated
+inappropriate. In this assessment, OpenAlex lists are usually more focused, but
+also contain insufficiently supported secondary topics.
 
-## Bestanden en controle
+## Files and checks
 
-De individuele oordelen staan lokaal in `assessments.json`; `render.py` leest
-deze bij het genereren van `review.md`, zodat opnieuw renderen de AI-oordelen
-behoudt. `summary.json` bevat de aantallen, beoordelingsbasis, openstaande
-menselijke beoordeling en bijgewerkte Markdown-checksum. De volledige abstracts
-en beoordelingen blijven in de genegeerde runtime-map.
+Individual judgments are stored locally in `assessments.json`; `render.py` reads
+them when generating `review.md`, so rerendering preserves the AI judgments.
+`summary.json` contains counts, assessment basis, pending human assessment and
+the updated Markdown checksum. Full abstracts and assessments remain in the
+ignored runtime directory.
 
-Gecontroleerd: honderd unieke DOI's met bijbehorende artikelnummers, tweehonderd
-inhoudelijke oordelen, honderd artikelankers en honderd open menselijke
-beoordelingsblokken. Alle bestaande artikelinhoud tot en met de topiclijsten,
-scores en verwerkingstijden is exact gelijk gebleven. De eerder verwijderde
-letterlijke bronblokken zijn niet teruggeplaatst.
+Checked: one hundred unique DOIs with associated article numbers, two hundred
+substantive judgments, one hundred article anchors and one hundred open human
+assessment blocks. All existing article content through the topic lists, scores
+and processing times has remained exactly the same. The previously removed
+literal source blocks were not restored.
 
-De classifier, harvestinvoer en Ricgraph-opslag zijn niet gewijzigd of opnieuw
-uitgevoerd. Deze aanpassing voegt uitsluitend de beoordeling en documentatie toe.
+The classifier, harvest input and Ricgraph storage were not modified or rerun.
+This change adds only the assessment and documentation.

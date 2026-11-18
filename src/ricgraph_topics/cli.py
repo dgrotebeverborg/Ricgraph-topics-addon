@@ -98,7 +98,7 @@ def main(argv=None) -> int:
         try:
             protected = [args.input, *batch.input_paths]
             logging.getLogger("ricgraph_topics.cli").info(
-                "Start topicsrun: %d publicaties; modellen en database voorbereiden",
+                "Starting topic run: %d publications; preparing models and database",
                 len(batch.records),
             )
             report = execute(

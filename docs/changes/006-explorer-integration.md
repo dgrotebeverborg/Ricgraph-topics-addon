@@ -1,40 +1,39 @@
-# Aanpassing 6 — topics bekijken in Ricgraph Explorer 3.5
+# Change 6 — viewing topics in Ricgraph Explorer 3.5
 
-## Verandering en reden
+## Change and reason
 
-De afgesproken eerste versie is beschikbaar op `/topicspage/`: topics zoeken en
-selecteren, publicaties vinden die aan **alle** geselecteerde topics voldoen, en
-per DOI de toegekende topics bekijken. Personen en organisaties maken geen deel
-uit van deze add-onpagina.
+The agreed first version is available at `/topicspage/`: search and select topics,
+find publications matching **all** selected topics, and view assigned topics per
+DOI. People and organizations are outside the scope of this add-on page.
 
-- `explorer/queries.py` leest uitsluitend eigen topicverbindingen, met parameters,
-  begrensde resultaten en stabiele paginering op de Ricgraph-sleutel.
-- `explorer/views.py` valideert maximaal tien selecties en de selectiegebonden
-  paginacursor. De template escaped titels en topicnamen. Publicaties linken ook
-  naar de gewone Ricgraph-detailpagina en de DOI.
-- `explorer/integration.py` gebruikt de bestaande Ricgraph-verbinding en
-  Explorer-paginakop/-voet. Pagina's roepen geen classificatiemodel aan.
-- `scripts/install_explorer_addon.py` vervangt één blueprint-import door een
-  optionele hook. Het controleert versie 3.5 en de verwachte broncode, bewaart een
-  backup en is herhaalbaar. De patch staat ook in `integration/`.
-- Packageconfig levert de HTML-template mee en declareert Flask en Neo4j.
+- `explorer/queries.py` reads only topic relationships owned by the add-on, using
+  parameters, bounded results and stable pagination by Ricgraph key.
+- `explorer/views.py` validates a maximum of ten selections and the selection-bound
+  page cursor. The template escapes titles and topic names. Publications also
+  link to the ordinary Ricgraph detail page and the DOI.
+- `explorer/integration.py` uses the existing Ricgraph connection and Explorer
+  page header/footer. Pages do not call a classification model.
+- `scripts/install_explorer_addon.py` replaces one blueprint import with an optional
+  hook. It checks version 3.5 and the expected source code, keeps a backup and is
+  repeatable. The patch is also in `integration/`.
+- Package configuration includes the HTML template and declares Flask and Neo4j.
 
-De verwerking blijft een zelfstandig package/proces. De Explorer heeft een kleine
-versiegebonden integratiehook nodig om de eigen pagina te tonen; zonder geïnstalleerd
-package gebruikt die hook de oorspronkelijke Ricgraph-pagina.
+Processing remains a standalone package/process. Explorer needs a small
+version-specific integration hook to display the add-on page; without the
+installed package, that hook uses the original Ricgraph page.
 
-## Verificatie en huidige omgeving
+## Verification and current environment
 
-Flask-tests controleren selectie, zoeken, escaping, foutmeldingen, details en
-cursorvalidatie. Echte Neo4j-tests controleren AND-doorsnede, paginering en de
-keten classificatie → graph → Explorer → cacheherstel.
+Flask tests check selection, search, escaping, error messages, details and cursor
+validation. Real Neo4j tests check the AND intersection, pagination and the chain
+classification → graph → Explorer → cache restoration.
 
-De geïnstalleerde test-Explorer op <http://127.0.0.1:3035/topicspage/> is via echte
-HTTP-requests gecontroleerd: homepage, topiczoeken, AND-resultaat en DOI-details
-geven 200 en tonen de verwachte publicatie. Een visuele browsercontrole was niet
-beschikbaar: de browsertool bood geen browser aan. Er wordt dus geen visuele
-acceptatie geclaimd.
+The installed test Explorer at <http://127.0.0.1:3035/topicspage/> was checked
+through real HTTP requests: homepage, topic search, AND result and DOI details
+return 200 and display the expected publication. A visual browser check was not
+available: the browser tool offered no browser. Visual acceptance is therefore
+not claimed.
 
-De productieve Explorer op 3030 heeft deze hook niet gekregen. De inhoudelijke
-kwaliteit van de toegekende topics is op verzoek van de gebruiker uitgesteld.
-Zie [operations.md](../operations.md) voor installatie en herhalen.
+The production Explorer on 3030 did not receive this hook. Assessment of the
+substantive quality of assigned topics has been postponed at the user's request.
+See [operations.md](../operations.md) for installation and repeat runs.

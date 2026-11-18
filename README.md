@@ -1,81 +1,81 @@
 # Ricgraph Topics Add-on
 
-Deze repository blijft voorlopig **privé voor review**. Openbaar maken gebeurt
-pas na expliciete goedkeuring. Het is een zelfstandige afgeleide repository;
-de herkomst is hieronder vastgelegd, zonder automatische GitHub-forkvermelding.
+This repository remains **private for review**. It will only be made public after
+explicit approval. It is an independent derivative repository; its origins are
+documented below without an automatic GitHub fork label.
 
-Voor review: [bekijk de wijzigingen ten opzichte van de oorspronkelijke basis](https://github.com/dgrotebeverborg/Ricgraph-topics-addon/compare/8ea738499ef7d002da618a36344b96fe78b6f58b...main).
+For review: [compare the changes with the original baseline](https://github.com/dgrotebeverborg/Ricgraph-topics-addon/compare/8ea738499ef7d002da618a36344b96fe78b6f58b...main).
 
-## Herkomst
+## Origins
 
-Deze versie bouwt voort op
+This version builds on
 **[UtrechtUniversity/ricgraph-topics-HUgrad-winter2025-2026](https://github.com/UtrechtUniversity/ricgraph-topics-HUgrad-winter2025-2026)**,
-oorspronkelijk ontwikkeld door **David Grote Beverborg en Daan Romijn** binnen
-Utrecht University. De oorspronkelijke Git-geschiedenis en auteursvermeldingen
-zijn behouden. De basis van deze ontwikkellijn is
+originally developed by **David Grote Beverborg and Daan Romijn** at Utrecht
+University. The original Git history and author credits have been preserved.
+This development line is based on
 [commit 8ea7384](https://github.com/UtrechtUniversity/ricgraph-topics-HUgrad-winter2025-2026/commit/8ea738499ef7d002da618a36344b96fe78b6f58b).
 
-De verdere ontwikkeling gebeurt in
+Further development takes place in
 **[dgrotebeverborg/Ricgraph-topics-addon](https://github.com/dgrotebeverborg/Ricgraph-topics-addon)**.
-De code en branches van het oorspronkelijke UU-project blijven ongewijzigd;
-het oorspronkelijke project blijft als `upstream` beschikbaar. Eventuele
-verbeteringen terugbrengen naar het oorspronkelijke project is een afzonderlijke,
-expliciete keuze van de beheerders.
+The code and branches of the original UU project remain unchanged; that project
+remains available as `upstream`. Contributing improvements back to the original
+project is a separate, explicit decision for its maintainers.
 
-| Onderdeel | Oorspronkelijke implementatie | Deze doorontwikkeling |
+| Component | Original implementation | This version |
 |---|---|---|
-| Classificatie | Abstract- en zinsvergelijking, aangevuld met LLM-termen | Lokale OpenAlex v2-classifier; score > 0,10, maximaal vier topics |
-| Invoer | DOI's en OpenAlex-abstracts vanuit een Ricgraph-export | Pure/OpenAlex-harvestbestanden; DOI's en Pure-ID's |
-| Workflow | CSV-bestanden aanpassen en Ricgraph reconstrueren | Classificeren naar JSON/Markdown, eventueel beoordelen, apart importeren |
-| Integratie | Prototype-scripts | Python-package, transactionele import en Topics-pagina voor Ricgraph 3.5 |
+| Classification | Whole-abstract and sentence similarity, enriched with LLM terms | Local OpenAlex v2 classifier; score > 0.10, at most four topics |
+| Input | DOIs and OpenAlex abstracts from a Ricgraph export | Pure/OpenAlex harvest files; DOIs and Pure IDs |
+| Workflow | Update CSV files and reconstruct Ricgraph | Classify to JSON/Markdown, optionally review, then import separately |
+| Integration | Prototype scripts | Python package, transactional import, and Topics page for Ricgraph 3.5 |
 
-De oorspronkelijke werkwijze staat verderop in deze README. Gedrag en verificatie
-van de doorontwikkeling zijn per wijziging vastgelegd in de documentatie hieronder.
+The original workflow is described later in this README. The documentation below
+records the behavior and verification of each development change.
 
-## Zelfstandige add-on met Explorer-integratie
+## Standalone add-on with Explorer integration
 
-De zelfstandige Python-package `ricgraph-topics` verwerkt harvestbestanden met
-publicaties, datasets, software en media. De nieuwe workflow is:
-**classify → JSON + Markdown → eventueel controleren → import → Explorer**.
-Classificeren schrijft niet naar Ricgraph; importeren gebruikt exact het opgeslagen resultaat.
-Ondersteund zijn DOI's en Pure-ID's. De Explorer biedt topiczoeken, AND-selectie en topics per item.
+The standalone `ricgraph-topics` Python package processes harvest files containing
+publications, datasets, software, and media. The new workflow is:
+**classify → JSON + Markdown → optional review → import → Explorer**.
+Classification does not write to Ricgraph; import uses the exact saved result.
+DOIs and Pure IDs are supported. The Explorer provides topic search, AND selection,
+and topics for individual items.
 
-Begin bij de [gebruikershandleiding voor de bestandsworkflow](docs/file-workflow.md).
-De lokale OpenAlex v2-classifier selecteert standaard topics met score **> 0,10**,
-met maximaal vier topics per item. De drempel is instelbaar; modelkansen zijn geen
-onafhankelijk gevalideerde relevantiescores.
-Technische integratie is getest op Ricgraph 3.5. Op 17 november 2026 zijn
-**8.946 items met 12.751 topictoekenningen** uit de 2026 Pure/OpenAlex-harvest
-geïmporteerd; zie het [importverslag](docs/changes/016-bulk-import-2026.md).
-Menselijke inhoudelijke validatie en visuele browseracceptatie blijven open.
+Start with the [file workflow guide](docs/file-workflow.md).
+By default, the local OpenAlex v2 classifier selects topics with **score > 0.10**,
+up to four topics per item. The threshold is configurable; model probabilities are
+not independently validated relevance scores.
+Technical integration has been tested with Ricgraph 3.5. On November 17, 2026,
+**8,946 items with 12,751 topic assignments** were imported from the 2026
+Pure/OpenAlex harvest; see the [import report](docs/changes/016-bulk-import-2026.md).
+Human content validation and visual browser acceptance remain outstanding.
 
-Bestaande configuratie en de legacy-route die direct schrijft: [operations.md](docs/operations.md).
+For existing configuration and the legacy route that writes directly to the graph,
+see [operations.md](docs/operations.md).
 
-Per aanpassing zijn gedrag, bestanden en verificatie beschreven:
+Each change documents its behavior, affected files, and verification:
 
-- [1: Invoercontrole](docs/changes/001-abstract-input.md).
-- [2: Lokale classificatie](docs/changes/002-local-classification.md).
-- [3: Oorspronkelijke classificatie herstellen](docs/changes/003-original-classification.md).
-- [4: Veilige opslag in Ricgraph](docs/changes/004-graph-storage.md).
-- [5: Hervatbare verwerking na een harvest](docs/changes/005-resumable-harvest.md).
-- [6: Explorer-integratie](docs/changes/006-explorer-integration.md).
-- [7: Opmaak aansluiten bij Explorer](docs/changes/007-explorer-styling.md).
-- [8: Voortgang loggen](docs/changes/008-progress-logging.md).
-- [9: Pure/OpenAlex-invoer met bronprioriteit](docs/changes/009-pure-openalex-input.md).
-- [10: Beoordelingsbestand voor 100 nieuwe publicaties](docs/changes/010-review-100.md).
-- [11: Inhoudelijke AI-beoordeling van de 100 topiclijsten](docs/changes/011-ai-review-100.md).
-- [12: Plan en haalbaarheidsproef voor publicaties, datasets, software en media](docs/changes/012-multitype-feasibility.md).
+- [1: Input validation](docs/changes/001-abstract-input.md).
+- [2: Local classification](docs/changes/002-local-classification.md).
+- [3: Restore the original classification method](docs/changes/003-original-classification.md).
+- [4: Safe storage in Ricgraph](docs/changes/004-graph-storage.md).
+- [5: Resumable processing after a harvest](docs/changes/005-resumable-harvest.md).
+- [6: Explorer integration](docs/changes/006-explorer-integration.md).
+- [7: Match the Explorer styling](docs/changes/007-explorer-styling.md).
+- [8: Progress logging](docs/changes/008-progress-logging.md).
+- [9: Pure/OpenAlex input with source priority](docs/changes/009-pure-openalex-input.md).
+- [10: Review file for 100 new publications](docs/changes/010-review-100.md).
+- [11: AI content assessment of 100 topic lists](docs/changes/011-ai-review-100.md).
+- [12: Plan and feasibility probe for publications, datasets, software, and media](docs/changes/012-multitype-feasibility.md).
+- [13: Save results first, then import separately](docs/changes/013-file-workflow.md).
+- [14: Topics scoring above 0.10, at most four](docs/changes/014-topic-threshold.md).
+- [15: Expanded review of 60 items, including software descriptions](docs/changes/015-expanded-review.md).
+- [16: Production import of 8,946 items from the 2026 harvest](docs/changes/016-bulk-import-2026.md).
 
-- [13: Eerst een resultaatbestand, daarna aparte import](docs/changes/013-file-workflow.md).
-- [14: Topics met score boven 0,10, maximaal vier](docs/changes/014-topic-threshold.md).
-- [15: Grotere beoordeling van 60 items, met softwarebeschrijvingen](docs/changes/015-expanded-review.md).
-- [16: Productie-import van 8.946 items uit de 2026-harvest](docs/changes/016-bulk-import-2026.md).
+The legacy route combines whole-abstract, sentence, and LLM-term results using
+weighted fusion. See [evaluation](docs/evaluation.md) for the technical and content
+assessments performed.
 
-De legacy-route gebruikt abstract + zinnen + LLM-termen met gewogen samenvoeging.
-Zie [evaluatie](docs/evaluation.md) voor wat technisch en inhoudelijk is beoordeeld.
-
-De beschrijving hieronder betreft de oorspronkelijke prototypes.
-
+The following sections describe the original prototypes.
 
 This project classifies research abstracts into standardized **OpenAlex Topics**, using text embeddings and optionally a local **LLM** (Large Language Model) for topic enrichment.
 

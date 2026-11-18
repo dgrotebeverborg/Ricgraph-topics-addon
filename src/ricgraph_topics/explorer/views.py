@@ -31,7 +31,7 @@ def decode_cursor(value, topics):
             raise ValueError()
         return after
     except (ValueError, UnicodeError, TypeError):
-        abort(400, description="Ongeldige paginacursor")
+        abort(400, description="Invalid page cursor")
 
 
 def create_topics_blueprint(provider, chrome=None):
@@ -42,18 +42,18 @@ def create_topics_blueprint(provider, chrome=None):
         q = request.args.get("q", "").strip()
         selected = list(dict.fromkeys(request.args.getlist("topic")))
         if len(q) > 200 or len(selected) > 10:
-            abort(400, description="Te veel topics of een te lange zoekterm")
+            abort(400, description="Too many topics or search query too long")
         try:
             for ident in selected:
                 topic_value(ident)
         except ValueError:
-            abort(400, description="Ongeldig topic-ID")
+            abort(400, description="Invalid topic ID")
         cursor = request.args.get("cursor", "")
         after = decode_cursor(cursor, selected) if cursor else ""
         queries = provider()
         doi = request.args.get("doi", "").strip()
         if len(doi) > 512:
-            abort(400, description="Ongeldige DOI")
+            abort(400, description="Invalid DOI")
         name = request.args.get("name", "")
         value = request.args.get("value", "")
         if "name" in request.args or "value" in request.args:
@@ -62,10 +62,10 @@ def create_topics_blueprint(provider, chrome=None):
                     raise ValueError()
                 value = normalize_target(name, value)
             except ValueError:
-                abort(400, description="Ongeldige itemidentiteit")
+                abort(400, description="Invalid item identity")
         detail = queries.item(name, value) if name else (queries.publication(doi) if doi else None)
         if (doi or name) and detail is None:
-            abort(404, description="Publicatie niet gevonden")
+            abort(404, description="Item not found")
         rows, next_key = (
             queries.publications(selected, after)
             if selected and not (doi or name)
@@ -100,7 +100,7 @@ def create_topics_blueprint(provider, chrome=None):
             chrome()
             if chrome
             else (
-                '<!doctype html><html lang="nl"><head><meta charset="utf-8"><title>Topics</title></head><body>',
+                '<!doctype html><html lang="en"><head><meta charset="utf-8"><title>Topics</title></head><body>',
                 "</body></html>",
             )
         )

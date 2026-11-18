@@ -1,83 +1,83 @@
-# Aanpassing 1 — abstracts betrouwbaar inlezen en controleren
+# Change 1 — reliably reading and validating abstracts
 
-Datum: 3 november 2026. Onderdeel van taak 2 van het implementatieplan.
+Date: 3 November 2026. Part of task 2 of the implementation plan.
 
-## Doel en aanleiding
+## Purpose and background
 
-De losse prototypes krijgen een gedeelde invoerlaag voor de topics-add-on.
-Een volgende stap moet kunnen vertrouwen op één bruikbaar abstract per DOI.
-Ricgraph 3.5 exporteert OpenAlex-abstracts als UTF-8-CSV met de kolommen
-`NAME`, `CATEGORY`, `VALUE` en `ABSTRACT`. Deze wijziging sluit op die uitvoer aan.
+The separate prototypes are getting a shared input layer for the topics add-on.
+The next step must be able to rely on one usable abstract per DOI.
+Ricgraph 3.5 exports OpenAlex abstracts as UTF-8 CSV with the columns
+`NAME`, `CATEGORY`, `VALUE` and `ABSTRACT`. This change supports that output.
 
-De draaiende Ricgraph-installatie, de database, Explorer en bestaande scripts
-worden door deze wijziging niet aangepast. Er worden geen topics geclassificeerd
-of opgeslagen. Dit is de eerste zelfstandig installeerbare bouwsteen.
+This change does not modify the running Ricgraph installation, database, Explorer
+or existing scripts. No topics are classified or stored. This is the first
+independently installable building block.
 
-## Bestanden en verantwoordelijkheden
+## Files and responsibilities
 
-| Bestand | Wat is toegevoegd en waarom |
+| File | What was added and why |
 |---|---|
-| `pyproject.toml` | Installeerbaar package `ricgraph-topics`, Python 3.11+, consolecommando en testconfiguratie. Geen runtimeafhankelijkheden in deze fase. |
-| `src/ricgraph_topics/__init__.py` | Package zonder netwerk- of databaseacties bij import. |
-| `src/ricgraph_topics/models.py` | Vaste gegevensstructuren voor een abstract, overgeslagen regel en batchresultaat. |
-| `src/ricgraph_topics/inputs.py` | CSV- en manifestlezer, DOI-normalisatie, validatie, deduplicatie en conflictdetectie over alle bestanden samen. |
-| `src/ricgraph_topics/config.py` | TOML-configuratie met paden voor de toekomstige cache en Ricgraph-ini; deze bestanden worden nu niet geopend of aangemaakt. |
-| `src/ricgraph_topics/cli.py` | `ricgraph-topics run --dry-run`: invoer controleren en een JSON-rapport tonen. Zonder `--dry-run` volgt een expliciete fout, geen schijnbaar geslaagde verwerking. |
-| `tests/test_inputs.py`, `tests/test_config.py`, `tests/test_cli.py` | Tests voor de invoerafspraken, configuratie en commandoregel vanuit een andere werkmap. |
-| `tests/fixtures/abstracts.csv`, `examples/` | Synthetische voorbeelddata, voorbeeldmanifest en configuratie; geen echte abstracts of credentials. |
-| `README.md`, dit wijzigingsverslag en het implementatieplan | Startinstructies, nieuwe status en uitleg van de gemaakte keuzes. |
+| `pyproject.toml` | Installable `ricgraph-topics` package, Python 3.11+, console command and test configuration. No runtime dependencies at this stage. |
+| `src/ricgraph_topics/__init__.py` | Package without network or database actions on import. |
+| `src/ricgraph_topics/models.py` | Fixed data structures for an abstract, skipped row and batch result. |
+| `src/ricgraph_topics/inputs.py` | CSV and manifest reader, DOI normalization, validation, deduplication and conflict detection across all files together. |
+| `src/ricgraph_topics/config.py` | TOML configuration with paths for the future cache and Ricgraph ini; these files are not opened or created yet. |
+| `src/ricgraph_topics/cli.py` | `ricgraph-topics run --dry-run`: validate input and display a JSON report. Without `--dry-run`, an explicit error follows, rather than apparently successful processing. |
+| `tests/test_inputs.py`, `tests/test_config.py`, `tests/test_cli.py` | Tests for input contracts, configuration and the command line from another working directory. |
+| `tests/fixtures/abstracts.csv`, `examples/` | Synthetic example data, example manifest and configuration; no real abstracts or credentials. |
+| `README.md`, this change report and the implementation plan | Getting started, updated status and explanations of the choices made. |
 
-## Gedrag vóór en na
+## Behavior before and after
 
-Voorheen bestond er geen gedeeld invoercontract voor de nieuwe add-on. De oude
-scripts houden hun bestaande gedrag. De nieuwe invoerlaag doet het volgende:
+Previously there was no shared input contract for the new add-on. The old scripts
+retain their existing behavior. The new input layer does the following:
 
-- `https://doi.org/10.1234/ABC`, `doi:10.1234/abc` en `10.1234/abc` worden
-  dezelfde DOI. `http(s)://dx.doi.org/` wordt ook ondersteund. URL-encoding wordt
-  alleen in DOI-URL's gedecodeerd; leestekens in een DOI worden behouden.
-- Witruimte en regeleinden in abstracts worden tot enkele spaties teruggebracht.
-  UTF-8, een eventuele BOM, komma's en gequote meerregelige velden worden gelezen.
-- Identieke records voor dezelfde DOI worden samengevoegd, ook over CSV-bestanden
-  heen. Het rapport telt hoeveel dubbelen zijn samengevoegd.
-- Ontbrekende DOI, abstract of categorie, een onbruikbaar DOI-formaat of een
-  andere `NAME` dan `DOI` levert een overgeslagen regel met reden op.
-- Verschillende abstracts **of categorieën** voor dezelfde DOI stoppen de hele
-  batch. De fout vermeldt DOI, bestanden en regelnummers; er wordt geen winnaar
-  gekozen en geen gedeeltelijk resultaat teruggegeven.
-- Ontbrekende/verkeerd gevormde CSV-kolommen, dubbele kolomnamen en kapotte CSV
-  stoppen de batch. Extra unieke kolommen zijn toegestaan maar worden niet gebruikt.
+- `https://doi.org/10.1234/ABC`, `doi:10.1234/abc` and `10.1234/abc` become
+  the same DOI. `http(s)://dx.doi.org/` is also supported. URL encoding is decoded
+  only in DOI URLs; punctuation in a DOI is preserved.
+- Whitespace and line breaks in abstracts are reduced to single spaces.
+  UTF-8, an optional BOM, commas and quoted multiline fields are read.
+- Identical records for the same DOI are merged, including across CSV files.
+  The report counts how many duplicates were merged.
+- A missing DOI, abstract or category, an unusable DOI format or a `NAME` other
+  than `DOI` produces a skipped row with a reason.
+- Different abstracts **or categories** for the same DOI stop the entire batch.
+  The error lists the DOI, files and row numbers; no winner is chosen and no
+  partial result is returned.
+- Missing or malformed CSV columns, duplicate column names and broken CSV stop
+  the batch. Additional unique columns are allowed but are not used.
 
-Regelnummers in meldingen zijn logische CSV-recordnummers, inclusief de kop als
-regel 1. Bij een meerregelig veld is dat niet hetzelfde als het fysieke tekstregelnummer.
-DOI-validatie is een formaatcontrole, geen online controle of de DOI bestaat.
+Row numbers in messages are logical CSV record numbers, counting the header as
+row 1. For a multiline field, this differs from the physical text line number.
+DOI validation checks the format; it does not check online whether the DOI exists.
 
-## Manifest en configuratie
+## Manifest and configuration
 
-`--input` wijst naar een JSON-manifest, niet rechtstreeks naar een CSV:
+`--input` points to a JSON manifest, not directly to a CSV:
 
 ```json
 {"source": "openalex", "files": ["abstracts-2026.csv"]}
 ```
 
-Alleen `source=openalex` wordt geaccepteerd. Die controle gebeurt voordat CSV's
-worden geopend. Paden in `files` worden relatief aan het manifest opgelost.
-Dubbel opgenomen bestandspaden worden geweigerd. Er wordt nooit automatisch een
-map doorzocht. `files: []` betekent een geldige lege batch, ook als er een oude
-CSV naast ligt. Een expliciet vermeld maar ontbrekend bestand is een fout.
+Only `source=openalex` is accepted. This is checked before any CSVs are opened.
+Paths in `files` are resolved relative to the manifest. Duplicate file paths are
+rejected. A directory is never searched automatically. `files: []` means a valid
+empty batch, even if an old CSV is next to it. An explicitly listed but missing
+file is an error.
 
-Het manifest is een verklaring van de aanleverende runner, geen zelfstandig
-bewijs dat een harvest geslaagd is of een bestand vers is. De koppeling met de
-huidige geslaagde harvest en een eigen uitvoermap wordt in de harvest-stap gebouwd.
+The manifest is a declaration by the supplying runner, not independent proof
+that a harvest succeeded or a file is fresh. The link to the current successful
+harvest and a dedicated output directory will be built in the harvest step.
 
-Configuratie bevat in deze fase uitsluitend `[paths].cache_path` en
-`[paths].ricgraph_ini`. Relatieve paden worden vanuit het TOML-bestand opgelost;
-absolute paden zijn ook toegestaan. Onbekende of ontbrekende instellingen geven
-een fout, zodat typefouten niet stilzwijgend een standaard kiezen. Modelinstellingen
-komen bij de classificatiestap; `--reprocess` bij de verwerkingsstap.
+At this stage, configuration contains only `[paths].cache_path` and
+`[paths].ricgraph_ini`. Relative paths are resolved from the TOML file; absolute
+paths are also allowed. Unknown or missing settings produce an error so that
+typos do not silently select a default. Model settings will be added in the
+classification step; `--reprocess` in the processing step.
 
-## Uitproberen
+## Trying it out
 
-Vanuit de repository, in een eigen omgeving voor de add-on:
+From the repository, in a separate environment for the add-on:
 
 ```bash
 python3 -m venv .venv
@@ -89,42 +89,42 @@ python3 -m venv .venv
   --dry-run
 ```
 
-Het voorbeeld hoort `status: validation_only`, 3 gelezen regels, 1 geaccepteerd
-record, 1 dubbel en 1 overgeslagen regel met `missing_doi` te rapporteren.
-De DOI in dit voorbeeld is synthetisch; er worden geen publicaties opgehaald.
-De CLI print geen abstractteksten of databasecredentials. Een geldige dry-run
-geeft exitcode 0, ook met gerapporteerde overgeslagen regels; een conflict,
-configuratiefout of ongeldige invoer geeft exitcode 2.
+The example should report `status: validation_only`, 3 rows read, 1 accepted
+record, 1 duplicate and 1 skipped row with `missing_doi`.
+The DOI in this example is synthetic; no publications are retrieved.
+The CLI prints no abstract texts or database credentials. A valid dry run returns
+exit code 0, even with reported skipped rows; a conflict, configuration error or
+invalid input returns exit code 2.
 
-Voor Python-gebruik levert `read_abstract_csv(path)` een `InputBatch` terug.
-De classifier kan later `batch.records` gebruiken. Dit wijkt bewust af van de
-voorlopige `list[AbstractRecord]` in het plan: de batch bewaart ook de noodzakelijke
-meldingen en aantallen, zodat overslaan niet onzichtbaar gebeurt.
+For Python use, `read_abstract_csv(path)` returns an `InputBatch`.
+The classifier can later use `batch.records`. This deliberately differs from the
+provisional `list[AbstractRecord]` in the plan: the batch also retains the necessary
+messages and counts, so skipped rows do not go unnoticed.
 
-## Verificatie en impact
+## Verification and impact
 
-Eerst zijn de invoer- en configuratietests uitgevoerd zonder implementatie:
-27 tests faalden doordat het nieuwe package ontbrak. Na implementatie slaagden ze.
-De CLI-tests faalden eerst op het ontbrekende commando. Een extra fouttest liet
-zien dat een misvormde URL een parserexception gaf; die wordt nu als ongeldige
-DOI gerapporteerd.
+The input and configuration tests were first run without an implementation:
+27 tests failed because the new package was missing. They passed after implementation.
+The CLI tests initially failed because the command was missing. An additional
+error test showed that a malformed URL raised a parser exception; it is now
+reported as an invalid DOI.
 
-Definitieve controles:
+Final checks:
 
-- `python3 -m pytest -q`: **48 geslaagd, 2 overgeslagen**. De 35 nieuwe tests
-  slagen; de bestaande unit-tests blijven groen. De twee database-integratietests
-  zijn bewust niet ingeschakeld: deze wijziging benadert geen database.
-- Installatie met `pip install -e .` in `.runtime/addon-venv` geslaagd.
-  De eerste installatiepoging met uitgeschakelde build-isolatie miste setuptools
-  in de lege omgeving; de normale installatie bouwde het package succesvol.
-- Het daadwerkelijk geïnstalleerde `ricgraph-topics --help` en de voorbeeld-dry-run
-  zijn vanuit `/tmp` uitgevoerd. Het resultaat was exact 3 gelezen, 1 geaccepteerd,
-  1 dubbel en 1 overgeslagen record, met `status=validation_only`.
-- Onafhankelijke code-review vond geen grote inhoudelijke problemen. Eén randgeval
-  met een NUL-teken in een bestandspad is met twee eerst falende tests gereproduceerd
-  en hersteld: ongeldige paden geven nu een validatiefout in plaats van een traceback.
-- `git diff --check` geslaagd.
+- `python3 -m pytest -q`: **48 passed, 2 skipped**. The 35 new tests pass;
+  the existing unit tests remain green. The two database integration tests are
+  deliberately not enabled: this change does not access a database.
+- Installation with `pip install -e .` in `.runtime/addon-venv` succeeded.
+  The first installation attempt with build isolation disabled lacked setuptools
+  in the empty environment; normal installation built the package successfully.
+- The actual installed `ricgraph-topics --help` and example dry run were executed
+  from `/tmp`. The result was exactly 3 read, 1 accepted, 1 duplicate and 1 skipped
+  record, with `status=validation_only`.
+- Independent code review found no major substantive problems. One edge case with
+  a NUL character in a file path was reproduced with two initially failing tests
+  and fixed: invalid paths now produce a validation error instead of a traceback.
+- `git diff --check` passed.
 
-Er is geen wijziging aan de bestaande harvest, modelkeuze of graph. Het dry-run-
-rapport zegt uitsluitend dat invoercontrole is uitgevoerd, niet dat classificatie
-of verwerking gelukt is. De volgende wijziging sluit de classifier op deze records aan.
+There is no change to the existing harvest, model choice or graph. The dry-run
+report says only that input validation was performed, not that classification or
+processing succeeded. The next change will connect the classifier to these records.

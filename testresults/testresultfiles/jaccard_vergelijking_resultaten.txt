@@ -1,83 +1,83 @@
 ================================================================================
-=== Resultaten voor: repeatabilitytest1 ===
+=== Results for: repeatabilitytest1 ===
 ================================================================================
-Backend A          vs   Backend B          Run    Gem. Jaccard Overlap
+Backend A          vs   Backend B          Run    Mean Jaccard overlap
 --------------------------------------------------------------------------------
 embedding_only     vs   willma             1      0.5487  (924 abstracts)
 embedding_only     vs   willma             2      0.5581  (924 abstracts)
 embedding_only     vs   willma             3      0.5474  (924 abstracts)
 embedding_only     vs   willma             4      0.5523  (924 abstracts)
 embedding_only     vs   willma             5      0.5585  (924 abstracts)
-embedding_only     vs   willma             TOTAAL 0.5530  (Gemiddelde over 5 runs)
+embedding_only     vs   willma             TOTAL  0.5530  (Average over 5 runs)
 --------------------------------------------------------------------------------
 embedding_only     vs   llama_local        1      0.4473  (924 abstracts)
 embedding_only     vs   llama_local        2      0.4447  (924 abstracts)
 embedding_only     vs   llama_local        3      0.4487  (924 abstracts)
 embedding_only     vs   llama_local        4      0.4440  (924 abstracts)
 embedding_only     vs   llama_local        5      0.4464  (924 abstracts)
-embedding_only     vs   llama_local        TOTAAL 0.4462  (Gemiddelde over 5 runs)
+embedding_only     vs   llama_local        TOTAL  0.4462  (Average over 5 runs)
 --------------------------------------------------------------------------------
 willma             vs   llama_local        1      0.4366  (924 abstracts)
 willma             vs   llama_local        2      0.4354  (924 abstracts)
 willma             vs   llama_local        3      0.4328  (924 abstracts)
 willma             vs   llama_local        4      0.4312  (924 abstracts)
 willma             vs   llama_local        5      0.4296  (924 abstracts)
-willma             vs   llama_local        TOTAAL 0.4331  (Gemiddelde over 5 runs)
+willma             vs   llama_local        TOTAL  0.4331  (Average over 5 runs)
 --------------------------------------------------------------------------------
 
 
 ================================================================================
-=== Resultaten voor: repeatabilitytest2 ===
+=== Results for: repeatabilitytest2 ===
 ================================================================================
-Backend A          vs   Backend B          Run    Gem. Jaccard Overlap
+Backend A          vs   Backend B          Run    Mean Jaccard overlap
 --------------------------------------------------------------------------------
 llama_local        vs   embedding_only     1      0.4437  (924 abstracts)
 llama_local        vs   embedding_only     2      0.4469  (924 abstracts)
 llama_local        vs   embedding_only     3      0.4477  (924 abstracts)
 llama_local        vs   embedding_only     4      0.4452  (924 abstracts)
 llama_local        vs   embedding_only     5      0.4484  (924 abstracts)
-llama_local        vs   embedding_only     TOTAAL 0.4464  (Gemiddelde over 5 runs)
+llama_local        vs   embedding_only     TOTAL  0.4464  (Average over 5 runs)
 --------------------------------------------------------------------------------
 llama_local        vs   willma             1      0.4304  (924 abstracts)
 llama_local        vs   willma             2      0.4304  (924 abstracts)
 llama_local        vs   willma             3      0.4335  (924 abstracts)
 llama_local        vs   willma             4      0.4337  (924 abstracts)
 llama_local        vs   willma             5      0.4326  (924 abstracts)
-llama_local        vs   willma             TOTAAL 0.4321  (Gemiddelde over 5 runs)
+llama_local        vs   willma             TOTAL  0.4321  (Average over 5 runs)
 --------------------------------------------------------------------------------
 embedding_only     vs   willma             1      0.5543  (924 abstracts)
 embedding_only     vs   willma             2      0.5549  (924 abstracts)
 embedding_only     vs   willma             3      0.5560  (924 abstracts)
 embedding_only     vs   willma             4      0.5554  (924 abstracts)
 embedding_only     vs   willma             5      0.5541  (924 abstracts)
-embedding_only     vs   willma             TOTAAL 0.5549  (Gemiddelde over 5 runs)
+embedding_only     vs   willma             TOTAL  0.5549  (Average over 5 runs)
 --------------------------------------------------------------------------------
 
 
 ================================================================================
-=== Resultaten voor: repeatabilitytest3 ===
+=== Results for: repeatabilitytest3 ===
 ================================================================================
-Backend A          vs   Backend B          Run    Gem. Jaccard Overlap
+Backend A          vs   Backend B          Run    Mean Jaccard overlap
 --------------------------------------------------------------------------------
 willma             vs   embedding_only     1      0.5571  (924 abstracts)
 willma             vs   embedding_only     2      0.5558  (924 abstracts)
 willma             vs   embedding_only     3      0.5629  (924 abstracts)
 willma             vs   embedding_only     4      0.5601  (924 abstracts)
 willma             vs   embedding_only     5      0.5611  (924 abstracts)
-willma             vs   embedding_only     TOTAAL 0.5594  (Gemiddelde over 5 runs)
+willma             vs   embedding_only     TOTAL  0.5594  (Average over 5 runs)
 --------------------------------------------------------------------------------
 willma             vs   llama_local        1      0.4292  (924 abstracts)
 willma             vs   llama_local        2      0.4334  (924 abstracts)
 willma             vs   llama_local        3      0.4368  (924 abstracts)
 willma             vs   llama_local        4      0.4387  (924 abstracts)
 willma             vs   llama_local        5      0.4343  (924 abstracts)
-willma             vs   llama_local        TOTAAL 0.4345  (Gemiddelde over 5 runs)
+willma             vs   llama_local        TOTAL  0.4345  (Average over 5 runs)
 --------------------------------------------------------------------------------
 embedding_only     vs   llama_local        1      0.4435  (924 abstracts)
 embedding_only     vs   llama_local        2      0.4458  (924 abstracts)
 embedding_only     vs   llama_local        3      0.4478  (924 abstracts)
 embedding_only     vs   llama_local        4      0.4452  (924 abstracts)
 embedding_only     vs   llama_local        5      0.4483  (924 abstracts)
-embedding_only     vs   llama_local        TOTAAL 0.4461  (Gemiddelde over 5 runs)
+embedding_only     vs   llama_local        TOTAL  0.4461  (Average over 5 runs)
 --------------------------------------------------------------------------------
 

@@ -2,66 +2,66 @@
 
 > **For agentic workers:** REQUIRED SUB-SKILL: Use superpowers:executing-plans or superpowers:subagent-driven-development to implement this plan task-by-task.
 
-**Goal:** Bouw classify naar een controleerbaar bestand en import van precies die resultaten, met DOI/Pure-ID en lokale OpenAlex v2.
-**Architecture:** Nieuwe zelfstandige invoer-, artifact-, classifier- en importmodules naast de compatibele bestaande run. Graph/Explorer krijgen generieke identiteit.
-**Tech Stack:** Python, Neo4j, Flask; Torch/Transformers alleen op het classificatiepad.
+**Goal:** Build classify to a reviewable file and import exactly those results, with DOI/Pure-ID and local OpenAlex v2.
+**Architecture:** New standalone input, artifact, classifier and import modules alongside the compatible existing run. Graph/Explorer get generic identity.
+**Tech Stack:** Python, Neo4j, Flask; Torch/Transformers only on the classification path.
 **Spec:** ../specs/2026-11-12-file-workflow-design.md
 
 ## Global Constraints
 
-- Classify opent geen database; import laadt geen model.
-- Geen productietopicwrites tijdens implementatievalidatie.
-- Atomische export zonder overschrijven; hele artifactvalidatie vóór graphwrites.
-- Alleen expliciete DOI/Pure-ID, geen nieuwe itemnodes of fuzzy matching.
-- Review mag alleen decision/selected_topic_ids wijzigen.
+- Classify opens no database; import loads no model.
+- No production topic writes during implementation validation.
+- Atomic export without overwriting; validate the entire artifact before graph writes.
+- Only explicit DOI/Pure-ID, no new item nodes or fuzzy matching.
+- Review may change only decision/selected_topic_ids.
 
 ## Review Focus
 
-- Reviewselectie buiten kandidaten en gemanipuleerde inhoud: weiger hele bestand.
-- Oud bestand na nieuwere import: geen rollback; dezelfde import blijft ongewijzigd.
-- Pure-ID zonder DOI: exacte node, categorie, Explorerdetail en cursor.
-- NOT_CLASSIFIABLE versus skip: eigen links verwijderen versus geheel niets wijzigen.
-- Gewichten/cataloog verwisseld en lege metadata: fail-closed respectievelijk expliciet onclassificeerbaar.
+- Review selection outside the candidates and tampered content: reject the entire file.
+- Old file after a newer import: no rollback; the same import remains unchanged.
+- Pure-ID without DOI: exact node, category, Explorer detail and cursor.
+- NOT_CLASSIFIABLE versus skip: remove owned links versus change nothing at all.
+- Swapped weights/catalog and empty metadata: fail closed and explicitly unclassifiable, respectively.
 
-## Taken en interfaces
+## Tasks and interfaces
 
-### 1. Generieke graph en Explorer (onafhankelijk)
+### 1. Generic graph and Explorer (independent)
 Files: identity.py, graph.py, explorer/*; tests/test_explorer.py, tests/integration/*.
-- [x] Tests eerst voor Pure-ID opslag, ownerbehoud, herhaling, oud artefact en Explorer.
-- [x] get_state(value, name='DOI'); replace_topics accepteert generiek record
-  (name,value,category,source) naast legacy AbstractRecord. Resultaat ondersteunt
-  topic_ids/fingerprint/method/model_digest en optioneel artifact_created_at/artifact_digest.
-- [x] ProcessingState krijgt artifact_created_at='' en artifact_digest=''.
-- [x] Opslag vergelijkt categorie voor generieke records, bewaart artefactprovenance
-  en weigert ouder artifact_created_at in dezelfde transactie. Laat lege legacy-
-  datums werken zonder bestaande nieuwe datums te verwijderen.
-- [x] Explorer behoudt publication(doi), voegt item(name,value) toe en toont generieke
-  resultaten met name/value/category/title/topics. Geen model op browsepad.
+- [x] Tests first for Pure-ID storage, ownership preservation, repetition, old artifact and Explorer.
+- [x] get_state(value, name='DOI'); replace_topics accepts a generic record
+  (name,value,category,source) alongside legacy AbstractRecord. Result supports
+  topic_ids/fingerprint/method/model_digest and optional artifact_created_at/artifact_digest.
+- [x] ProcessingState gets artifact_created_at='' and artifact_digest=''.
+- [x] Storage compares category for generic records, preserves artifact provenance
+  and rejects older artifact_created_at in the same transaction. Allow empty legacy
+  dates to work without removing existing new dates.
+- [x] Explorer retains publication(doi), adds item(name,value) and shows generic
+  results with name/value/category/title/topics. No model on the browsing path.
 
-### 2. Lokale OpenAlex v2-adapter (onafhankelijk)
+### 2. Local OpenAlex v2 adapter (independent)
 Files: openalex_classifier.py; tests/test_openalex_classifier.py; pyproject optional dependency.
-- [x] Tests eerst voor invoerformat/afkapping, catalogusvolgorde/checksums,
-  NOT_CLASSIFIABLE, scorevalidatie en geen zware imports bij module-import.
+- [x] Tests first for input format/truncation, catalog order/checksums,
+  NOT_CLASSIFIABLE, score validation and no heavy imports at module import.
 - [x] OpenAlexClassifier(model_dir, manifest_path, taxonomy_path, device='cuda')
-  heeft metadata:dict en predict(title,abstract,venue='')->dict met status,
-  candidates:[{id,name,description,score}], truncated:bool. Max drie kandidaten;
-  NOT_CLASSIFIABLE als eerste betekent status not_classifiable en lege candidates.
-- [x] Verifieer lokale gewichten en bekende release-taxonomie; provenance bevat
-  method/model_digest, manifest/taxonomy hashes en preprocessingversie.
+  has metadata:dict and predict(title,abstract,venue='')->dict with status,
+  candidates:[{id,name,description,score}], truncated:bool. At most three candidates;
+  NOT_CLASSIFIABLE first means status not_classifiable and empty candidates.
+- [x] Verify local weights and known release taxonomy; provenance contains
+  method/model_digest, manifest/taxonomy hashes and preprocessing version.
 
-### 3. Invoer, resultaatbestand en import (root)
+### 3. Input, result file and import (root)
 Files: transfer_inputs.py, artifacts.py, transfer.py, cli.py; tests/test_transfer*.py.
-- [x] Tests eerst voor bronconflicten/prioriteit, metadatakoppeling/titel-only,
-  no-overwrite/integere roundtrip, reviewselectie, dry-run en geen inferentie bij import.
-- [x] InputRecord(name,value,category,source,title,abstract,venue='') met expliciete identiteit.
-- [x] Classify maakt artifact + Markdown; standaard één selected topic, decision include.
-- [x] Import valideert artifact, maakt catalogus uit opgeslagen kandidaten, gebruikt
-  bestaande GraphStore CAS en bronprioriteit, rapporteert fouten/unchanged/skipped.
-- [x] CLI classify/import naast legacy run; duidelijke foutcodes en logging.
+- [x] Tests first for source conflicts/priority, metadata linking/title-only,
+  no-overwrite/integrity-preserving roundtrip, review selection, dry-run and no inference during import.
+- [x] InputRecord(name,value,category,source,title,abstract,venue='') with explicit identity.
+- [x] Classify creates artifact + Markdown; default one selected topic, decision include.
+- [x] Import validates artifact, creates catalog from stored candidates, uses
+  existing GraphStore CAS and source priority, reports errors/unchanged/skipped.
+- [x] CLI classify/import alongside legacy run; clear error codes and logging.
 
-### 4. Integratie en gebruikersinstructies
-- [x] Volledige suite, live tests op 7695, echte export van de 25 proefitems.
-- [x] Import dry-run op echte productietargets; uitsluitend fixture-import naar testDB.
-- [x] Model- en graphonafhankelijkheid verifiëren; importherhaling nul wijzigingen.
-- [x] README + docs/changes/013-file-workflow.md met geteste opdrachten en samplemanifest.
-- [x] Review en fix belangrijke bevindingen, commit, lokale integratie naar werkbranch.
+### 4. Integration and user instructions
+- [x] Full suite, live tests on 7695, real export of the 25 trial items.
+- [x] Import dry-run on real production targets; fixture import only to testDB.
+- [x] Verify model and graph independence; repeated import makes zero changes.
+- [x] README + docs/changes/013-file-workflow.md with tested commands and sample manifest.
+- [x] Review and fix significant findings, commit, integrate locally into the working branch.

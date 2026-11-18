@@ -109,7 +109,7 @@ def import_results(data, store, dry_run=False):
                 }
             )
             logger.error(
-                "Import mislukt: %s %s (%s)",
+                "Import failed: %s %s (%s)",
                 record.name,
                 record.value,
                 type(exc).__name__,

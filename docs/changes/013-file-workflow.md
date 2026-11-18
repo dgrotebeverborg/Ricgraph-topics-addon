@@ -1,71 +1,71 @@
-# 013 — Eerst een resultaatbestand, daarna importeren
+# 013 — A result file first, then import
 
-## Aanleiding en resultaat
+## Background and result
 
-De directe pipeline bood geen afzonderlijke overdrachtsstap om topics eerst te
-bekijken. De nieuwe Python-opdrachten `classify` en `import` splitsen dit op.
-Classificeren maakt JSON plus leesbare Markdown zonder databaseverbinding.
-Importeren gebruikt de opgeslagen selectie zonder opnieuw te classificeren.
-De [gebruikershandleiding](../file-workflow.md) beschrijft alle stappen en lokale opdrachten.
+The direct pipeline offered no separate handoff step to inspect topics first.
+The new Python commands `classify` and `import` split this up. Classification
+creates JSON plus readable Markdown without a database connection. Import uses
+the saved selection without classifying again. The [user guide](../file-workflow.md)
+describes all steps and local commands.
 
-## Wijzigingen per onderdeel
+## Changes by component
 
-1. **Lokale classifier** — `openalex_classifier.py` laadt de gecontroleerde OpenAlex
-   v2-gewichten en taxonomie, met vastgelegde preprocessing en hashes. Titel, abstract
-   en venue vormen de invoer. Maximaal drie kandidaten worden bewaard; standaard
-   wordt alleen het primaire topic geselecteerd. De optionele dependencygroep
-   `openalex` bevat de modelbibliotheken; import heeft deze niet nodig.
-2. **Harvestinvoer** — `transfer_inputs.py` leest een expliciet nieuw manifest en
-   koppelt abstract- en metadata-CSV's op identiteit. Titel-only records blijven
-   behouden. Pure-abstract gaat voor OpenAlex-abstract, daarna titel-only invoer.
-   Identieke auteurduplicaten worden samengevoegd; conflicten worden geweigerd.
-3. **Resultaat en review** — `artifacts.py` bewaart invoer, kandidaten, scores,
-   modelherkomst, afkapping en selectie. Export schrijft atomair per bestand en
-   overschrijft niets. Alleen `decision` en `selected_topic_ids` mogen wijzigen.
-   Alle overige inhoud wordt met een integriteitshash gecontroleerd.
-4. **Aparte import** — `transfer.py` valideert eerst het hele bestand, vervolgens
-   bestaande targets. Dry-run schrijft niets; herhaling van dezelfde import is
-   idempotent. Skip laat eerdere topics intact; include met lege selectie verwijdert
-   uitsluitend eigen topicrelaties. Fouten per item geven een gedeeltelijk mislukt
-   rapport en exitcode 1; de batch is niet één gezamenlijke transactie.
-5. **Graph en Explorer** — `identity.py`, `graph.py` en `explorer/` ondersteunen
-   DOI, PURE_ID_RESOUT en PURE_ID_PRESS_MEDIA. Categorie en volledige identifier
-   worden gecontroleerd. De extra identifiercontrole voorkomt verwisseling bij
-   Ricgraph-sleutels waarin `|` naar `_` is omgezet. Import bewaart artefactdatum en
-   hash en weigert oudere exports na een nieuwere import. De Explorer toont ook
-   items zonder DOI en behoudt bestaande DOI-links en opmaak.
-6. **CLI en documentatie** — `cli.py` biedt twee aparte opdrachten naast de bestaande
-   `run`. README verwijst naar de nieuwe handleiding. `run` blijft expliciet de
-   legacy-route die direct naar de graph schrijft.
+1. **Local classifier** — `openalex_classifier.py` loads the verified OpenAlex v2
+   weights and taxonomy, with recorded preprocessing and hashes. Title, abstract
+   and venue form the input. Up to three candidates are retained; by default,
+   only the primary topic is selected. The optional dependency group `openalex`
+   contains model libraries; import does not need them.
+2. **Harvest input** — `transfer_inputs.py` reads an explicit new manifest and
+   joins abstract and metadata CSVs by identity. Title-only records are retained.
+   Pure abstracts take priority over OpenAlex abstracts, followed by title-only
+   input. Identical author duplicates are merged; conflicts are rejected.
+3. **Result and review** — `artifacts.py` stores input, candidates, scores, model
+   provenance, truncation and selection. Export writes atomically per file and
+   overwrites nothing. Only `decision` and `selected_topic_ids` may change.
+   All other content is checked with an integrity hash.
+4. **Separate import** — `transfer.py` first validates the entire file, then
+   existing targets. Dry-run writes nothing; repeating the same import is
+   idempotent. Skip leaves earlier topics intact; include with an empty selection
+   removes only the add-on's own topic relationships. Per-item errors produce a
+   partially failed report and exit code 1; the batch is not a single shared transaction.
+5. **Graph and Explorer** — `identity.py`, `graph.py` and `explorer/` support DOI,
+   PURE_ID_RESOUT and PURE_ID_PRESS_MEDIA. Category and full identifier are checked.
+   The extra identifier check prevents confusion for Ricgraph keys where `|` has
+   been converted to `_`. Import stores the artifact date and hash and rejects
+   older exports after a newer import. Explorer also displays items without DOIs
+   and preserves existing DOI links and styling.
+6. **CLI and documentation** — `cli.py` offers two separate commands alongside the
+   existing `run`. README links to the new guide. `run` explicitly remains the
+   legacy route that writes directly to the graph.
 
-## Verificatie op 12 november 2026
+## Verification on 12 November 2026
 
-- Volledige testsuite met `RICGRAPH_TEST_MIGRATION_DB=1`: **200 geslaagd**, inclusief
-  echte graph/import/Explorer-tests op de afzonderlijke Neo4j-poort 7695.
-- `ruff check src/ricgraph_topics tests`: geslaagd.
-- Werkelijke GPU-classificatie van 25 proefitems naar JSON en Markdown: geslaagd.
-- Productie-dry-run op het originele resultaat vond één categorieverschil bij
-  DOI `10.1001/jamanetworkopen.2026.23340`. In een controlekopie is alleen dit
-  item op skip gezet; er is geen categorie aangepast om de controle te omzeilen.
-- Herhaalde productie-dry-run met die kopie: 25 gelezen, 24 mogelijke writes,
-  1 skip, 0 fouten, **0 writes**. Geen productietopicwrites uitgevoerd.
-- Regressietest voor de botsende Ricgraph-sleutel faalde vóór de fix en slaagt
-  erna, zowel voor importvalidatie als Explorer-opzoeken.
-- Tests controleren expliciet dat classificatie geen graph opent, import geen
-  model aanroept, review geen onbekende kandidaten kan introduceren en opnieuw
-  importeren geen extra wijzigingen oplevert.
+- Full test suite with `RICGRAPH_TEST_MIGRATION_DB=1`: **200 passed**, including
+  real graph/import/Explorer tests on the separate Neo4j port 7695.
+- `ruff check src/ricgraph_topics tests`: passed.
+- Actual GPU classification of 25 trial items to JSON and Markdown: passed.
+- Production dry run on the original result found one category mismatch for DOI
+  `10.1001/jamanetworkopen.2026.23340`. In a check copy, only this item was set to
+  skip; no category was changed to bypass validation.
+- Repeated production dry run with that copy: 25 read, 24 possible writes,
+  1 skip, 0 errors, **0 writes**. No production topic writes performed.
+- The regression test for the colliding Ricgraph key failed before the fix and
+  passes afterwards, for both import validation and Explorer lookup.
+- Tests explicitly check that classification does not open a graph, import does
+  not call a model, review cannot introduce unknown candidates and reimporting
+  produces no additional changes.
 
-Lokale proefbestanden staan in `.runtime/file-workflow-20261112/`: `results.json`,
-`results.md`, `results-reviewed.json` en `import-reviewed-final-dry-run.json`.
-Deze runtimebestanden zijn niet opgenomen in Git. De reviewkopie bevat een
-technische skip, geen inhoudelijke goedkeuring van topics.
+Local trial files are in `.runtime/file-workflow-20261112/`: `results.json`,
+`results.md`, `results-reviewed.json` and `import-reviewed-final-dry-run.json`.
+These runtime files are not tracked in Git. The review copy contains a technical
+skip, not substantive approval of topics.
 
-## Grenzen
+## Limitations
 
-Elke nieuwe classify-opdracht rekent opnieuw; automatische selectie van alleen
-gewijzigde invoer is voor deze route nog niet geïmplementeerd. Kies per export een
-nieuwe bestandsnaam. De classifier is getest met lokale modelbestanden; modeldownload
-is geen onderdeel van deze opdracht. Inhoudelijke kwaliteit per itemsoort vraagt
-nog beoordeling, vooral bij weinig tekst. De Explorer-integratie is via Flask
-tegen de testdatabase getest; een draaiende server moet na de code-update opnieuw
-worden gestart. Er is hiermee geen productie-Explorer uitgerold.
+Each new classify command recomputes results; automatic selection of only changed
+input has not yet been implemented for this route. Choose a new filename for each
+export. The classifier was tested with local model files; model download is not
+part of this command. Substantive quality per item type still needs assessment,
+especially with little text. Explorer integration was tested through Flask against
+the test database; a running server must be restarted after the code update.
+No production Explorer was deployed as part of this work.

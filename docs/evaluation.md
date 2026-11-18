@@ -1,63 +1,63 @@
-# Evaluatie: techniek en inhoud apart
+# Evaluation: separating technical checks from content quality
 
-## Actuele status — 17 november 2026
+## Current status — 17 November 2026
 
-De huidige route gebruikt de lokale OpenAlex v2-classifier met score > 0,10 en
-maximaal vier topics. De [grotere AI-proef](changes/015-expanded-review.md) omvat
-60 nieuwe items en 20 extra software-titelcontroles. Daarna zijn op verzoek
-[8.946 items met 12.751 toekenningen naar Ricgraph geschreven](changes/016-bulk-import-2026.md).
-De import en herhaalcontrole zijn technisch geslaagd; menselijke inhoudelijke
-validatie en visuele browseracceptatie zijn niet afgerond. Er is geen live
-Explorer-server gestart voor deze import. De onderstaande eerdere evaluaties
-beschrijven de ontwikkeling en de legacy-classificatie.
+The current workflow uses the local OpenAlex v2 classifier with a score > 0.10 and
+at most four topics. The [larger AI trial](changes/015-expanded-review.md) covers
+60 new items and 20 additional software title checks. Subsequently, at the user's
+request, [8,946 items with 12,751 assignments were written to Ricgraph](changes/016-bulk-import-2026.md).
+The import and repeat check succeeded technically; human content validation and
+visual browser acceptance testing have not been completed. No live Explorer
+server was started for this import. The earlier evaluations below describe
+the development process and legacy classification.
 
-## Eerdere evaluaties
+## Earlier evaluations
 
-Op verzoek van de gebruiker is de menselijke beoordeling van de topics uitgesteld.
-Er is geen inhoudelijke winnaar tussen Qwen en Nemotron vastgesteld. De eerdere
-vergelijking met twintig abstracts per model en de oorspronkelijke fusie staat
-in [aanpassing 3](changes/003-original-classification.md). Het private
-`.runtime/classification/review-fusion.md` bevat per DOI de samenvatting, topics en
-LLM-termen. Beoordelingen door een mens staan nog open; er zijn geen beoordeelaars
-of beoordeelde twijfelgevallen te rapporteren.
+At the user's request, human assessment of the topics has been postponed.
+No winner in terms of content quality has been established between Qwen and Nemotron.
+The earlier comparison with twenty abstracts per model and the original fusion is
+in [change 3](changes/003-original-classification.md). The private
+`.runtime/classification/review-fusion.md` contains the summary, topics and
+LLM terms for each DOI. Human assessments are still pending; there are no reviewers
+or assessed borderline cases to report.
 
-De huidige functionele proef gebruikt drie bestaande test-DOI's met abstracts van
-OpenAlex, de lokale catalogus van 4516 topics en Qwen met Nomic-embeddings.
-Fingerprints, modeldigests, selectie en runrapporten zijn bewaard onder
-`.runtime/functional-demo/`. Dit is een technische proef, geen representatieve
-kwaliteitsmeting: drie eerste classificaties, nul LLM-aanroepen bij herhaling,
-herstel vanuit cache en zichtbare AND-resultaten in de Explorer.
+The functional trial at that stage uses three existing test DOIs with abstracts
+from OpenAlex, the local catalog of 4516 topics and Qwen with Nomic embeddings.
+Fingerprints, model digests, the selection and run reports are saved under
+`.runtime/functional-demo/`. This is a technical trial, not a representative
+quality measurement: three initial classifications, zero LLM calls on repetition,
+recovery from cache and visible AND results in the Explorer.
 
-Voordat een definitieve modelkeuze wordt gemaakt, beoordeelt de gebruiker de
-passendheid van beide modellen op dezelfde abstracts. De productieve topicsuitrol
-is nog niet uitgevoerd. Visuele browseracceptatie staat eveneens nog open; echte
-HTTP-, template- en databasecontroles zijn wel uitgevoerd.
+Before a final model choice is made, the user will assess the suitability of
+both models on the same abstracts. The production topics rollout has not yet
+been performed. Visual browser acceptance testing is also still pending; actual
+HTTP, template and database checks have been performed.
 
-## Nieuwe vergelijking met OpenAlex — 4 november 2026
+## New comparison with OpenAlex — 4 November 2026
 
-Op verzoek is een nieuwe set van 100 publicaties samengesteld, met 50 Pure- en
-50 OpenAlex-abstracts uit de 2026-harvest, zonder overlap met eerdere proefsets.
-De beoordeling vergelijkt de door OpenAlex toegekende topics met onze Qwen-uitkomsten.
-Per DOI staan de bronlinks en het oorspronkelijke geharveste abstract in
-`.runtime/review-100-20261104/review.md`. Dit is de nieuwe beoordelingsset; de
-oude twintig-artikelenvergelijking blijft bewaard als eerdere modelproef.
+At the user's request, a new set of 100 publications was assembled, with 50 Pure
+and 50 OpenAlex abstracts from the 2026 harvest, without overlap with earlier trial
+sets. The assessment compares the topics assigned by OpenAlex with our Qwen results.
+For each DOI, the source links and original harvested abstract are in
+`.runtime/review-100-20261104/review.md`. This is the new assessment set; the
+old twenty-article comparison is retained as an earlier model trial.
 
-De leesweergave bevat het abstract met alleen HTML en overtollige witruimte
-verwijderd. De afzonderlijke letterlijke bronblokken zijn op vervolgverzoek uit
-het Markdown-bestand verwijderd; de oorspronkelijke waarden blijven lokaal bewaard.
-Alle menselijke oordelen blijven open. Zie [aanpassing 10](changes/010-review-100.md)
-voor selectie, methode en reproduceerbaarheid.
+The reading view contains the abstract with only HTML and excess whitespace
+removed. The separate verbatim source blocks were removed from the Markdown file
+at a follow-up request; the original values remain stored locally.
+All human judgments remain pending. See [change 10](changes/010-review-100.md)
+for selection, method and reproducibility.
 
-De nieuwe run is afgerond: 100/100 geslaagd, nul fouten. Het bestand bevat 300
-OpenAlex-toekenningen en 969 eigen toekenningen; dit verschil in aantallen is
-geen kwaliteitsmaat. Alle oorspronkelijke abstractwaarden zijn tegen hun exacte
-harvestrij gecontroleerd.
+The new run is complete: 100/100 succeeded, zero errors. The file contains 300
+OpenAlex assignments and 969 assignments from our method; this difference in counts
+is not a quality measure. All original abstract values were checked against their
+exact harvest row.
 
-Op vervolgverzoek heeft Codex alle honderd volledige topiclijsten beoordeeld
-op basis van de abstracts, met cataloguscontrole bij twijfel over topiclabels.
-De AI-oordelen en toelichtingen staan per artikel in hetzelfde Markdown-bestand.
-OpenAlex: 91 passend, 9 deels passend, 0 niet passend. Onze methode: 5 passend,
-92 deels passend, 3 niet passend. Dit is geen gemeten nauwkeurigheid of menselijke
-validatie; de lijsten verschillen bovendien in lengte. Menselijke beoordeling
-blijft open. Zie [aanpassing 11](changes/011-ai-review-100.md) voor de rubric,
-bevindingen en verificatie.
+At a follow-up request, Codex assessed all one hundred complete topic lists
+based on the abstracts, checking the catalog when topic labels were uncertain.
+The AI judgments and explanations appear for each article in the same Markdown file.
+OpenAlex: 91 suitable, 9 partly suitable, 0 unsuitable. Our method: 5 suitable,
+92 partly suitable, 3 unsuitable. This is not measured accuracy or human
+validation; the lists also differ in length. Human assessment remains pending.
+See [change 11](changes/011-ai-review-100.md) for the rubric,
+findings and verification.
