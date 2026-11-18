@@ -1,5 +1,9 @@
 # Ricgraph Topics Add-on
 
+Deze repository blijft voorlopig **privé voor review**. Openbaar maken gebeurt
+pas na expliciete goedkeuring. Het is een zelfstandige afgeleide repository;
+de herkomst is hieronder vastgelegd, zonder automatische GitHub-forkvermelding.
+
 ## Herkomst
 
 Deze versie bouwt voort op
