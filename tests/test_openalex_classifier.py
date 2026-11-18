@@ -93,7 +93,8 @@ def test_prediction_ranking_format_and_single_load(local_model, monkeypatch):
     assert result['candidates'] == [
         {'id': 'https://openalex.org/T2', 'name': 'Second', 'description': 'Two', 'score': 0.6},
         {'id': 'https://openalex.org/T4', 'name': 'Fourth', 'description': 'Four', 'score': 0.2},
-        {'id': 'https://openalex.org/T3', 'name': 'Third', 'description': 'Three', 'score': 0.1}]
+        {'id': 'https://openalex.org/T3', 'name': 'Third', 'description': 'Three', 'score': 0.1},
+        {'id': 'https://openalex.org/T1', 'name': 'First', 'description': 'One', 'score': 0.05}]
     assert seen == ['Title: Title\nAbstract: ' + 'x' * 4000 + '\nVenue: Venue']
     classifier.predict('Only title', '')
     assert seen[1] == 'Title: Only title\nVenue: (unknown)'
@@ -120,3 +121,17 @@ def test_empty_text_does_not_load_model(local_model, monkeypatch):
     monkeypatch.setattr(module, '_load_backend', lambda *args: pytest.fail('empty input loaded model'))
     assert module.OpenAlexClassifier(model, manifest, taxonomy).predict(' ', '') == {
         'status': 'not_classifiable', 'candidates': [], 'truncated': False}
+
+
+def test_sentinel_does_not_consume_topic_slot(local_model, monkeypatch):
+    module, model, manifest, taxonomy = local_model
+
+    class Backend:
+        def predict(self, text):
+            return [0.4, 0.25, 0.1, 0.05, 0.2], False
+
+    monkeypatch.setattr(module, '_load_backend', lambda *args: Backend())
+    result = module.OpenAlexClassifier(model, manifest, taxonomy).predict('Title', '')
+    assert [c['id'] for c in result['candidates']] == [
+        'https://openalex.org/T1', 'https://openalex.org/T2',
+        'https://openalex.org/T3', 'https://openalex.org/T4']

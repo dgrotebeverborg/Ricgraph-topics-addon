@@ -42,6 +42,7 @@ python -m ricgraph_topics.cli classify \
   --model-dir /pad/naar/topic-classifier-v2 \
   --model-manifest /pad/naar/models/MANIFEST.json \
   --taxonomy /pad/naar/data/topics/topics.json \
+  --threshold 0.10 --max-topics 4 \
   --output results/run-001.json
 ```
 
@@ -56,9 +57,20 @@ rekent opnieuw; deze nieuwe route heeft nog geen cache om ongewijzigde invoer ov
 Voortgang gaat naar stderr; het eindrapport als JSON naar stdout.
 
 Het model krijgt titel, abstract (maximaal 4.000 tekens) en venue; daarna volgt
-tokenafkapping op 384 tokens. Het resultaat bewaart maximaal drie kandidaten en
+tokenafkapping op 384 tokens. Het resultaat bewaart maximaal vier topic-kandidaten en
 informatie over afkapping. Dit zijn alternatieven voor het primaire topic, geen
-onafhankelijk bevestigde neventopics. Standaard wordt alleen kandidaat 1 geselecteerd.
+onafhankelijk bevestigde neventopics. Standaard worden kandidaten met score
+**strikt groter dan 0,10** geselecteerd, met maximaal vier topics. Precies 0,10
+valt af. Er wordt niet aangevuld tot vier en er is geen terugval naar het hoofdtopic
+als geen score boven de drempel komt. `--threshold` accepteert een eindig getal tussen
+0 en 1; `--max-topics` een geheel getal van 1 tot 4. De regel wordt in de JSON-provenance
+bewaard. Dit is een praktische selectieregel, geen garantie op inhoudelijke kwaliteit.
+Een modeluitkomst met `not_classifiable` blijft zonder kandidaten en selectie.
+
+Oudere resultaatbestanden met maximaal drie kandidaten en alleen het hoofdtopic
+als selectie blijven leesbaar en importeerbaar; import past geen nieuwe selectieregel toe.
+Let op: een lege selectie met `include` verwijdert bij import bestaande eigen topics.
+Gebruik `skip` om die toekenningen te behouden.
 
 ## 3. Eventueel controleren
 

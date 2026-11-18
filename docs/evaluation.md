@@ -1,5 +1,18 @@
 # Evaluatie: techniek en inhoud apart
 
+## Actuele status — 17 november 2026
+
+De huidige route gebruikt de lokale OpenAlex v2-classifier met score > 0,10 en
+maximaal vier topics. De [grotere AI-proef](changes/015-expanded-review.md) omvat
+60 nieuwe items en 20 extra software-titelcontroles. Daarna zijn op verzoek
+[8.946 items met 12.751 toekenningen naar Ricgraph geschreven](changes/016-bulk-import-2026.md).
+De import en herhaalcontrole zijn technisch geslaagd; menselijke inhoudelijke
+validatie en visuele browseracceptatie zijn niet afgerond. Er is geen live
+Explorer-server gestart voor deze import. De onderstaande eerdere evaluaties
+beschrijven de ontwikkeling en de legacy-classificatie.
+
+## Eerdere evaluaties
+
 Op verzoek van de gebruiker is de menselijke beoordeling van de topics uitgesteld.
 Er is geen inhoudelijke winnaar tussen Qwen en Nemotron vastgesteld. De eerdere
 vergelijking met twintig abstracts per model en de oorspronkelijke fusie staat

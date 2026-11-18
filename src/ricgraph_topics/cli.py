@@ -26,6 +26,10 @@ def main(argv=None) -> int:
     classify.add_argument("--output", type=Path, required=True)
     classify.add_argument("--review", type=Path)
     classify.add_argument("--device", default="cuda", choices=["cuda", "cpu"])
+    classify.add_argument("--threshold", type=float, default=0.10,
+                          help="Select scores strictly above this value (0 to 1; default 0.10)")
+    classify.add_argument("--max-topics", type=int, default=4, choices=range(1, 5),
+                          help="Maximum selected topics per item (default 4)")
     importer = commands.add_parser(
         "import", help="Import a reviewed result file; no model calls"
     )
@@ -58,6 +62,10 @@ def main(argv=None) -> int:
     logging.getLogger("ricgraph_topics").setLevel(logging.INFO)
     if args.command in {"classify", "import"}:
         try:
+            if args.command == "classify":
+                from .artifacts import validate_selection_policy
+
+                validate_selection_policy({"threshold": args.threshold, "max_topics": args.max_topics})
             return _file_command(args)
         except (ValueError, RuntimeError, OSError) as exc:
             parser.error(str(exc))
@@ -158,6 +166,7 @@ def _file_command(args):
                 "superseded": batch.superseded,
             },
             protected_paths=[*batch.input_paths, args.model_manifest, args.taxonomy],
+            selection_policy={"threshold": args.threshold, "max_topics": args.max_topics},
         )
         print(
             json.dumps(

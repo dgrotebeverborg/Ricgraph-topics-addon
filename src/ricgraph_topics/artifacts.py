@@ -29,12 +29,33 @@ def _sealed(data):
     return data
 
 
-def create_artifact(records, classifier, provenance=None):
+def validate_selection_policy(policy):
+    if (
+        not isinstance(policy, dict)
+        or set(policy) != {"threshold", "max_topics"}
+        or type(policy["threshold"]) not in (int, float)
+        or not math.isfinite(policy["threshold"])
+        or not 0 <= policy["threshold"] <= 1
+        or type(policy["max_topics"]) is not int
+        or not 1 <= policy["max_topics"] <= 4
+    ):
+        raise ValueError("Invalid selection policy: threshold must be finite in [0, 1], max_topics an integer in [1, 4]")
+    return {**policy, "operator": ">"}
+
+
+def create_artifact(records, classifier, provenance=None, selection_policy=None):
+    policy = (
+        validate_selection_policy(selection_policy)
+        if selection_policy is not None else None
+    )
+    provenance = deepcopy(provenance) if provenance is not None else {}
+    if policy is not None:
+        provenance["selection_policy"] = policy
     data = {
         "schema": SCHEMA,
         "created_at": datetime.now(timezone.utc).isoformat(),
         "model": deepcopy(classifier.metadata),
-        "provenance": provenance or {},
+        "provenance": provenance,
         "records": [],
     }
     for i, record in enumerate(records, 1):
@@ -47,6 +68,11 @@ def create_artifact(records, classifier, provenance=None):
             if prediction["status"] == "classified"
             else []
         )
+        if policy is not None:
+            selected = [
+                c["id"] for c in prediction["candidates"]
+                if c["score"] > policy["threshold"]
+            ][:policy["max_topics"]]
         data["records"].append(
             {
                 "input": asdict(record),
@@ -112,7 +138,7 @@ def validate_artifact(data):
             candidates = prediction["candidates"]
             if (
                 not isinstance(candidates, list)
-                or len(candidates) > 3
+                or len(candidates) > 4
                 or bool(candidates) != (prediction["status"] == "classified")
             ):
                 raise ValueError("Invalid candidates for status")
@@ -200,6 +226,12 @@ def _text(value):
 
 def render_review(data):
     validate_artifact(data)
+    policy = data["provenance"].get("selection_policy")
+    selection_text = (
+        f"Automatische selectie bij export: score > {policy['threshold']:g}, maximaal {policy['max_topics']} topics; geen topic boven de drempel betekent een lege selectie. De selectie hieronder kan daarna handmatig zijn aangepast."
+        if policy is not None else
+        "Bij export is alleen het hoofdtopic geselecteerd; de selectie hieronder kan daarna handmatig zijn aangepast."
+    )
     lines = [
         "# Topics ter controle",
         "",
@@ -208,7 +240,7 @@ def render_review(data):
         "",
         "Dit verslag is een leesweergave. Pas voor import in het JSON-bestand alleen `decision` (include/skip) en `selected_topic_ids` aan. Bewerkingen van dit Markdown-bestand worden niet geïmporteerd.",
         "",
-        "Standaard is alleen het hoofdtopic geselecteerd. De andere kandidaten zijn alternatieve hoofdtopics; hun kansen zijn geen onafhankelijke relevantiescores. Lege selectie bij include verwijdert bij import alleen bestaande addon-topics; skip laat het item ongemoeid.",
+        selection_text + " Kandidaten zijn alternatieve hoofdtopics; hun kansen zijn geen onafhankelijke relevantiescores. Lege selectie bij include verwijdert bij import alleen bestaande addon-topics; skip laat het item ongemoeid.",
         "",
     ]
     for n, row in enumerate(data["records"], 1):
@@ -253,7 +285,8 @@ def _write_new(path, text):
 
 
 def export_classifications(
-    records, classifier, output, review=None, provenance=None, protected_paths=()
+    records, classifier, output, review=None, provenance=None, protected_paths=(),
+    selection_policy=None,
 ):
     output = Path(output).absolute()
     review = Path(review).absolute() if review else output.with_suffix(".md")
@@ -265,7 +298,7 @@ def export_classifications(
             raise ValueError("Output overlaps an input")
         if os.path.lexists(p):
             raise FileExistsError(f"Output already exists: {p}")
-    data = create_artifact(records, classifier, provenance)
+    data = create_artifact(records, classifier, provenance, selection_policy)
     _write_new(
         output, json.dumps(data, ensure_ascii=False, indent=2, allow_nan=False) + "\n"
     )

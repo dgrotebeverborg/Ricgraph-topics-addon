@@ -1,10 +1,19 @@
 import json
+import pytest
 from test_transfer_inputs import manifest
 from test_transfer_artifacts import Classifier, artifact
 
 
+@pytest.mark.parametrize("extra,expected,threshold,maximum", [
+    ([], ["https://openalex.org/T1"], 0.1, 4),
+    (["--threshold", "0.05", "--max-topics", "4"],
+     ["https://openalex.org/T1", "https://openalex.org/T2"], 0.05, 4),
+    (["--threshold", "0.05", "--max-topics", "1"],
+     ["https://openalex.org/T1"], 0.05, 1),
+    (["--threshold", "0.8"], [], 0.8, 4),
+])
 def test_classify_cli_produces_file_without_graph_or_ollama(
-    tmp_path, monkeypatch, capsys
+    tmp_path, monkeypatch, capsys, extra, expected, threshold, maximum
 ):
     from ricgraph_topics.cli import main
     from ricgraph_topics import openalex_classifier, graph
@@ -43,12 +52,35 @@ def test_classify_cli_produces_file_without_graph_or_ollama(
                 str(tmp_path / "topics.json"),
                 "--output",
                 str(out),
-            ]
+            ] + extra
         )
         == 0
     )
     assert out.exists()
     assert json.loads(capsys.readouterr().out)["records"] == 1
+    result = json.loads(out.read_text())
+    assert result["records"][0]["selected_topic_ids"] == expected
+    assert result["provenance"]["selection_policy"] == {
+        "threshold": threshold, "max_topics": maximum, "operator": ">"}
+
+
+@pytest.mark.parametrize("option,value", [
+    ("--threshold", "nan"), ("--threshold", "inf"),
+    ("--threshold", "-0.1"), ("--threshold", "1.1"),
+    ("--max-topics", "0"), ("--max-topics", "5"),
+])
+def test_invalid_selection_cli_rejected_before_model(tmp_path, monkeypatch, option, value):
+    from ricgraph_topics.cli import main
+    from ricgraph_topics import openalex_classifier
+
+    monkeypatch.setattr(openalex_classifier, "OpenAlexClassifier",
+                        lambda *a, **k: pytest.fail("Model must not load"))
+    with pytest.raises(SystemExit) as error:
+        main(["classify", "--input", str(tmp_path / "missing.json"),
+              "--model-dir", str(tmp_path), "--model-manifest", str(tmp_path / "model.json"),
+              "--taxonomy", str(tmp_path / "topics.json"), "--output", str(tmp_path / "out.json"),
+              option, value])
+    assert error.value.code == 2
 
 
 def test_import_cli_no_model_and_returns_error_for_failed_targets(

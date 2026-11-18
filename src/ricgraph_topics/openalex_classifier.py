@@ -96,13 +96,15 @@ class OpenAlexClassifier:
         if order[0] == len(self._topics):
             return {'status': 'not_classifiable', 'candidates': [], 'truncated': truncated}
         candidates = []
-        for index in order[:3]:
+        for index in order:
             if index == len(self._topics):
                 continue
             topic = self._topics[index]
             candidates.append({'id': 'https://openalex.org/' + topic['id'],
                                'name': topic['display_name'], 'description': topic['description'],
                                'score': float(scores[index])})
+            if len(candidates) == 4:
+                break
         return {'status': 'classified', 'candidates': candidates, 'truncated': truncated}
 
 

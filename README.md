@@ -1,4 +1,28 @@
-# Ricgraph Topics Classification (HUgrad Winter 2025–2026)
+# Ricgraph Topics — doorontwikkelde versie
+
+## Herkomst
+
+Deze versie bouwt voort op
+**[UtrechtUniversity/ricgraph-topics-HUgrad-winter2025-2026](https://github.com/UtrechtUniversity/ricgraph-topics-HUgrad-winter2025-2026)**,
+oorspronkelijk ontwikkeld door **David Grote Beverborg en Daan Romijn** binnen
+Utrecht University. De oorspronkelijke Git-geschiedenis en auteursvermeldingen
+zijn behouden. De basis van deze ontwikkellijn is
+[commit 8ea7384](https://github.com/UtrechtUniversity/ricgraph-topics-HUgrad-winter2025-2026/commit/8ea738499ef7d002da618a36344b96fe78b6f58b).
+
+De verdere ontwikkeling gebeurt in een eigen repository. Het oorspronkelijke
+UU-project blijft ongewijzigd en blijft als `upstream` beschikbaar. Eventuele
+verbeteringen terugbrengen naar het oorspronkelijke project is een afzonderlijke,
+expliciete keuze van de beheerders.
+
+| Onderdeel | Oorspronkelijke implementatie | Deze doorontwikkeling |
+|---|---|---|
+| Classificatie | Abstract- en zinsvergelijking, aangevuld met LLM-termen | Lokale OpenAlex v2-classifier; score > 0,10, maximaal vier topics |
+| Invoer | DOI's en OpenAlex-abstracts vanuit een Ricgraph-export | Pure/OpenAlex-harvestbestanden; DOI's en Pure-ID's |
+| Workflow | CSV-bestanden aanpassen en Ricgraph reconstrueren | Classificeren naar JSON/Markdown, eventueel beoordelen, apart importeren |
+| Integratie | Prototype-scripts | Python-package, transactionele import en Topics-pagina voor Ricgraph 3.5 |
+
+De oorspronkelijke werkwijze staat verderop in deze README. Gedrag en verificatie
+van de doorontwikkeling zijn per wijziging vastgelegd in de documentatie hieronder.
 
 ## Zelfstandige add-on met Explorer-integratie
 
@@ -9,9 +33,13 @@ Classificeren schrijft niet naar Ricgraph; importeren gebruikt exact het opgesla
 Ondersteund zijn DOI's en Pure-ID's. De Explorer biedt topiczoeken, AND-selectie en topics per item.
 
 Begin bij de [gebruikershandleiding voor de bestandsworkflow](docs/file-workflow.md).
-De lokale OpenAlex v2-classifier selecteert standaard één primair topic.
-Technische integratie is getest op Ricgraph 3.5; inhoudelijke beoordeling en
-productieve topicsuitrol staan nog open.
+De lokale OpenAlex v2-classifier selecteert standaard topics met score **> 0,10**,
+met maximaal vier topics per item. De drempel is instelbaar; modelkansen zijn geen
+onafhankelijk gevalideerde relevantiescores.
+Technische integratie is getest op Ricgraph 3.5. Op 17 november 2026 zijn
+**8.946 items met 12.751 topictoekenningen** uit de 2026 Pure/OpenAlex-harvest
+geïmporteerd; zie het [importverslag](docs/changes/016-bulk-import-2026.md).
+Menselijke inhoudelijke validatie en visuele browseracceptatie blijven open.
 
 Bestaande configuratie en de legacy-route die direct schrijft: [operations.md](docs/operations.md).
 
@@ -31,6 +59,9 @@ Per aanpassing zijn gedrag, bestanden en verificatie beschreven:
 - [12: Plan en haalbaarheidsproef voor publicaties, datasets, software en media](docs/changes/012-multitype-feasibility.md).
 
 - [13: Eerst een resultaatbestand, daarna aparte import](docs/changes/013-file-workflow.md).
+- [14: Topics met score boven 0,10, maximaal vier](docs/changes/014-topic-threshold.md).
+- [15: Grotere beoordeling van 60 items, met softwarebeschrijvingen](docs/changes/015-expanded-review.md).
+- [16: Productie-import van 8.946 items uit de 2026-harvest](docs/changes/016-bulk-import-2026.md).
 
 De legacy-route gebruikt abstract + zinnen + LLM-termen met gewogen samenvoeging.
 Zie [evaluatie](docs/evaluation.md) voor wat technisch en inhoudelijk is beoordeeld.
@@ -63,8 +94,8 @@ It was developed as part of Utrecht University's Ricgraph infrastructure and can
 ## Installation
 
 ```bash
-git clone git@github.com:UtrechtUniversity/ricgraph-topics-HUgrad-winter2025-2026.git
-cd ricgraph-topics-HUgrad-winter2025-2026
+git clone git@github.com:dgrotebeverborg/ricgraph-topics.git
+cd ricgraph-topics
 python -m venv .venv
 source .venv/bin/activate          # or .venv\Scripts\activate on Windows
 pip install -r requirements.txt
