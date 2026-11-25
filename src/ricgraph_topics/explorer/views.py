@@ -34,7 +34,7 @@ def decode_cursor(value, topics):
         abort(400, description="Invalid page cursor")
 
 
-def create_topics_blueprint(provider, chrome=None):
+def create_topics_blueprint(provider, chrome=None, hide_when_empty=False):
     bp = Blueprint("topicspage", __name__, template_folder="templates")
 
     @bp.get("/topicspage/")
@@ -63,6 +63,16 @@ def create_topics_blueprint(provider, chrome=None):
                 value = normalize_target(name, value)
             except ValueError:
                 abort(400, description="Invalid item identity")
+        header, footer = (
+            chrome()
+            if chrome
+            else (
+                '<!doctype html><html lang="en"><head><meta charset="utf-8"><title>Topics</title></head><body>',
+                "</body></html>",
+            )
+        )
+        if hide_when_empty and not queries.has_topics():
+            return header + footer
         detail = queries.item(name, value) if name else (queries.publication(doi) if doi else None)
         if (doi or name) and detail is None:
             abort(404, description="Item not found")
@@ -96,14 +106,6 @@ def create_topics_blueprint(provider, chrome=None):
         chosen = queries.topic_names(selected)
         selected_ids = set(selected)
         choices = chosen + [t for t in choices if t["id"] not in selected_ids]
-        header, footer = (
-            chrome()
-            if chrome
-            else (
-                '<!doctype html><html lang="en"><head><meta charset="utf-8"><title>Topics</title></head><body>',
-                "</body></html>",
-            )
-        )
         return render_template(
             "topics.html",
             header=header,

@@ -7,6 +7,13 @@ class GraphQueries:
     def __init__(self, store):
         self.store = store
 
+    def has_topics(self):
+        return bool(self.store.query(
+            'MATCH(t:RicgraphTopicsTopic) WHERE EXISTS { MATCH(d:RicgraphNode)-[:LINKS_TO {_rt_owner:$owner}]->(t) WHERE d.name IN $names } RETURN t._rt_topic_id AS id LIMIT 1',
+            owner=self.store.owner,
+            names=list(SUPPORTED_TARGET_NAMES),
+        ))
+
     def search_topics(self, q, limit=50):
         return self.store.query(
             'MATCH(t:RicgraphTopicsTopic) WHERE t._rt_name_lower CONTAINS $q AND EXISTS { MATCH(d:RicgraphNode)-[:LINKS_TO {_rt_owner:$owner}]->(t) WHERE d.name IN $names } RETURN t._rt_topic_id AS id,t._rt_name AS name ORDER BY name,id LIMIT $limit',

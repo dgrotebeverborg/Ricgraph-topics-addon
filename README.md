@@ -40,6 +40,14 @@ Classification does not write to Ricgraph; import uses the exact saved result.
 DOIs and Pure IDs are supported. The Explorer provides topic search, AND selection,
 and topics for individual items.
 
+Explorer integration is installed from **this add-on only**; the Ricgraph checkout
+stays unchanged. Install `.[explorer]` into the Explorer's Python3.11+ environment,
+then run `ricgraph-topics-install-explorer --ricgraph-root /absolute/ricgraph
+--service YOUR-EXPLORER.service --restart`. The command adds a reversible user-service
+drop-in outside Ricgraph. The Topics page stays empty until add-on topic assignments
+exist, and displays them automatically on subsequent requests. See
+[Explorer installation](docs/operations.md#explorer).
+
 Start with the [file workflow guide](docs/file-workflow.md).
 By default, the local OpenAlex v2 classifier selects topics with **score > 0.10**,
 up to four topics per item. The threshold is configurable; model probabilities are
@@ -70,6 +78,7 @@ Each change documents its behavior, affected files, and verification:
 - [14: Topics scoring above 0.10, at most four](docs/changes/014-topic-threshold.md).
 - [15: Expanded review of 60 items, including software descriptions](docs/changes/015-expanded-review.md).
 - [16: Production import of 8,946 items from the 2026 harvest](docs/changes/016-bulk-import-2026.md).
+- [17: Explorer service integration without modifying Ricgraph](docs/changes/017-noninvasive-explorer.md).
 
 The legacy route combines whole-abstract, sentence, and LLM-term results using
 weighted fusion. See [evaluation](docs/evaluation.md) for the technical and content
