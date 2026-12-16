@@ -6,6 +6,129 @@ documented below without an automatic GitHub fork label.
 
 For review: [compare the changes with the original baseline](https://github.com/dgrotebeverborg/Ricgraph-topics-addon/compare/8ea738499ef7d002da618a36344b96fe78b6f58b...main).
 
+Ricgraph Topics assigns existing OpenAlex topics to research outputs and makes those
+assignments searchable in Ricgraph Explorer. Three components do the work. The
+classifier produces a file, the importer writes the selected links to Neo4j, and
+Explorer reads those links when someone opens the Topics page.
+
+## Install the add-on
+
+For the **Explorer integration used on the UU server**, use the
+`feat/noninvasive-explorer` branch. Its launcher loads the Topics page through a
+systemd user-service override. The installer on `main` uses an older method that
+edits one Explorer source file. Choose one installation method per Explorer.
+
+### 1. Install the classifier and importer
+
+The following example uses Linux, Python 3.11+, an existing Ricgraph 3.5
+installation and access to this repository. Run the commands from the same
+shell. Before classifying, obtain the local OpenAlex v2 model directory, its
+model manifest and its topic taxonomy. The harvest CSVs and model files are
+separate inputs. [File formats and model setup](docs/file-workflow.md)
+
+```bash
+git clone --branch feat/noninvasive-explorer https://github.com/dgrotebeverborg/Ricgraph-topics-addon.git
+cd Ricgraph-topics-addon
+python3.11 -m venv .venv
+.venv/bin/python -m pip install -e '.[openalex]'
+.venv/bin/ricgraph-topics classify --help
+```
+
+### 2. Connect an existing Ricgraph Explorer
+
+Install the Explorer integration in **the Python environment that runs Explorer**.
+From the add-on checkout above, replace the three example values with your
+Explorer environment, Ricgraph checkout and existing systemd user-service name.
+
+```bash
+EXPLORER_VENV=/absolute/path/to/explorer-venv
+RICGRAPH_ROOT=/absolute/path/to/ricgraph-3.5
+EXPLORER_SERVICE=your-explorer.service
+
+"$EXPLORER_VENV/bin/python" -m pip install -e "$PWD[explorer]"
+"$EXPLORER_VENV/bin/ricgraph-topics-install-explorer" \
+  --ricgraph-root "$RICGRAPH_ROOT" --service "$EXPLORER_SERVICE" --restart
+systemctl --user is-active "$EXPLORER_SERVICE"
+```
+
+This restarts the selected Explorer once. Open `/topicspage/` at its normal
+address. An empty graph gives a page with only its header and footer. After
+importing assignments, refresh the page and search for an imported topic.
+The launcher also supports a foreground start. [Launcher installation and removal](https://github.com/dgrotebeverborg/Ricgraph-topics-addon/blob/70283df02800bde105fbfe3656d1b6c9cfee0126/docs/operations.md#explorer)
+
+If your deployment must use **only the code on main**, install the base package
+in the Explorer environment and follow the source-hook installer and restart
+instructions for that branch. [Explorer installation on main](https://github.com/dgrotebeverborg/Ricgraph-topics-addon/blob/2c6b255be4d6081f757d00450e9030f53a06dfd4/docs/operations.md#explorer)
+
+## Run a harvest through to Explorer
+
+1. **Prepare the input.** Create `input.json` listing the Pure or OpenAlex CSVs.
+   Abstract CSVs contain `NAME,VALUE,CATEGORY,ABSTRACT`. The item must already
+   exist in Ricgraph under the same DOI or Pure ID and category. For the same
+   item, a usable Pure abstract takes priority over an OpenAlex abstract.
+   [Example input manifest](docs/file-workflow.md#1-choose-input)
+2. **Classify locally.** The standard CLI uses the OpenAlex v2 model with title,
+   abstract and venue when available. By default it selects up to four candidates
+   scoring strictly above 0.10. Use a fresh output filename for each run.
+
+   ```bash
+   mkdir -p results
+   .venv/bin/ricgraph-topics classify --input input.json \
+     --model-dir /path/to/topic-classifier-v2 \
+     --model-manifest /path/to/models/MANIFEST.json \
+     --taxonomy /path/to/data/topics/topics.json --device cpu \
+     --output results/run-001.json
+   ```
+
+3. **Review the result.** Read `results/run-001.md`. To change an assignment,
+   edit `decision` or `selected_topic_ids` in the JSON file. Use `skip` to
+   preserve an item's current topics. Importing an empty selection with
+   `include` removes the add-on's existing assignments for that item.
+4. **Preview and import.** Point the importer at the Ricgraph database used by
+   Explorer. Check the dry-run report, then run the second command to apply the
+   reviewed JSON. The importer uses the saved selections without rerunning the model.
+
+   ```bash
+   .venv/bin/ricgraph-topics import --input results/run-001.json \
+     --ricgraph-ini /path/to/ricgraph.ini --dry-run
+   .venv/bin/ricgraph-topics import --input results/run-001.json \
+     --ricgraph-ini /path/to/ricgraph.ini
+   ```
+
+## How the UU server assigned topics with MiniLM
+
+The UU server also ran a **separate local MiniLM batch**. The `classify`
+command above runs OpenAlex v2. To interpret the assignments from the server
+batch, use the following method.
+
+1. For each eligible item, the batch took the Pure abstract if available,
+   otherwise the OpenAlex abstract. Items without a usable abstract were skipped.
+2. The model `all-MiniLM-L6-v2` encoded the name and description of each of
+   **4,516 OpenAlex topics**. It also encoded the abstract once as a whole and
+   again sentence by sentence. Each model input was limited to **256 tokens**.
+   Later sentences in a long abstract could still contribute via the sentence pass.
+3. The batch ranked topics by cosine similarity. For the sentence pass it
+   summed the similarity scores of topics that ranked highly for individual
+   sentences. It then combined the two signals with weights of **0.8** for the
+   whole abstract and **0.6** for the accumulated sentence score.
+4. The batch kept **up to four** of the highest-ranked topics, with **no minimum
+   score**. A score measures similarity and can be weak even for a top-ranked
+   topic. The batch used no generative LLM. A separate import made the saved
+   assignments available in Ricgraph.
+
+## How Explorer reads the topics
+
+The importer finds the existing research item by its DOI or Pure ID and links it
+to topic nodes in the same Neo4j database that Explorer uses. The launcher
+loads the add-on's Topics page inside the Explorer process. Opening the page
+runs read-only graph queries. A search finds assigned topics by name. Selecting
+multiple topics finds items linked to **all** of them. Opening an item shows
+its linked topics.
+
+Saving classification files alone leaves the page unchanged. After a successful
+import, the next page request reads the new links. There is no model call or
+restart for a new batch, and Explorer does not need the classification files.
+
 ## Origins
 
 This version builds on
@@ -99,7 +222,7 @@ It was developed as part of Utrecht University's Ricgraph infrastructure and can
 
 ---
 
-## Installation
+## Original prototype installation
 
 ```bash
 git clone git@github.com:dgrotebeverborg/Ricgraph-topics-addon.git
@@ -175,7 +298,7 @@ Set `BACKEND = "embedding_only"`. Neither `llama-cpp-python` nor a Willma key is
 `USE_LLM` is derived from `BACKEND` and does not need to be set manually.
 ---
 
-## Full workflow
+## Original prototype workflow
 
 This project is part of a larger Ricgraph pipeline. The steps below cover the complete end-to-end process, including steps that run outside this repository.
 
@@ -264,7 +387,7 @@ The methods used for the classification of publications
 
 ---
 
-## Ricgraph Explorer integration
+## Original prototype Explorer integration
 
 `ricgraph_explorer_topics.py` adds a Topics page to Ricgraph Explorer. It allows users to select up to 10 topics and find all DOI research outputs and connected researchers that match **all** selected topics (AND logic).
 
