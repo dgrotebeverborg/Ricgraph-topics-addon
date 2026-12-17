@@ -13,10 +13,7 @@ Explorer reads those links when someone opens the Topics page.
 
 ## Install the add-on
 
-For the **Explorer integration used on the UU server**, use the
-`feat/noninvasive-explorer` branch. Its launcher loads the Topics page through a
-systemd user-service override. The installer on `main` uses an older method that
-edits one Explorer source file. Choose one installation method per Explorer.
+The launcher on `main` loads the Topics page through a systemd user-service override.
 
 ### 1. Install the classifier and importer
 
@@ -27,7 +24,7 @@ model manifest and its topic taxonomy. The harvest CSVs and model files are
 separate inputs. [File formats and model setup](file-workflow.md)
 
 ```bash
-git clone --branch feat/noninvasive-explorer https://github.com/dgrotebeverborg/Ricgraph-topics-addon.git
+git clone --branch main https://github.com/dgrotebeverborg/Ricgraph-topics-addon.git
 cd Ricgraph-topics-addon
 python3.11 -m venv .venv
 .venv/bin/python -m pip install -e '.[openalex]'
@@ -54,11 +51,7 @@ systemctl --user is-active "$EXPLORER_SERVICE"
 This restarts the selected Explorer once. Open `/topicspage/` at its normal
 address. An empty graph gives a page with only its header and footer. After
 importing assignments, refresh the page and search for an imported topic.
-The launcher also supports a foreground start. [Launcher installation and removal](https://github.com/dgrotebeverborg/Ricgraph-topics-addon/blob/70283df02800bde105fbfe3656d1b6c9cfee0126/docs/operations.md#explorer)
-
-If your deployment must use **only the code on main**, install the base package
-in the Explorer environment and follow the source-hook installer and restart
-instructions for that branch. [Explorer installation on main](https://github.com/dgrotebeverborg/Ricgraph-topics-addon/blob/2c6b255be4d6081f757d00450e9030f53a06dfd4/docs/operations.md#explorer)
+The launcher also supports a foreground start. [Launcher installation and removal](operations.md#explorer)
 
 ## Run a harvest through to Explorer
 

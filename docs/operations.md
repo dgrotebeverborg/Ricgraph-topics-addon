@@ -2,8 +2,9 @@
 
 ## Status and installation
 
-The add-on works with Python 3.11+, Ollama, Neo4j and Ricgraph 3.5. The writer lock
-uses Linux `fcntl`. The Explorer hook explicitly supports Ricgraph 3.5.
+The add-on works with Python3.11+, Neo4j and Ricgraph3.5. Browsing requires no
+Ollama or model installation. The writer lock uses Linux `fcntl`.
+The Explorer service integration explicitly supports Ricgraph3.5.
 Technical acceptance testing runs on test Neo4j 7695 and test Explorer 3035.
 Production uses Neo4j 7687 and Explorer 3030 and has not received the topics rollout.
 
@@ -91,29 +92,53 @@ local 2026 harvest and validation with real Pure abstracts are documented in
 
 ## Explorer
 
-Install this package in the Python environment of the intended Explorer as well,
-then explicitly modify its checkout:
+Install this package in the Python3.11+ environment of the intended Explorer.
+Keep the Ricgraph checkout as supplied. Link the existing systemd-user Explorer
+service during add-on installation:
 
 ```bash
-/absolute/explorer-venv/bin/python -m pip install -e /absolute/ricgraph-topics-HUgrad-winter2025-2026
-.venv/bin/python scripts/install_explorer_addon.py --ricgraph-root /absolute/ricgraph-3.5
+/absolute/explorer-venv/bin/python -m pip install -e '/absolute/Ricgraph-topics-addon[explorer]'
+/absolute/explorer-venv/bin/ricgraph-topics-install-explorer \
+  --ricgraph-root /absolute/ricgraph-3.5 \
+  --service YOUR-EXPLORER.service --restart
 ```
 
-Then restart that Explorer with its normal startup command. This workspace
-has a local test launcher; from the repository:
+Replace `YOUR-EXPLORER.service` with the service name already in use. This supports
+an original `python -m uvicorn ricgraph_explorer:create_ricgraph_explorer_app`
+service, preserving its interpreter, host, port and log level. Unsupported launch
+options are refused before any override is written. Other service managers can
+run the add-on launcher directly:
 
 ```bash
-.runtime/venv35/bin/python -u .runtime/start_explorer35.py
+/absolute/explorer-venv/bin/ricgraph-topics-explorer \
+  --ricgraph-root /absolute/ricgraph-3.5 --host 127.0.0.1 --port 3030
 ```
 
-Do not start a second process if 3035 is already in use. Stop your own foreground
-process with Ctrl-C, or stop only the identified test process before restarting.
-The current page is <http://127.0.0.1:3035/topicspage/>. The launcher and ini are
-local runtime configuration, not a general Ricgraph distribution.
+The installer writes only
+`~/.config/systemd/user/YOUR-EXPLORER.service.d/90-ricgraph-topics.conf`.
+The original service file and all Ricgraph sources remain unchanged. The launcher
+provides the add-on blueprint in process memory before the original app imports
+its Topics blueprint; it installs no global import hooks.
 
-To roll back the hook: stop that Explorer, compare the current source code with
-`ricgraph_explorer.py.before-topics-addon`, restore that backup if doing so will
-not lose later changes, and restart. The graph data are preserved.
+With no imported add-on topic assignments, `/topicspage/` shows only the standard
+header/footer. After importing topics, the same running Explorer automatically
+shows topic search and linked items. Topic detection is checked per request; no
+restart or classifier call is required when graph contents change. Classifying
+to files alone does not put topics into the graph; import remains a separate step.
+
+Disable integration before uninstalling the package:
+
+```bash
+/absolute/explorer-venv/bin/ricgraph-topics-install-explorer \
+  --service YOUR-EXPLORER.service --remove --restart
+```
+
+This removes only the add-on's owned drop-in and restarts the original service.
+Graph topics and result files remain preserved. If migrating from the earlier
+source-patching installer, restore its original Ricgraph source backup once before
+enabling this service integration. The compatibility script
+`scripts/install_explorer_addon.py` now invokes the new installer and requires
+`--service`; it no longer changes any Ricgraph source file.
 
 ## Add-on data and maintenance
 

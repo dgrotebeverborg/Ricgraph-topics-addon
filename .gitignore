@@ -12,6 +12,7 @@ topics.jsonl
 topics_embeddings.npy
 APItest.py
 results/
+/testresults/
 models/
 texts/
 

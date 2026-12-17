@@ -20,4 +20,4 @@ def build_explorer_blueprint():
             title="Topics"
         ), get_page_footer() + html_body_end
 
-    return create_topics_blueprint(provider, chrome)
+    return create_topics_blueprint(provider, chrome, hide_when_empty=True)
