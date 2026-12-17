@@ -12,7 +12,7 @@ combination. It does not claim that this approach is demonstrably better.
 
 ## What is preserved from the original code
 
-The reference is `scripts/make_keywords_from_dois.py`, particularly
+The reference is `legacy/scripts/make_keywords_from_dois.py`, particularly
 `classify_abstract_whole`, `classify_abstract_by_sentences`,
 `match_llm_topics_to_openalex` and `add_final_keywords_column`.
 

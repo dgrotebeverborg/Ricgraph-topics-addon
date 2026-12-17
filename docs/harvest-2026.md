@@ -65,7 +65,7 @@ is four smaller than in the Pure-only validation. All details are in the private
 154 tests passed, including the opt-in tests against the separate test database on 7695.
 New tests cover source priority, HTML normalization, conflicts, combined
 input path protection, source-preserving processing and transactional provenance.
-See [change 9](changes/009-pure-openalex-input.md).
+See [change 9](history/changes/009-pure-openalex-input.md).
 
 The combined manifest was successfully validated with `--dry-run`. No full
 classification of thousands of publications was started; the real-world check

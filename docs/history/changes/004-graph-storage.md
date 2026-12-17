@@ -18,7 +18,7 @@ functionality first. This step stores results alongside existing publications.
 - The status check detects missing or duplicate relationships owned by the add-on,
   allowing a subsequent run to restore materialization from the cache.
 
-The complete data model is in [development.md](../development.md).
+The complete data model is in [development.md](../../development.md).
 No abstracts or generated LLM terms are stored in the graph.
 
 ## Verification and impact

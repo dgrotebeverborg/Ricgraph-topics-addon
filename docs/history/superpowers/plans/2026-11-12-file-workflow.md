@@ -63,5 +63,5 @@ Files: transfer_inputs.py, artifacts.py, transfer.py, cli.py; tests/test_transfe
 - [x] Full suite, live tests on 7695, real export of the 25 trial items.
 - [x] Import dry-run on real production targets; fixture import only to testDB.
 - [x] Verify model and graph independence; repeated import makes zero changes.
-- [x] README + docs/changes/013-file-workflow.md with tested commands and sample manifest.
+- [x] README + docs/history/changes/013-file-workflow.md with tested commands and sample manifest.
 - [x] Review and fix significant findings, commit, integrate locally into the working branch.

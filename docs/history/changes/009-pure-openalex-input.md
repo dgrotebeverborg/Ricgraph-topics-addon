@@ -76,5 +76,5 @@ conflict policy and found no other major problems in source priority, fingerprin
 input path protection or transactional source checks.
 
 Operational harvest results and the final test outcome are in
-[harvest-2026.md](../harvest-2026.md). The classification method and Explorer
+[harvest-2026.md](../../harvest-2026.md). The classification method and Explorer
 formatting were not changed in this update.

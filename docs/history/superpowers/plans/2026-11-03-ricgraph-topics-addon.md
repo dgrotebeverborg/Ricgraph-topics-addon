@@ -98,7 +98,7 @@ Full processing and `--reprocess` follow in task 5.
 - [x] Repeat tests; test CLI from another working directory.
 
 Executed as **change 1**, described in
-[`docs/changes/001-abstract-input.md`](../../changes/001-abstract-input.md).
+[`docs/history/changes/001-abstract-input.md`](../../changes/001-abstract-input.md).
 48 tests passed, 2 database tests deliberately skipped; installed CLI checked from `/tmp`.
 
 ### Task 3: Classification with Ollama
@@ -184,7 +184,7 @@ and `model_calls` from actual graph updates.
 
 **Files:** `src/ricgraph_topics/explorer/{__init__,queries,views}.py`,
 `src/ricgraph_topics/explorer/templates/topics.html`,
-`integration/ricgraph-3.5-topics.patch`, `tests/test_explorer.py`.
+`legacy/integration/ricgraph-3.5-topics.patch`, `tests/test_explorer.py`.
 
 **Interfaces:** `create_topics_blueprint(store: GraphStore) -> Blueprint`;
 the existing blueprint name `topicspage` and route `/topicspage/` are retained;

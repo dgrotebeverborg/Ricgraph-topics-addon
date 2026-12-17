@@ -26,6 +26,7 @@ Thumbs.db
 .idea
 
 /config.py
+/legacy/config.py
 
 # Local development, migration snapshots and secrets
 .runtime/

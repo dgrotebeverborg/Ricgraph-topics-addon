@@ -33,7 +33,7 @@ can be `openalex` or `pure`:
 ```
 
 For a combined Pure/OpenAlex run, use the manifest format from
-[change 9](changes/009-pure-openalex-input.md). Pure takes precedence; OpenAlex supplements
+[change 9](history/changes/009-pure-openalex-input.md). Pure takes precedence; OpenAlex supplements
 missing usable Pure abstracts. `conflicts: "skip"` excludes ambiguous DOIs from
 both sources; without this option, input validation stops on a conflict within a source.
 Reuse the combined input for subsequent runs so that both sources remain available.

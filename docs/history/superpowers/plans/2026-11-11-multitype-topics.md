@@ -64,7 +64,7 @@ private input, predictions and runtime report.
 
 ### 4. Assessment and decision
 
-**Files:** `docs/changes/012-multitype-feasibility.md`, private `review.md` and `summary.json`.
+**Files:** `docs/history/changes/012-multitype-feasibility.md`, private `review.md` and `summary.json`.
 
 - [ ] Record real examples, topics and substantive AI assessment per type.
 - [ ] Describe which tests actually pass and which cannot be run.

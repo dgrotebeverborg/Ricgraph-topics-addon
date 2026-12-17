@@ -36,4 +36,4 @@ not claimed.
 
 The production Explorer on 3030 did not receive this hook. Assessment of the
 substantive quality of assigned topics has been postponed at the user's request.
-See [operations.md](../operations.md) for installation and repeat runs.
+See [operations.md](../../operations.md) for installation and repeat runs.

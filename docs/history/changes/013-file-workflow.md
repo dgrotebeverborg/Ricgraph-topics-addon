@@ -5,7 +5,7 @@
 The direct pipeline offered no separate handoff step to inspect topics first.
 The new Python commands `classify` and `import` split this up. Classification
 creates JSON plus readable Markdown without a database connection. Import uses
-the saved selection without classifying again. The [user guide](../file-workflow.md)
+the saved selection without classifying again. The [user guide](../../file-workflow.md)
 describes all steps and local commands.
 
 ## Changes by component

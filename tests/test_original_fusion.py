@@ -158,7 +158,7 @@ def test_fusion_ranking_matches_actual_prototype_function():
     from pathlib import Path
     from ricgraph_topics.classifier import Classifier
 
-    source = Path(__file__).resolve().parents[1] / "scripts/make_keywords_from_dois.py"
+    source = Path(__file__).resolve().parents[1] / "legacy/scripts/make_keywords_from_dois.py"
     tree = ast.parse(source.read_text())
     functions = [
         n

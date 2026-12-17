@@ -6,7 +6,7 @@
 **Architecture:** Classifier retains four genuine topics. Artifact export optionally
 applies and records a validated selection policy; CLI enables it by default.
 **Tech Stack:** Python, pytest, existing OpenAlex v2 CPU runtime.
-**Spec:** `docs/superpowers/specs/2026-11-17-topic-threshold-design.md`
+**Spec:** `docs/history/superpowers/specs/2026-11-17-topic-threshold-design.md`
 
 ## Global Constraints
 

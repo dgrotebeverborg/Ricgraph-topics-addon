@@ -66,7 +66,7 @@ organizations, topics, affiliations and SciGraph data must be preserved.
   Top-1 matches of LLM terms contribute; the top three remain inspectable.
   Rounding to two decimal places before combination is retained. The previous
   abstract-candidate/LLM-selection method is only an explicit comparison variant.
-  See `docs/changes/003-original-classification.md` for documented differences.
+  See `docs/history/changes/003-original-classification.md` for documented differences.
   No silent LLM fallback; no claim that scores are probabilities.
 - The first version supports Neo4j; Memgraph compatibility is not promised.
 - A local SQLite classification cache stores validated model results under
