@@ -185,6 +185,13 @@ def _file_command(args):
     from .graph import GraphStore
     from .transfer import artifact_topics, import_results
 
+    if args.input.suffix.lower() == ".jsonl":
+        from .minilm_import import import_minilm
+
+        report = import_minilm(args.input, args.ricgraph_ini, args.dry_run)
+        print(json.dumps(report, indent=2))
+        return 1 if report["failed"] else 0
+
     data = read_artifact(args.input)
     store = GraphStore.from_ini(args.ricgraph_ini, artifact_topics(data))
     try:

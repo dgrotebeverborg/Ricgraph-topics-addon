@@ -15,9 +15,9 @@ Explorer reads those links when someone opens the Topics page.
 
 The launcher on `main` loads the Topics page through a systemd user-service override.
 
-For MiniLM classification from a fresh clone, use the [MiniLM quick start](../README.md#1-install-the-classifier-alongside-ricgraph).
+For the current UU MiniLM workflow, follow the README to classify harvests and import the results, then connect Explorer using step 2 below. [MiniLM quick start](../README.md#1-install-the-classifier-alongside-ricgraph).
 
-### 1. Install the OpenAlex v2 classifier and importer
+### 1. Optional alternative: install the OpenAlex v2 classifier
 
 The following example uses Linux, Python 3.11+, an existing Ricgraph 3.5
 installation and access to this repository. Run the commands from the same
@@ -55,7 +55,7 @@ address. An empty graph gives a page with only its header and footer. After
 importing assignments, refresh the page and search for an imported topic.
 The launcher also supports a foreground start. [Launcher installation and removal](operations.md#explorer)
 
-## Run a harvest through to Explorer
+## Run an OpenAlex v2 harvest through to Explorer
 
 1. **Prepare the input.** Create `input.json` listing the Pure or OpenAlex CSVs.
    Abstract CSVs contain `NAME,VALUE,CATEGORY,ABSTRACT`. The item must already
@@ -109,7 +109,7 @@ batch, use the following method.
 4. The batch kept **up to four** of the highest-ranked topics, with **no minimum
    score**. A score measures similarity and can be weak even for a top-ranked
    topic. The batch used no generative LLM. A separate import made the saved
-   assignments available in Ricgraph.
+   assignments available in Ricgraph. For your own completed MiniLM batch, [preview and import the JSONL export](../README.md#3-optional-import-into-your-ricgraph-database).
 
 ## How Explorer reads the topics
 

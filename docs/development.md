@@ -28,3 +28,18 @@
   restored from the classification cache.
 - Integration tests are opt-in, read `.runtime/test-db.json`, accept only
   port 7695 and check that the database identity differs from the source.
+
+
+## Test a MiniLM harvest through to Explorer
+
+Install the add-on with the `minilm` extra and pytest in a Python 3.11 environment.
+Cache the model once by running the [classifier example](../README.md#2-generate-topics-from-your-harvest).
+Use a local Neo4j distribution with `bin/neo4j` and `bin/neo4j-admin` plus its supported JDK.
+
+```bash
+RICGRAPH_TEST_NEO4J_HOME=/path/to/neo4j .venv/bin/python -m pytest -q tests/integration/test_minilm_to_explorer.py
+```
+
+The test starts its own authenticated database under pytest's temporary directory.
+It classifies one CSV offline, previews and applies the JSONL import, repeats the import,
+and checks search, topic selection and item detail on the Explorer Topics page.

@@ -1,6 +1,6 @@
 # Ricgraph Topics Add-on
 
-The UU deployment uses **MiniLM** to assign OpenAlex topics to research outputs. MiniLM writes the assignments to **`run/results.jsonl`**. A separate service imports that file into Ricgraph so users can search the topics in Explorer.
+The UU deployment uses **MiniLM** to assign OpenAlex topics to research outputs. MiniLM writes the assignments to **`run/results.jsonl`**. Use the included importer to link those topics to existing items in Ricgraph. Users can then search the links on the Topics page in Explorer.
 
 ## 1. Install the classifier alongside Ricgraph
 
@@ -39,27 +39,21 @@ The runner uses the Pure abstract when available and otherwise uses the OpenAlex
 |---|---|
 | **`run/results.jsonl`** | Completed export for import. Each line contains one work, its DOI or Pure ID, and its assigned topics. |
 | `run/review.md` | Readable sample of the first 100 works and their topics. |
+| `run/method.json` | Model and pipeline details used to validate the import. |
 | `run/progress.json` | Run status and number of records processed. |
 | `run/state.sqlite` | Saved results used to resume an interrupted run. |
 
-## 3. Optional: import into Ricgraph (UU deployment)
+## 3. Optional: import into your Ricgraph database
 
-The UU deployment has a separate, site-specific MiniLM importer. This repository's `ricgraph-topics import` accepts the OpenAlex v2 review JSON format. A portable import command for MiniLM JSONL is still missing. The commands below refer to the UU deployment only.
-
-The import service reads **`run/results.jsonl`**, finds each existing work by DOI or Pure ID, checks its category and writes the work-to-topic links in Neo4j. It records skipped works and the reason in `withheld.jsonl` in the import directory.
-
-The configured UU batch **has already been imported**. To see the verified counts, run:
+Point the importer at the same `ricgraph.ini` as your Explorer. Keep `results.jsonl`, `method.json` and `progress.json` together in the completed run directory. Preview the import, check the reported counts and reasons, then apply it:
 
 ```bash
-cd ~/apps/ricgraph-topics-minilm-20261123
-cat import-20261125/verification.json
+RICGRAPH_INI=/path/to/your/ricgraph.ini
+.venv/bin/ricgraph-topics import --input run/results.jsonl --ricgraph-ini "$RICGRAPH_INI" --dry-run
+.venv/bin/ricgraph-topics import --input run/results.jsonl --ricgraph-ini "$RICGRAPH_INI"
 ```
 
-For a new harvest, prepare a new run directory and an import plan for its result file. The existing service is pinned to the verified batch. Once the service is configured for the intended file, start the import:
-
-```bash
-systemctl --user start ricgraph-topics-import.service
-```
+Each work must already exist with the same DOI or Pure ID and category. The report lists unmatched works and differing existing classifications under `withheld`. Repeating a successful import reports its links as `unchanged`. The classifier-only example uses a synthetic DOI; use a real harvest to see matches in your own graph.
 
 ## 4. Optional: view imported topics in Explorer
 
