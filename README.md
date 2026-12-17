@@ -1,59 +1,53 @@
 # Ricgraph Topics Add-on
 
-Assign OpenAlex topics to research outputs and browse them in Ricgraph Explorer. Set up the add-on once (step 1), then repeat steps 2–4 for each harvest.
+The UU deployment uses **MiniLM** to assign OpenAlex topics to research outputs. MiniLM writes the assignments to **`run/results.jsonl`**. A separate service imports that file into Ricgraph so users can search the topics in Explorer.
 
-### 1. Install the tools and connect Explorer
+## 1. Installation
 
-Start with Linux, Python 3.11+ and a running Ricgraph 3.5 Explorer. Run these commands in the same shell. Replace the example paths and service name with your own.
-
-```bash
-git clone https://github.com/dgrotebeverborg/Ricgraph-topics-addon.git
-cd Ricgraph-topics-addon
-python3.11 -m venv .venv
-source .venv/bin/activate
-python -m pip install -e '.[openalex]'
-```
-
-Install the Topics page in **Explorer’s own Python environment**. The second command restarts the existing Explorer user service with the page enabled.
+**On the UU server**, the classifier, importer and Explorer integration are already installed. Run the commands below from the deployment directory as the user that owns the services.
 
 ```bash
-EXPLORER_VENV=/path/to/explorer-venv
-"$EXPLORER_VENV/bin/python" -m pip install -e "$PWD[explorer]"
-"$EXPLORER_VENV/bin/ricgraph-topics-install-explorer" \
-  --ricgraph-root /path/to/ricgraph-3.5 --service your-explorer.service --restart
+cd ~/apps/ricgraph-topics-minilm-20261123
 ```
 
-### 2. Prepare the input
+**On a new server**, install the [Ricgraph 3.5 Explorer integration](docs/topics-guide.md#2-connect-an-existing-ricgraph-explorer). Reproducing the UU workflow also requires the deployment’s MiniLM runner (`minilm_file_run.py`), model files, import scripts and systemd user services. The repository provides only part of that setup. The packaged `ricgraph-topics classify` command runs the separate OpenAlex v2 classifier.
 
-From the repository directory, save your Pure harvest as `abstracts.csv` with columns `NAME,VALUE,CATEGORY,ABSTRACT`. The items must already exist in Ricgraph. Save the following as `input.json` beside the CSV. For an OpenAlex harvest, change `pure` to `openalex`.
+## 2. Generate topics
 
-```json
-{"schema":"ricgraph-topics-input/v1","sources":[{"source":"pure","files":["abstracts.csv"],"metadata_files":[]}]}
-```
-
-### 3. Generate and review topic suggestions
-
-Use the local OpenAlex v2.0.0 model weights, manifest and taxonomy. Substitute their paths below and choose a fresh output filename for each harvest. [OpenAlex model setup](https://github.com/ourresearch/openalex-topic-classification/blob/98df3b96c36128819075dd86949c9f18411fab40/v2/REPRODUCE.md)
+Start or resume the **configured harvest** and check its progress:
 
 ```bash
-mkdir -p results
-ricgraph-topics classify --input input.json --device cpu \
-  --model-dir /path/to/topic-classifier-v2 --model-manifest /path/to/models/MANIFEST.json \
-  --taxonomy /path/to/data/topics/topics.json --output results/run-001.json
+systemctl --user start ricgraph-topics-minilm.service
+cat run/progress.json
 ```
 
-Read `results/run-001.md` to review up to four suggested topics per item. The importer uses **the JSON file**. To leave an item’s existing assignments untouched, set its JSON decision to `skip`. [Review options](docs/file-workflow.md#3-optionally-review)
+The runner uses the Pure abstract when available and otherwise uses the OpenAlex abstract. It skips records without a usable abstract. MiniLM compares the abstract and its individual sentences with 4,516 OpenAlex topics and selects up to four per work.
 
-### 4. Import the reviewed file and open Explorer
+| File created | Purpose |
+|---|---|
+| **`run/results.jsonl`** | Completed export for import. Each line contains one work, its DOI or Pure ID, and its assigned topics. |
+| `run/review.md` | Readable sample of the first 100 works and their topics. |
+| `run/progress.json` | Run status and number of records processed. |
+| `run/state.sqlite` | Saved results used to resume an interrupted run. |
 
-Use the `ricgraph.ini` for the database your Explorer reads. The first command previews changes. Check its report before running the second command, which writes the selected links to the graph.
+## 3. Import the assignments into Ricgraph
+
+The import service reads **`run/results.jsonl`**, finds each existing work by DOI or Pure ID, checks its category and writes the work-to-topic links in Neo4j. It records skipped works and the reason in `withheld.jsonl` in the import directory.
+
+The configured UU batch **has already been imported**. To see the verified counts, run:
 
 ```bash
-RICGRAPH_INI=/path/to/ricgraph.ini
-ricgraph-topics import --input results/run-001.json --ricgraph-ini "$RICGRAPH_INI" --dry-run
-ricgraph-topics import --input results/run-001.json --ricgraph-ini "$RICGRAPH_INI"
+cat import-20261125/verification.json
 ```
 
-Open or refresh `/topicspage/` on your Explorer and search for an imported topic. Explorer reads the new links immediately.
+For a new harvest, prepare a new run directory and an import plan for its result file. The existing service is pinned to the verified batch. Once the service is configured for the intended file, start the import:
 
-**History.** David Grote Beverborg and Daan Romijn developed the original prototype at Utrecht University. [Original project](https://github.com/UtrechtUniversity/ricgraph-topics-HUgrad-winter2025-2026) · [Full guide, including the UU MiniLM workflow](docs/topics-guide.md)
+```bash
+systemctl --user start ricgraph-topics-import.service
+```
+
+## 4. View topics in Explorer
+
+Open **`/topicspage/`** in Ricgraph Explorer. Search for a topic or select several to find works that share all of them. Refresh the page after an import to see the new links from Neo4j.
+
+**History.** David Grote Beverborg and Daan Romijn developed the original prototype at Utrecht University. [Original project](https://github.com/UtrechtUniversity/ricgraph-topics-HUgrad-winter2025-2026) · [Full guide](docs/topics-guide.md) · [Development history](docs/history/)
