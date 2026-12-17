@@ -6,7 +6,7 @@ The add-on works with Python3.11+, Neo4j and Ricgraph3.5. Browsing requires no
 Ollama or model installation. The writer lock uses Linux `fcntl`.
 The Explorer service integration explicitly supports Ricgraph3.5.
 Technical acceptance testing runs on test Neo4j 7695 and test Explorer 3035.
-Production uses Neo4j 7687 and Explorer 3030 and has not received the topics rollout.
+The UU deployment has a separate MiniLM import service. See the [deployment notes](../README.md#3-optional-import-into-ricgraph-uu-deployment).
 
 From this repository:
 

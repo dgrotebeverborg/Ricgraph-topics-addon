@@ -15,7 +15,9 @@ Explorer reads those links when someone opens the Topics page.
 
 The launcher on `main` loads the Topics page through a systemd user-service override.
 
-### 1. Install the classifier and importer
+For MiniLM classification from a fresh clone, use the [MiniLM quick start](../README.md#1-install-the-classifier-alongside-ricgraph).
+
+### 1. Install the OpenAlex v2 classifier and importer
 
 The following example uses Linux, Python 3.11+, an existing Ricgraph 3.5
 installation and access to this repository. Run the commands from the same

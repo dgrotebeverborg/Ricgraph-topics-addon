@@ -10,10 +10,12 @@ requires-python = ">=3.11"
 dependencies = ["neo4j>=5.8", "flask>=3"]
 
 [project.optional-dependencies]
+minilm = ["sentence-transformers==5.1.2", "transformers==4.57.6", "torch>=2.8"]
 explorer = ["uvicorn>=0.23"]
 openalex = ["torch>=2.8", "transformers==4.57.6", "safetensors>=0.5"]
 
 [project.scripts]
+ricgraph-topics-minilm = "ricgraph_topics.minilm_file_run:main"
 ricgraph-topics = "ricgraph_topics.cli:main"
 ricgraph-topics-explorer = "ricgraph_topics.explorer.launch:main"
 ricgraph-topics-install-explorer = "ricgraph_topics.explorer.install:main"
@@ -26,4 +28,4 @@ pythonpath = ["src"]
 testpaths = ["tests"]
 
 [tool.setuptools.package-data]
-ricgraph_topics = ["explorer/templates/*.html"]
+ricgraph_topics = ["explorer/templates/*.html", "data/*.jsonl"]
