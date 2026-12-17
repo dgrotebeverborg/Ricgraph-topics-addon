@@ -30,6 +30,7 @@ class ProcessingState:
     source: str = ""
     artifact_created_at: str = ""
     artifact_digest: str = ""
+    method: str = ""
 
 
 class GraphStore:
@@ -145,6 +146,7 @@ class GraphStore:
                 props.get("_rt_abstract_source", ""),
                 props.get("_rt_artifact_created_at", ""),
                 props.get("_rt_artifact_digest", ""),
+                props.get("_rt_method", ""),
             )
 
         with self.driver.session(database=self.database) as session:
@@ -193,7 +195,10 @@ class GraphStore:
                     raise StaleState("Older artifact cannot replace a newer artifact")
             key = ricgraph_key(name, value)
             tx.run(
-                "MATCH(d:RicgraphNode {_key:$key})-[r:LINKS_TO]-() WHERE r._rt_owner=$owner DELETE r",
+                "MATCH(d:RicgraphNode {_key:$key})-[r:LINKS_TO]-(t) WHERE r._rt_owner=$owner "
+                "AND ($rebuild OR NOT coalesce(t._rt_topic_id IN $ids,false)) DELETE r",
+                rebuild=expected_state is None or not expected_state.materialized,
+                ids=list(ids),
                 key=key,
                 owner=OWNER,
             ).consume()
@@ -235,7 +240,7 @@ class GraphStore:
                     lower=topic.name.lower(),
                 ).consume()
                 tx.run(
-                    "MATCH(d:RicgraphNode {_key:$key}),(t:RicgraphTopicsTopic {_rt_topic_id:$id}) CREATE(d)-[:LINKS_TO {_rt_owner:$owner}]->(t), (t)-[:LINKS_TO {_rt_owner:$owner}]->(d)",
+                    "MATCH(d:RicgraphNode {_key:$key}),(t:RicgraphTopicsTopic {_rt_topic_id:$id}) MERGE(d)-[:LINKS_TO {_rt_owner:$owner}]->(t) MERGE(t)-[:LINKS_TO {_rt_owner:$owner}]->(d)",
                     key=key,
                     id=ident,
                     owner=OWNER,

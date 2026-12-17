@@ -5,6 +5,7 @@ from unittest.mock import Mock, patch
 import pytest
 
 from ricgraph_topics.catalog import fingerprint
+from ricgraph_topics.graph import ProcessingState
 from ricgraph_topics.minilm_import import import_minilm
 from ricgraph_topics.transfer_inputs import InputRecord
 
@@ -75,12 +76,35 @@ def test_invalid_export_opens_no_database(tmp_path, damage):
         connect.assert_not_called()
 
 
-def test_existing_different_result_is_preserved(tmp_path):
+@pytest.mark.parametrize(
+    ("method", "previous_date", "expected"),
+    [
+        ("other-model", "2025-01-01T10:00:00+00:00", "withheld"),
+        ("original-fusion-v1", "2027-01-01T10:00:00+00:00", "withheld"),
+        ("original-fusion-v1", "2025-01-01T10:00:00+00:00", "written"),
+    ],
+)
+def test_changed_import_respects_method_and_date(
+    tmp_path, method, previous_date, expected
+):
     path = export(tmp_path)
     store = Mock()
-    store.get_state.return_value.fingerprint = "different"
+    # A changed abstract may yield exactly the same topic IDs.
+    state = ProcessingState(
+        "old-fingerprint",
+        ("https://openalex.org/T12543",),
+        "revision",
+        source="pure",
+        artifact_created_at=previous_date,
+        method=method,
+    )
+    store.get_state.return_value = state
     with patch("ricgraph_topics.minilm_import.GraphStore.from_ini", return_value=store):
         report = import_minilm(path, tmp_path / "ricgraph.ini", False)
-    assert report["withheld"] == 1
-    store.ensure_schema.assert_not_called()
-    store.replace_topics.assert_not_called()
+    assert report[expected] == 1
+    if expected == "withheld":
+        store.replace_topics.assert_not_called()
+    else:
+        _, result, prior = store.replace_topics.call_args.args
+        assert prior == state and result.fingerprint != state.fingerprint
+        assert result.topic_ids == state.topic_ids

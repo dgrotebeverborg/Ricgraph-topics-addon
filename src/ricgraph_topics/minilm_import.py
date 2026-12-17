@@ -2,6 +2,7 @@
 
 from dataclasses import asdict
 from datetime import datetime, timezone
+import fcntl
 import hashlib
 import json
 import re
@@ -44,6 +45,15 @@ def validate_row(data, topics, pipeline):
 
 
 def import_minilm(path, ini, dry_run):
+    lock_path = path.parent / "run.lock"
+    if lock_path.exists():
+        with lock_path.open("r") as lock:
+            fcntl.flock(lock, fcntl.LOCK_SH)
+            return import_export(path, ini, dry_run)
+    return import_export(path, ini, dry_run)
+
+
+def import_export(path, ini, dry_run):
     directory = path.parent
     method = json.loads((directory / "method.json").read_text())
     progress = json.loads((directory / "progress.json").read_text())
@@ -152,21 +162,25 @@ def apply_plan(plan, store, artifact_digest, created_at, pipeline, dry_run):
             )
             if state is not None:
                 if (
-                    state.fingerprint != result.fingerprint
-                    or set(state.topic_ids) != set(ids)
-                    or state.source != source
+                    state.fingerprint == result.fingerprint
+                    and set(state.topic_ids) == set(ids)
+                    and state.source == source
+                    and state.materialized
                 ):
-                    report["withheld"] += 1
-                    report["issues"].append(
-                        dict(
-                            name=name,
-                            value=value,
-                            reason="Existing classification differs",
-                        )
-                    )
-                    continue
-                if state.materialized:
                     report["unchanged"] += 1
+                    continue
+                reason = None
+                if state.method != result.method:
+                    reason = "Existing classification uses a different method"
+                elif state.source == "pure" and source == "openalex":
+                    reason = "Cannot replace higher-priority Pure abstract"
+                elif state.artifact_created_at and datetime.fromisoformat(
+                    state.artifact_created_at
+                ) > datetime.fromisoformat(created_at):
+                    reason = "Older export cannot replace a newer classification"
+                if reason:
+                    report["withheld"] += 1
+                    report["issues"].append(dict(name=name, value=value, reason=reason))
                     continue
             if dry_run:
                 report["would_write"] += 1

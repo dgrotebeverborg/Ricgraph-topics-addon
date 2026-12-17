@@ -31,7 +31,9 @@ For real data, use a separate output directory:
 .venv/bin/ricgraph-topics-minilm --pure /path/to/your/abstracts.csv --output run
 ```
 
-The CSV needs `NAME,VALUE,CATEGORY,ABSTRACT`; extra columns such as `TITLE` are accepted. If you have only an empty Ricgraph installation, first run a Pure or OpenAlex harvest that exports abstracts. Reuse an output directory to resume the same input; use a fresh directory for a different batch.
+The CSV needs `NAME,VALUE,CATEGORY,ABSTRACT`; extra columns such as `TITLE` are accepted. If you have only an empty Ricgraph installation, first run a Pure or OpenAlex harvest that exports abstracts.
+
+**Monthly harvests.** For each monthly harvest, rerun the same command with the latest CSV and **the same `--output run` directory**. Keep `run/state.sqlite`, including when upgrading from a previous installation. The runner reuses classifications for unchanged abstracts and processes new or changed abstracts. A model, catalog or classification-settings change triggers reclassification. Each export contains the complete current selection.
 
 The runner uses the Pure abstract when available and otherwise uses the OpenAlex abstract. It skips records without a usable abstract. MiniLM compares the abstract and its individual sentences with 4,516 OpenAlex topics and selects up to four per work.
 
@@ -40,8 +42,8 @@ The runner uses the Pure abstract when available and otherwise uses the OpenAlex
 | **`run/results.jsonl`** | Completed export for import. Each line contains one work, its DOI or Pure ID, and its assigned topics. |
 | `run/review.md` | Readable sample of the first 100 works and their topics. |
 | `run/method.json` | Model and pipeline details used to validate the import. |
-| `run/progress.json` | Run status and number of records processed. |
-| `run/state.sqlite` | Saved results used to resume an interrupted run. |
+| `run/progress.json` | Run status, newly classified count (`this_process_records`) and cached count (`reused`). |
+| `run/state.sqlite` | Persistent classification cache across harvests and interrupted runs. |
 
 ## 3. Optional: import into your Ricgraph database
 
@@ -53,7 +55,9 @@ RICGRAPH_INI=/path/to/your/ricgraph.ini
 .venv/bin/ricgraph-topics import --input run/results.jsonl --ricgraph-ini "$RICGRAPH_INI"
 ```
 
-Each work must already exist with the same DOI or Pure ID and category. The report lists unmatched works and differing existing classifications under `withheld`. Repeating a successful import reports its links as `unchanged`. The classifier-only example uses a synthetic DOI; use a real harvest to see matches in your own graph.
+Each work must already exist with the same DOI or Pure ID and category. The example uses a synthetic DOI.
+
+Import the new `results.jsonl` after each harvest. Changed MiniLM assignments update the add-on’s own topic links automatically, preserving manual links. Repeating the import reports `unchanged`. Works absent from the export keep their links. The report lists unmatched works, older conflicting exports, other classification methods and attempts to replace a Pure assignment with an OpenAlex abstract under `withheld`.
 
 ## 4. Optional: view imported topics in Explorer
 

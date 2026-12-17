@@ -3,6 +3,7 @@
 import argparse
 import csv
 import dataclasses
+from datetime import datetime, timezone
 import hashlib
 import json
 from pathlib import Path
@@ -40,12 +41,12 @@ def prepare(db, sources, output):
       CREATE TABLE IF NOT EXISTS selected(name TEXT,value TEXT,category TEXT,source TEXT,abstract TEXT,path TEXT,rownum INTEGER,PRIMARY KEY(name,value));
       CREATE TABLE IF NOT EXISTS results(name TEXT,value TEXT,pipeline TEXT,json TEXT,seconds REAL,PRIMARY KEY(name,value));
     """)
+    db.execute("""CREATE TEMP VIEW IF NOT EXISTS current_results AS
+        SELECT r.* FROM results r JOIN selected s USING(name,value)""")
     previous = db.execute("SELECT value FROM meta WHERE key='inputs'").fetchone()
-    if previous:
-        if previous[0] != signature:
-            raise ValueError("input changed; use a new run directory")
+    if previous and previous[0] == signature:
         return
-    for table in ("raw", "conflicts", "selected", "results"):
+    for table in ("raw", "conflicts", "selected"):
         db.execute("DELETE FROM " + table)
     counts = {
         "rows": 0,
@@ -136,22 +137,53 @@ def prepare(db, sources, output):
         w = csv.writer(f)
         w.writerow(["name", "value", "reason"])
         w.writerows(db.execute("SELECT * FROM conflicts ORDER BY name,value"))
-    db.execute("INSERT INTO meta VALUES ('inputs',?)", (signature,))
+    db.execute("INSERT OR REPLACE INTO meta VALUES ('inputs',?)", (signature,))
     db.commit()
 
 
-def write_progress(db, output, start, processed):
-    completed = db.execute("SELECT count(*) FROM results").fetchone()[0]
-    total = db.execute("SELECT count(*) FROM selected").fetchone()[0]
+def refresh_cache(db, pipeline):
+    from ricgraph_topics.catalog import fingerprint
+
+    # Only the current harvest is exported. Keep absent works cached for later.
+    db.execute(
+        """DELETE FROM results WHERE pipeline != ? OR EXISTS (
+        SELECT 1 FROM selected s WHERE s.name=results.name AND s.value=results.value
+        AND s.abstract != json_extract(results.json,'$.record.abstract'))""",
+        (pipeline,),
+    )
+
+    def refresh_metadata(raw, category, source, path, rownum):
+        data = json.loads(raw)
+        data["record"].update(category=category, source=source)
+        data["origin"] = {"path": path, "row": rownum}
+        data["classification"]["fingerprint"] = fingerprint(
+            {"record": data["record"], "pipeline": pipeline}
+        )
+        return json.dumps(data, ensure_ascii=False, allow_nan=False)
+
+    db.create_function("refresh_metadata", 5, refresh_metadata)
+    db.execute("""UPDATE results AS r
+        SET json=refresh_metadata(r.json,s.category,s.source,s.path,s.rownum)
+        FROM selected AS s WHERE s.name=r.name AND s.value=r.value AND (
+        s.category != json_extract(r.json,'$.record.category') OR
+        s.source != json_extract(r.json,'$.record.source') OR
+        s.path != json_extract(r.json,'$.origin.path') OR
+        s.rownum != json_extract(r.json,'$.origin.row'))""")
+    db.commit()
+
+
+def write_progress(output, start, processed, reused, total, exported=False):
+    completed = reused + processed
     elapsed = time.time() - start
     progress = {
-        "status": "complete" if completed == total else "running",
+        "status": "complete" if exported and completed == total else "running",
         "completed": completed,
         "total": total,
         "this_process_records": processed,
+        "reused": reused,
         "this_process_seconds": elapsed,
         "seconds_per_record": elapsed / processed if processed else None,
-        "updated_at": time.strftime("%Y-%m-%dT%H:%M:%S%z"),
+        "updated_at": datetime.now(timezone.utc).isoformat(),
         "graph_writes": False,
     }
     atomic_json(output / "progress.json", progress)
@@ -169,9 +201,9 @@ class MiniLMIndex:
         self.queries = {}
         path = directory / "topic-vectors.npy"
         meta = directory / "topic-vectors.json"
-        if path.exists() and meta.exists():
-            info = json.loads(meta.read_text())
-            if info["identity"] != identity or info["sha256"] != digest(path):
+        info = json.loads(meta.read_text()) if meta.exists() else {}
+        if path.exists() and info.get("identity") == identity:
+            if info["sha256"] != digest(path):
                 raise ValueError("Topic embedding cache mismatch")
             self.vectors = np.load(path, allow_pickle=False)
         else:
@@ -181,7 +213,9 @@ class MiniLMIndex:
                 normalize_embeddings=True,
                 show_progress_bar=True,
             )
-            np.save(path, self.vectors, allow_pickle=False)
+            with path.with_suffix(".tmp").open("wb") as stream:
+                np.save(stream, self.vectors, allow_pickle=False)
+            path.with_suffix(".tmp").replace(path)
             atomic_json(meta, {"identity": identity, "sha256": digest(path)})
         if (
             self.vectors.shape != (len(topics), 384)
@@ -228,7 +262,7 @@ def main():
         "--output",
         type=Path,
         required=True,
-        help="Run directory, reused to resume the same input",
+        help="Persistent run directory for successive harvests",
     )
     parser.add_argument(
         "--offline", action="store_true", help="Require a previously downloaded model"
@@ -257,6 +291,7 @@ def main():
     fcntl.flock(lock, fcntl.LOCK_EX | fcntl.LOCK_NB)
     db = sqlite3.connect(output / "state.sqlite")
     db.execute("PRAGMA journal_mode=WAL")
+    atomic_json(output / "progress.json", {"status": "running"})
     prepare(db, sources, output)
     print("INPUT_PREPARED", flush=True)
     total = db.execute("SELECT COUNT(*) FROM selected").fetchone()[0]
@@ -300,10 +335,7 @@ def main():
     classifier = Classifier(index, None, max_topics=4, weights=(0.8, 0.6, 0.0))
     print("TOPIC_INDEX_READY_CLASSIFYING", flush=True)
     pipeline = classifier.pipeline_fingerprint
-    if db.execute(
-        "SELECT count(*) FROM results WHERE pipeline!=?", (pipeline,)
-    ).fetchone()[0]:
-        raise ValueError("Checkpoint pipeline mismatch")
+    refresh_cache(db, pipeline)
     atomic_json(
         output / "method.json",
         {
@@ -323,6 +355,7 @@ def main():
     )
     start = time.time()
     processed = 0
+    reused = db.execute("SELECT count(*) FROM current_results").fetchone()[0]
     pending = db.execute(
         """SELECT s.* FROM selected s LEFT JOIN results r USING(name,value) WHERE r.name IS NULL ORDER BY s.name,s.value"""
     )
@@ -350,16 +383,12 @@ def main():
         )
         db.commit()
         processed += 1
-        completed = db.execute("SELECT count(*) FROM results").fetchone()[0]
-        if processed == 1 or processed % 25 == 0 or completed == total:
-            write_progress(
-                db,
-                output,
-                start,
-                processed,
-            )
+        if processed == 1 or processed % 25 == 0:
+            write_progress(output, start, processed, reused, total)
     with (output / "results.jsonl.tmp").open("w") as f:
-        for (data,) in db.execute("SELECT json FROM results ORDER BY name,value"):
+        for (data,) in db.execute(
+            "SELECT json FROM current_results ORDER BY name,value"
+        ):
             f.write(data + "\n")
     (output / "results.jsonl.tmp").replace(output / "results.jsonl")
     with (output / "review.md").open("w") as f:
@@ -367,7 +396,7 @@ def main():
             "# MiniLM topic review\n\nFile-only classifications. Scores are similarities, not probabilities. No graph import.\n\n"
         )
         for (raw,) in db.execute(
-            "SELECT json FROM results ORDER BY name,value LIMIT 100"
+            "SELECT json FROM current_results ORDER BY name,value LIMIT 100"
         ):
             data = json.loads(raw)
             record = data["record"]
@@ -387,7 +416,7 @@ def main():
             for t in data["topics"]:
                 f.write("- " + t["name"] + " (" + t["id"] + ")\n")
             f.write("\n")
-    write_progress(db, output, start, processed)
+    write_progress(output, start, processed, reused, total, exported=True)
     print("FILE_EXPORT_READY", flush=True)
 
 

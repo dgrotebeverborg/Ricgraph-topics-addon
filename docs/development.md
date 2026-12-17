@@ -41,5 +41,4 @@ RICGRAPH_TEST_NEO4J_HOME=/path/to/neo4j .venv/bin/python -m pytest -q tests/inte
 ```
 
 The test starts its own authenticated database under pytest's temporary directory.
-It classifies one CSV offline, previews and applies the JSONL import, repeats the import,
-and checks search, topic selection and item detail on the Explorer Topics page.
+It runs two successive harvests offline and checks reuse, reclassification, import preview, idempotency, preservation of manual links, and the Explorer Topics page.

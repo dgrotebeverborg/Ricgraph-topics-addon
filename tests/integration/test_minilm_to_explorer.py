@@ -94,22 +94,24 @@ def test_real_csv_to_explorer(isolated_neo4j, tmp_path):
         title=title,
     )
     csv_path = Path(__file__).resolve().parents[2] / "examples/minilm-abstracts.csv"
+    harvest = tmp_path / "harvest.csv"
+    example = csv_path.read_text()
+    stable = example.splitlines()[1].replace(doi, "10.1234/unchanged")
+    harvest.write_text(example.rstrip() + "\n" + stable + "\n")
     output = tmp_path / "output"
-    subprocess.run(
-        [
-            sys.executable,
-            "-m",
-            "ricgraph_topics.minilm_file_run",
-            "--offline",
-            "--pure",
-            csv_path,
-            "--output",
-            output,
-        ],
-        check=True,
-    )
+    classify = [
+        sys.executable,
+        "-m",
+        "ricgraph_topics.minilm_file_run",
+        "--offline",
+        "--pure",
+        harvest,
+        "--output",
+        output,
+    ]
+    subprocess.run(classify, check=True)
     result = output / "results.jsonl"
-    row = json.loads(result.read_text())
+    row = json.loads(result.read_text().splitlines()[0])
     topics = row["topics"]
     assert row["record"]["value"] == doi and len(topics) == 4
 
@@ -150,3 +152,34 @@ def test_real_csv_to_explorer(isolated_neo4j, tmp_path):
         assert response.status_code == 200 and expected in response.get_data(
             as_text=True
         )
+
+    # Keep an independently assigned link to an old topic while its model links change.
+    graph.query(
+        "MATCH (d:RicgraphNode {_key:$key}), (t:RicgraphTopicsTopic {_rt_topic_id:$id}) "
+        "CREATE (d)-[:LINKS_TO {manual:true}]->(t)",
+        key=doi + "|doi",
+        id=topics[0]["id"],
+    )
+    header = example.splitlines()[0]
+    changed = f"DOI,{doi},journal article,Quantum entanglement and Bell inequalities in photonic quantum computing."
+    added = stable.replace("10.1234/unchanged", "10.1234/new")
+    harvest.write_text("\n".join([header, stable, changed, added]) + "\n")
+    subprocess.run(classify, check=True)
+    progress = json.loads((output / "progress.json").read_text())
+    assert progress["completed"] == 3 and progress["this_process_records"] == 2
+    rows = {
+        r["record"]["value"]: r
+        for r in map(json.loads, result.read_text().splitlines())
+    }
+    assert rows["10.1234/unchanged"]["origin"]["row"] == 2
+    new_ids = {t["id"] for t in rows[doi]["topics"]}
+    assert new_ids != {t["id"] for t in topics}
+    assert execute("--dry-run")["would_write"] == 1
+    assert execute()["written"] == 1
+    state = graph.get_state(doi)
+    assert state.materialized and set(state.topic_ids) == new_ids
+    assert execute()["unchanged"] == 1
+    assert graph.query(
+        "MATCH (:RicgraphNode {_key:$key})-[r:LINKS_TO {manual:true}]->() RETURN count(r) AS n",
+        key=doi + "|doi",
+    ) == [{"n": 1}]
