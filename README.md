@@ -18,20 +18,28 @@ The package includes the runner and a snapshot of the 4,516 OpenAlex topic names
 
 ## 2. Generate topics from your harvest
 
-Replace the example path with your Ricgraph Pure harvest CSV. Use `--openalex` for an OpenAlex harvest. You can repeat either flag to include more files. For a first check, the repository includes one synthetic abstract in `examples/minilm-abstracts.csv`.
+To check the installation, run the included example from the add-on directory:
 
 ```bash
 .venv/bin/ricgraph-topics-minilm --pure examples/minilm-abstracts.csv --output results/demo
 head -n 1 results/demo/results.jsonl
 ```
 
-For real data, use a separate output directory:
+**Find your abstracts.** Run your usual Ricgraph 3.5 harvest (`harvest_pure_to_ricgraph.py` or `harvest_openalex_to_ricgraph.py`). If you already ran it, use its existing output. When the harvester finds abstracts, it writes a CSV in the harvest’s working directory and prints the filename in the harvest log.
+
+| Harvest | Example filename for Utrecht University | Runner flag |
+|---|---|---|
+| Pure research outputs | `pure_resout_abstracts-2026-UU.csv` | `--pure` |
+| OpenAlex works | `openalex_abstracts-2026-UU.csv` | `--openalex` |
+| Pure datasets or press/media | `pure_datasets_abstracts-UU.csv` or `pure_pressmedia_abstracts-2026-UU.csv` | `--pure` |
+
+**Classify your harvest.** From the add-on directory, pass the path to your actual CSV. It needs the columns `NAME`, `VALUE`, `CATEGORY` and `ABSTRACT`; extra columns such as `TITLE` are accepted. Repeat the source flags to include multiple files in one run.
 
 ```bash
-.venv/bin/ricgraph-topics-minilm --pure /path/to/your/abstracts.csv --output run
+.venv/bin/ricgraph-topics-minilm --pure /path/to/harvest/pure_resout_abstracts-2026-UU.csv --output run
 ```
 
-The CSV needs `NAME,VALUE,CATEGORY,ABSTRACT`; extra columns such as `TITLE` are accepted. If you have only an empty Ricgraph installation, first run a Pure or OpenAlex harvest that exports abstracts.
+The assigned topics are in **`run/results.jsonl`**. If you only need the classifications, you can stop here. To make the topics searchable in Ricgraph Explorer, continue with steps 3 and 4.
 
 **Monthly harvests.** For each monthly harvest, rerun the same command with the latest CSV and **the same `--output run` directory**. Keep `run/state.sqlite`, including when upgrading from a previous installation. The runner reuses classifications for unchanged abstracts and processes new or changed abstracts. A model, catalog or classification-settings change triggers reclassification. Each export contains the complete current selection.
 
@@ -45,7 +53,7 @@ The runner uses the Pure abstract when available and otherwise uses the OpenAlex
 | `run/progress.json` | Run status, newly classified count (`this_process_records`) and cached count (`reused`). |
 | `run/state.sqlite` | Persistent classification cache across harvests and interrupted runs. |
 
-## 3. Optional: import into your Ricgraph database
+## 3. Import into your Ricgraph database
 
 Point the importer at the same `ricgraph.ini` as your Explorer. Keep `results.jsonl`, `method.json` and `progress.json` together in the completed run directory. Preview the import, check the reported counts and reasons, then apply it:
 
@@ -59,8 +67,8 @@ Each work must already exist with the same DOI or Pure ID and category. The exam
 
 Import the new `results.jsonl` after each harvest. Changed MiniLM assignments update the add-on’s own topic links automatically, preserving manual links. Repeating the import reports `unchanged`. Works absent from the export keep their links. The report lists unmatched works, older conflicting exports, other classification methods and attempts to replace a Pure assignment with an OpenAlex abstract under `withheld`.
 
-## 4. Optional: view imported topics in Explorer
+## 4. View imported topics in Explorer
 
-With the [Explorer integration](docs/topics-guide.md#2-connect-an-existing-ricgraph-explorer) installed, open **`/topicspage/`** in Ricgraph Explorer. Search for a topic or select several to find works that share all of them. Refresh the page after an import to see the new links from Neo4j.
+Install the [Explorer integration](docs/topics-guide.md#2-connect-an-existing-ricgraph-explorer) once in the Python environment that runs Ricgraph Explorer. Then open **`/topicspage/`** in Ricgraph Explorer. Search for a topic or select several to find works that share all of them. Refresh the page after an import to see the new links from Neo4j.
 
 **History.** David Grote Beverborg and Daan Romijn developed the original prototype at Utrecht University. [Original project](https://github.com/UtrechtUniversity/ricgraph-topics-HUgrad-winter2025-2026) · [Full guide](docs/topics-guide.md) · [Development history](docs/history/)

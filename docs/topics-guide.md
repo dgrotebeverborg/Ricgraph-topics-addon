@@ -109,7 +109,7 @@ batch, use the following method.
 4. The batch kept **up to four** of the highest-ranked topics, with **no minimum
    score**. A score measures similarity and can be weak even for a top-ranked
    topic. The batch used no generative LLM. A separate import made the saved
-   assignments available in Ricgraph. For your own completed MiniLM batch, [preview and import the JSONL export](../README.md#3-optional-import-into-your-ricgraph-database).
+   assignments available in Ricgraph. For your own completed MiniLM batch, [preview and import the JSONL export](../README.md#3-import-into-your-ricgraph-database).
 
 ## How Explorer reads the topics
 
